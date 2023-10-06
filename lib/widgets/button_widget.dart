@@ -1,0 +1,29 @@
+import 'package:flutter/material.dart';
+import 'package:quick_change_over/utils/colors.dart';
+import 'package:quick_change_over/utils/custom_text_style.dart';
+import 'package:velocity_x/velocity_x.dart';
+
+class ButtonWidget extends StatelessWidget {
+  const ButtonWidget({super.key, required this.onPressed, required this.text});
+  final VoidCallback onPressed;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return ElevatedButton(
+      onPressed: onPressed,
+      style: ElevatedButton.styleFrom(
+        backgroundColor: CustomColor.primary,
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 24),
+        shape: RoundedRectangleBorder(
+          borderRadius:
+              BorderRadius.circular(50), // Choose any value based on your needs
+        ),
+      ),
+      child: text.text
+          .textStyle(CustomTextStyle.labelLarge)
+          .color(CustomColor.neutral0)
+          .makeCentered(),
+    );
+  }
+}
