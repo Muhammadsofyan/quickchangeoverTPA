@@ -130,7 +130,10 @@ class _AddUserSheetWidget extends HookWidget {
         24.heightBox,
         ButtonWidget(
           text: 'Tambah user',
-          onPressed: () {},
+          onPressed: () {
+            CustomToast.showToastSuccess('Pengguna baru berhasil ditambahkan');
+            GoRouter.of(context).pop();
+          },
         ),
       ],
       axisSize: MainAxisSize.min,

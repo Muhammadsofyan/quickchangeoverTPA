@@ -4,6 +4,8 @@ import 'package:flutter_boxicons/flutter_boxicons.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:quick_change_over/modules/auth/cubit/password_cubit.dart';
+import 'package:quick_change_over/utils/custom_toast.dart';
+import 'package:quick_change_over/widgets/basic_dialog.dart';
 import 'package:quick_change_over/widgets/text_field_widget.dart';
 import 'package:velocity_x/velocity_x.dart';
 
@@ -117,7 +119,18 @@ class UserSettingScreen extends StatelessWidget {
                           );
                         });
                   },
-                  onDeleteTap: () {},
+                  onDeleteTap: () {
+                    showDialog(
+                        context: context,
+                        builder: (context) {
+                          return BasicDialog(
+                              title: 'Hapus pengguna',
+                              desc:
+                                  'Apakah anda yakin akan menghapus akun pengguna ini?',
+                              onOk: () {},
+                              okButtonText: 'Hapus');
+                        });
+                  },
                 ).pOnly(bottom: 16);
               },
             ).expand(),

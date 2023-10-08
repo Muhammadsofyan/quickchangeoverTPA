@@ -1,11 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_boxicons/flutter_boxicons.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:velocity_x/velocity_x.dart';
 
 import '../../utils/colors.dart';
 import '../../utils/custom_text_style.dart';
+import '../../utils/custom_toast.dart';
+import '../../widgets/basic_dialog.dart';
+import '../../widgets/button_widget.dart';
+import '../../widgets/text_field_widget.dart';
 import 'widgets/edit_setting_tile_widget.dart';
+
+part 'widgets/add_item_sheet_widget.dart';
 
 class ItemSettingScreen extends StatelessWidget {
   const ItemSettingScreen({Key? key}) : super(key: key);
@@ -14,6 +21,27 @@ class ItemSettingScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: CustomColor.blue50,
+      floatingActionButton: FloatingActionButton(
+        backgroundColor: CustomColor.primary,
+        onPressed: () {
+          showModalBottomSheet(
+              isScrollControlled: true,
+              backgroundColor: Colors.transparent,
+              useSafeArea: true,
+              context: context,
+              builder: (context) {
+                return Padding(
+                  padding: EdgeInsets.only(
+                      bottom: MediaQuery.of(context).viewInsets.bottom),
+                  child: const _AddItemSheet(),
+                );
+              });
+        },
+        child: const Icon(
+          Boxicons.bx_plus,
+          color: CustomColor.background,
+        ),
+      ),
       body: SafeArea(
         child: VStack([
           HStack([
@@ -74,8 +102,34 @@ class ItemSettingScreen extends StatelessWidget {
               itemBuilder: (context, index) {
                 return EditSettingTile(
                   title: 'Nama Item $index',
-                  onEditTap: () {},
-                  onDeleteTap: () {},
+                  onEditTap: () {
+                    showModalBottomSheet(
+                        isScrollControlled: true,
+                        backgroundColor: Colors.transparent,
+                        useSafeArea: true,
+                        context: context,
+                        builder: (context) {
+                          return Padding(
+                            padding: EdgeInsets.only(
+                                bottom:
+                                    MediaQuery.of(context).viewInsets.bottom),
+                            child: const _AddItemSheet(),
+                          );
+                        });
+                  },
+                  onDeleteTap: () {
+                    showDialog(
+                        context: context,
+                        builder: (context) {
+                          return BasicDialog(
+                            title: 'Hapus item',
+                            desc:
+                                'Apakah anda yakin akan menghapus Nama item $index dari daftar item?',
+                            onOk: () {},
+                            okButtonText: 'Hapus',
+                          );
+                        });
+                  },
                 ).pOnly(bottom: 16);
               },
             ).expand(),
