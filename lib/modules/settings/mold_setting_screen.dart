@@ -124,7 +124,7 @@ class MoldSettingScreen extends StatelessWidget {
                           return BasicDialog(
                             title: 'Hapus mold',
                             desc:
-                                'Apakah anda yakin akan menghapus Nama mold $index dari daftar mesin?',
+                                'Apakah anda yakin akan menghapus Nama mold $index dari daftar Mold?',
                             onOk: () {},
                             okButtonText: 'Hapus',
                           );

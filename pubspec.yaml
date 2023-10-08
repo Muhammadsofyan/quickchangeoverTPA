@@ -27,7 +27,9 @@ dependencies:
   go_router: ^10.0.0
   google_fonts: ^5.1.0
   hydrated_bloc: ^9.1.2
+  intl: ^0.18.1
   path_provider: ^2.0.15
+  table_calendar: ^3.0.9
   velocity_x: ^4.1.0
 
 

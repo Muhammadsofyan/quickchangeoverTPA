@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:quick_change_over/modules/settings/setting_screen.dart';
+import 'package:quick_change_over/modules/tasks/history/future_task_screen.dart';
+import 'package:quick_change_over/modules/tasks/history/history_screen.dart';
 import 'package:velocity_x/velocity_x.dart';
 
 import '../../utils/colors.dart';
@@ -47,10 +49,10 @@ class _BottomNavigatorPage extends HookWidget {
 
     screens.addAll([
       const HomeScreen(),
-      Container(),
-      Container(),
+      const FutureTaskScreen(),
+      const HistoryScreen(),
       const SettingScreen(),
-      _ScreenLoadingPage(),
+      const _ScreenLoadingPage(),
     ]);
 
     useEffect(() {

@@ -13,14 +13,14 @@ class _AddMoldSheet extends HookWidget {
     return VStack(
       [
         12.heightBox,
-        'Tambah Mesin'.text.textStyle(CustomTextStyle.titleMedium).make(),
+        'Tambah Mold'.text.textStyle(CustomTextStyle.titleMedium).make(),
         24.heightBox,
         CustomTextField(
             onTap: () {},
             onChange: (value) {},
             textInputType: TextInputType.name,
-            label: 'Nama meisn',
-            hint: 'Masukkan nama mesin'),
+            label: 'Nama mold',
+            hint: 'Masukkan nama mold'),
         24.heightBox,
         ButtonWidget(
           text: 'Tambah mesin',

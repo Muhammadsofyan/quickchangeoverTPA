@@ -6,8 +6,7 @@ import 'package:quick_change_over/utils/custom_text_style.dart';
 import 'package:velocity_x/velocity_x.dart';
 
 import '../../models/task.dart';
-
-part 'widgets/task_tile_widget.dart';
+import 'widgets/task_tile_widget.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({Key? key}) : super(key: key);
@@ -16,6 +15,27 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: CustomColor.blue50,
+      floatingActionButton: FloatingActionButton(
+        backgroundColor: CustomColor.primary,
+        onPressed: () {
+          // showModalBottomSheet(
+          //     isScrollControlled: true,
+          //     backgroundColor: Colors.transparent,
+          //     useSafeArea: true,
+          //     context: context,
+          //     builder: (context) {
+          //       return Padding(
+          //         padding: EdgeInsets.only(
+          //             bottom: MediaQuery.of(context).viewInsets.bottom),
+          //         child: const _AddUserSheet(),
+          //       );
+          //     });
+        },
+        child: const Icon(
+          Boxicons.bx_plus,
+          color: CustomColor.background,
+        ),
+      ),
       body: SafeArea(
         child: VStack([
           HStack([

@@ -1,4 +1,10 @@
-part of '../home_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:velocity_x/velocity_x.dart';
+
+import '../../../models/task.dart';
+import '../../../utils/colors.dart';
+import '../../../utils/custom_text_style.dart';
 
 class TaskTileWidget extends StatelessWidget {
   const TaskTileWidget({super.key, required this.task});
@@ -20,7 +26,7 @@ class TaskTileWidget extends StatelessWidget {
           .make(),
       task.name.text.textStyle(CustomTextStyle.titleMedium).make(),
       task.item.text
-          .textStyle(CustomTextStyle.labelMedium)
+          .textStyle(CustomTextStyle.bodySmall)
           .color(CustomColor.neutral500)
           .make(),
       12.heightBox,
