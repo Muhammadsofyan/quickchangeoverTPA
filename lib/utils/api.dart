@@ -1,2 +1,2 @@
-String kApiWeather = '/data/2.5/weather';
-String kApiFindCity = '/geo/1.0/direct';
+String kApiFCMToken = '/api/users/update_fcm';
+String kApiLogin = '/api/auth/login';

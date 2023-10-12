@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:quick_change_over/modules/auth/login_screen.dart';
+import 'package:quick_change_over/modules/root/splash_screen.dart';
 import 'package:quick_change_over/modules/settings/item_setting_screen.dart';
 import 'package:quick_change_over/modules/settings/machine_setting_screen.dart';
 import 'package:quick_change_over/modules/settings/mold_setting_screen.dart';
@@ -15,6 +16,13 @@ List<RouteBase> configureRoutes() {
     GoRoute(
       path: '/',
       name: 'root',
+      builder: (context, state) {
+        return const SplashScreen();
+      },
+    ),
+    GoRoute(
+      path: '/login',
+      name: 'login',
       builder: (context, state) {
         return const LoginScreen();
       },

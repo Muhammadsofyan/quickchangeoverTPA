@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_boxicons/flutter_boxicons.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
+import 'package:quick_change_over/modules/auth/cubit/login_cubit.dart';
 import 'package:quick_change_over/modules/auth/cubit/password_cubit.dart';
 import 'package:quick_change_over/utils/custom_text_style.dart';
 import 'package:quick_change_over/widgets/text_field_widget.dart';
@@ -15,25 +17,37 @@ class LoginScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => PasswordCubit(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (context) => PasswordCubit(),
+        ),
+        BlocProvider(
+          create: (context) => LoginCubit(),
+        ),
+      ],
       child: const _LoginScreen(),
     );
   }
 }
 
-class _LoginScreen extends StatelessWidget {
+class _LoginScreen extends HookWidget {
   const _LoginScreen({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<PasswordCubit>();
+    final lCubit = context.read<LoginCubit>();
+
+    final TextEditingController emailC = useTextEditingController();
+    final TextEditingController passwordC = useTextEditingController();
+
     return Scaffold(
       backgroundColor: CustomColor.background,
       body: VStack([
         80.heightBox,
         HStack([
-          Icon(
+          const Icon(
             Boxicons.bx_timer,
             size: 36,
             color: CustomColor.primary,
@@ -63,6 +77,7 @@ class _LoginScreen extends StatelessWidget {
                 .make(),
             52.heightBox,
             CustomTextField(
+                controller: emailC,
                 onTap: () {},
                 onChange: (_) {},
                 textInputType: TextInputType.emailAddress,
@@ -73,9 +88,8 @@ class _LoginScreen extends StatelessWidget {
               listener: (context, state) {},
               builder: (context, state) {
                 return TextField(
-                  // controller: vCubit.passwordC,
+                  controller: passwordC,
                   keyboardType: TextInputType.visiblePassword,
-
                   obscureText: state.obscureStatus.isHidden,
                   onChanged: (value) {},
                   style: CustomTextStyle.bodyLarge,
@@ -113,11 +127,27 @@ class _LoginScreen extends StatelessWidget {
               },
             ),
             50.heightBox,
-            ButtonWidget(
-              onPressed: () {
-                GoRouter.of(context).goNamed('home');
+            BlocConsumer<LoginCubit, LoginState>(
+              listener: (context, state) {
+                // TODO: implement listener
+                if (state.loginStatus.isSuccess) {
+                  GoRouter.of(context).goNamed('home');
+                }
               },
-              text: 'Login',
+              builder: (context, state) {
+                if (state.loginStatus.isLoading) {
+                  return const ButtonLoadingWidget();
+                }
+                return ButtonWidget(
+                  onPressed: () {
+                    lCubit.login(
+                      email: emailC.text.trim(),
+                      password: passwordC.text.trim(),
+                    );
+                  },
+                  text: 'Login',
+                );
+              },
             ),
           ],
           alignment: MainAxisAlignment.center,

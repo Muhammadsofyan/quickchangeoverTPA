@@ -27,3 +27,26 @@ class ButtonWidget extends StatelessWidget {
     );
   }
 }
+
+class ButtonLoadingWidget extends StatelessWidget {
+  const ButtonLoadingWidget({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ElevatedButton(
+      onPressed: () {},
+      style: ElevatedButton.styleFrom(
+        backgroundColor: CustomColor.neutral100,
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 24),
+        shape: RoundedRectangleBorder(
+          borderRadius:
+              BorderRadius.circular(50), // Choose any value based on your needs
+        ),
+      ),
+      child: const CircularProgressIndicator(
+        color: CustomColor.neutral300,
+        strokeWidth: 2,
+      ).h(20).w(20).centered(),
+    );
+  }
+}

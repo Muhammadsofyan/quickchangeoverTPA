@@ -1,0 +1,41 @@
+import 'package:bloc/bloc.dart';
+import 'package:equatable/equatable.dart';
+import 'package:hive/hive.dart';
+import 'package:quick_change_over/repositories/auth_repository.dart';
+
+import '../../../utils/constant.dart';
+
+part 'login_state.dart';
+
+class LoginCubit extends Cubit<LoginState> {
+  LoginCubit() : super(const LoginState());
+
+  final repo = AuthRepository();
+
+  Future<void> login({required String email, required String password}) async {
+    emit(state.copyWith(loginStatus: LoginStatus.loading));
+    try {
+      final baseResponse = await repo.login(email, password);
+      if (baseResponse.statusCode == 200) {
+        emit(state.copyWith(loginStatus: LoginStatus.success));
+      } else {
+        emit(state.copyWith(loginStatus: LoginStatus.failed));
+      }
+    } catch (e) {
+      emit(state.copyWith(loginStatus: LoginStatus.failed));
+    }
+  }
+
+  Future<void> checkLogin() async {
+    emit(state.copyWith(loginStatus: LoginStatus.loading));
+    final box = await Hive.openLazyBox(boxUser);
+
+    final token = await box.get(kToken);
+
+    if (token != null) {
+      emit(state.copyWith(loginStatus: LoginStatus.success));
+    } else {
+      emit(state.copyWith(loginStatus: LoginStatus.failed));
+    }
+  }
+}

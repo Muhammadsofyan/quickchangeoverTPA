@@ -14,33 +14,48 @@ class TaskTileWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return VStack([
-      task.category.text
-          .color(CustomColor.error400)
-          .textStyle(CustomTextStyle.labelSmall)
-          .make()
-          .pSymmetric(v: 1, h: 8)
-          .box
-          .color(CustomColor.error50)
-          .margin(const EdgeInsets.only(bottom: 8))
-          .withRounded(value: 50)
-          .make(),
+      HStack(
+        [
+          task.category.text
+              .color(CustomColor.error400)
+              .textStyle(CustomTextStyle.labelSmall)
+              .make()
+              .pSymmetric(v: 1, h: 8)
+              .box
+              .color(CustomColor.error50)
+              .withRounded(value: 50)
+              .make(),
+          const VerticalDivider(
+            width: 1,
+            thickness: 1,
+            color: CustomColor.neutral100,
+          ).h(14).px12(),
+          'Telah selesai'
+              .text
+              .color(CustomColor.neutral500)
+              .textStyle(CustomTextStyle.bodySmall)
+              .make(),
+        ],
+        crossAlignment: CrossAxisAlignment.center,
+      ),
+      8.heightBox,
       task.name.text.textStyle(CustomTextStyle.titleMedium).make(),
+      4.heightBox,
       task.item.text
           .textStyle(CustomTextStyle.bodySmall)
           .color(CustomColor.neutral500)
           .make(),
       12.heightBox,
-      HStack([
-        const Icon(
-          Icons.precision_manufacturing,
-          size: 18,
-        ),
-        8.widthBox,
-        task.machine.text
-            .textStyle(CustomTextStyle.labelLarge)
-            .color(CustomColor.neutral900)
-            .make(),
-      ]),
+      'Mesin'
+          .text
+          .textStyle(CustomTextStyle.labelLarge)
+          .color(CustomColor.neutral500)
+          .make(),
+      4.heightBox,
+      task.machine.text
+          .textStyle(CustomTextStyle.labelLarge)
+          .color(CustomColor.neutral900)
+          .make(),
       12.heightBox,
       HStack([
         VStack([
@@ -49,6 +64,7 @@ class TaskTileWidget extends StatelessWidget {
               .textStyle(CustomTextStyle.labelLarge)
               .color(CustomColor.neutral500)
               .make(),
+          4.heightBox,
           '10:00 - 12.00' //TODO: time
               .text
               .textStyle(CustomTextStyle.labelLarge)
@@ -61,6 +77,7 @@ class TaskTileWidget extends StatelessWidget {
               .textStyle(CustomTextStyle.labelLarge)
               .color(CustomColor.neutral500)
               .make(),
+          4.heightBox,
           '10:15 - 12.20'
               .text
               .textStyle(CustomTextStyle.labelLarge)

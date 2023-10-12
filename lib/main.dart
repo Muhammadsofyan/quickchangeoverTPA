@@ -6,6 +6,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_flavor/flutter_flavor.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:path_provider/path_provider.dart';
@@ -32,14 +33,25 @@ void main() async {
         : await getTemporaryDirectory(),
   );
 
+  FlavorConfig(
+    name: "Dev",
+    color: Colors.green,
+    location: BannerLocation.topStart,
+    variables: {
+      "baseUrl": "http://13.229.62.36",
+      "username": "",
+      "password": "",
+    },
+  );
+
   runZonedGuarded(
     () => runApp(
       EasyLocalization(
-        startLocale: const Locale('en', 'US'),
+        startLocale: const Locale('id', 'ID'),
         saveLocale: true,
         supportedLocales: const [Locale('en', 'US'), Locale('id', 'ID')],
         path: 'assets/translations',
-        fallbackLocale: const Locale('en', 'US'),
+        fallbackLocale: const Locale('id', 'ID'),
         child: const MyApp(),
       ),
     ),
