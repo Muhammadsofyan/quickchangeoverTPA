@@ -45,13 +45,13 @@ List<RouteBase> configureRoutes() {
       },
     ),
     GoRoute(
-      path: '/task_detail/:id',
+      path: '/task_detail/:uuid',
       name: 'task_detail',
       pageBuilder: (context, state) {
         return CustomTransitionPage(
           key: state.pageKey,
           child: TaskDetailScreen(
-            taskId: state.pathParameters['id'] ?? '',
+            taskUuid: state.pathParameters['uuid'] ?? '',
           ),
           transitionsBuilder: (context, animation, secondaryAnimation, child) {
             return FadeTransition(

@@ -1,18 +1,39 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_boxicons/flutter_boxicons.dart';
-import 'package:go_router/go_router.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:quick_change_over/utils/colors.dart';
 import 'package:quick_change_over/utils/custom_text_style.dart';
+import 'package:quick_change_over/widgets/custom_loading_widget.dart';
 import 'package:velocity_x/velocity_x.dart';
 
-import '../../models/task.dart';
+import 'cubit/task_cubit.dart';
 import 'widgets/task_tile_widget.dart';
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({Key? key}) : super(key: key);
+  const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (context) => TaskCubit(),
+      child: const _HomeScreen(),
+    );
+  }
+}
+
+class _HomeScreen extends HookWidget {
+  const _HomeScreen({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.read<TaskCubit>();
+
+    useEffect(() {
+      cubit.initialLoad();
+      return;
+    });
+
     return Scaffold(
       backgroundColor: CustomColor.blue50,
       floatingActionButton: FloatingActionButton(
@@ -56,18 +77,41 @@ class HomeScreen extends StatelessWidget {
                 .p8()
                 .onTap(() {}),
           ]).p16(),
-          ListView.builder(
-                  itemCount: 5,
-                  itemBuilder: (context, index) {
-                    return TaskTileWidget(
-                      task: Task(
-                          category: 'SIMPLE',
-                          name: 'CM-311 BOTTOM PLATE',
-                          item: 'HS FOIL KURZ TXN 360 MAGENTA 75CMX122M',
-                          machine: 'INJ BPR 03 JSW 220T'),
-                    );
-                  })
-              .p16()
+          ZStack([
+            Positioned.fill(child: BlocBuilder<TaskCubit, TaskState>(
+              builder: (context, state) {
+                switch (state.status) {
+                  case TaskStatus.initial:
+                    return Container();
+                  case TaskStatus.failed:
+                    return Container();
+                  case TaskStatus.loading:
+                    return const CustomLoadingWidget().centered();
+                  default:
+                    return ListView.builder(
+                        itemCount: state.taskList.length,
+                        itemBuilder: (context, index) {
+                          return TaskTileWidget(
+                            task: state.taskList[index],
+                          ).pOnly(top: index == 0 ? 16 : 0);
+                        }).px16();
+                }
+              },
+            )),
+            Positioned(
+              bottom: 16,
+              child: BlocBuilder<TaskCubit, TaskState>(
+                builder: (context, state) {
+                  if (state.paginationStatus.isLoading) {
+                    return const CustomLoadingPaginationWidget()
+                        .centered()
+                        .w(context.screenWidth);
+                  }
+                  return Container();
+                },
+              ),
+            ),
+          ])
               .box
               .width(context.screenWidth)
               .topRounded(value: 24)

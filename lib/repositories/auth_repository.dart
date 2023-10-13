@@ -24,8 +24,8 @@ class AuthRepository extends BaseRepository {
 
       final box = await Hive.openLazyBox(boxUser);
       await box.put(kUserData, user);
+      await box.put(kToken, response.data['token']);
 
-      setFCM();
       return BaseResponse(
         statusCode: response.statusCode,
         data: user,
@@ -35,11 +35,11 @@ class AuthRepository extends BaseRepository {
     return response;
   }
 
-  Future<BaseResponse> setFCM() async {
+  Future<BaseResponse> setFCM(String uuid) async {
     final firebaseMessaging = GetIt.I<FirebaseMessaging>();
     final fcmToken = await firebaseMessaging.getToken();
-    final response =
-        await put(kApiFCMToken, queryParameters: {'fcm_token': fcmToken});
+    final response = await put('$kApiFCMToken/$uuid',
+        queryParameters: {'fcm_token': fcmToken});
 
     return response;
   }

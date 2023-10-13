@@ -86,7 +86,9 @@ class _Splash2Body extends HookWidget {
           BlocListener<LoginCubit, LoginState>(
             listener: (context, state) {
               if (state.loginStatus.isSuccess) {
-                fCubit.setFcm();
+                if (state.user != null) {
+                  fCubit.setFcm(state.user!.uuid);
+                }
                 GoRouter.of(context).goNamed('home');
               }
               if (state.loginStatus.isFailed) {

@@ -39,7 +39,7 @@ class TaskTileWidget extends StatelessWidget {
         crossAlignment: CrossAxisAlignment.center,
       ),
       8.heightBox,
-      task.name.text.textStyle(CustomTextStyle.titleMedium).make(),
+      task.moldName.text.textStyle(CustomTextStyle.titleMedium).make(),
       4.heightBox,
       task.item.text
           .textStyle(CustomTextStyle.bodySmall)
@@ -93,8 +93,9 @@ class TaskTileWidget extends StatelessWidget {
         .color(CustomColor.background)
         .make()
         .onTap(() {
+      print('s');
       GoRouter.of(context)
-          .goNamed('task_detail', pathParameters: {'id': task.id.toString()});
+          .goNamed('task_detail', pathParameters: {'uuid': task.uuid});
     }).pOnly(bottom: 16);
   }
 }

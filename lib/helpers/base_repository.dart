@@ -39,7 +39,7 @@ class BaseRepository {
 
       return BaseResponse(
         statusCode: response.statusCode,
-        data: response.data,
+        data: response.data['data'],
       );
     } on DioException catch (e) {
       return ExceptionHelper(e).catchException();
@@ -74,7 +74,7 @@ class BaseRepository {
 
       return BaseResponse(
         statusCode: response.statusCode,
-        data: response.data,
+        data: response.data['data'],
       );
     } on DioException catch (e) {
       return ExceptionHelper(e).catchException();
@@ -107,7 +107,7 @@ class BaseRepository {
 
       return BaseResponse(
         statusCode: response.statusCode,
-        data: response.data,
+        data: response.data['data'],
       );
     } on DioException catch (e) {
       return ExceptionHelper(e).catchException();

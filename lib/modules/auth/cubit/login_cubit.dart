@@ -1,6 +1,7 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:hive/hive.dart';
+import 'package:quick_change_over/models/user.dart';
 import 'package:quick_change_over/repositories/auth_repository.dart';
 
 import '../../../utils/constant.dart';
@@ -15,9 +16,11 @@ class LoginCubit extends Cubit<LoginState> {
   Future<void> login({required String email, required String password}) async {
     emit(state.copyWith(loginStatus: LoginStatus.loading));
     try {
-      final baseResponse = await repo.login(email, password);
-      if (baseResponse.statusCode == 200) {
-        emit(state.copyWith(loginStatus: LoginStatus.success));
+      final response = await repo.login(email, password);
+      if (response.statusCode == 200) {
+        final user = response.data as User;
+
+        emit(state.copyWith(loginStatus: LoginStatus.success, user: user));
       } else {
         emit(state.copyWith(loginStatus: LoginStatus.failed));
       }

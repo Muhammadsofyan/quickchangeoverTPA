@@ -9,8 +9,8 @@ class FcmCubit extends Cubit<FcmState> {
 
   final repo = AuthRepository();
 
-  Future<void> setFcm() async {
-    final baseResponse = await repo.setFCM();
+  Future<void> setFcm(String uuid) async {
+    final baseResponse = await repo.setFCM(uuid);
 
     if (baseResponse.statusCode == 200) {
       emit(state.copyWith(fcmStatus: FcmStatus.success));

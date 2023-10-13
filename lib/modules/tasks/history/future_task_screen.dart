@@ -178,7 +178,7 @@ class _FutureTaskScreen extends HookWidget {
                             return TaskTileWidget(
                               task: Task(
                                   category: 'SIMPLE',
-                                  name: 'CM-311 BOTTOM PLATE',
+                                  moldName: 'CM-311 BOTTOM PLATE',
                                   item:
                                       'HS FOIL KURZ TXN 360 MAGENTA 75CMX122M',
                                   machine: 'INJ BPR 03 JSW 220T'),
