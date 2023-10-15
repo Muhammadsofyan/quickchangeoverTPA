@@ -7,6 +7,7 @@ import 'package:quick_change_over/utils/custom_text_style.dart';
 import 'package:quick_change_over/widgets/custom_loading_widget.dart';
 import 'package:velocity_x/velocity_x.dart';
 
+import '../../widgets/logout_widget.dart';
 import 'cubit/task_cubit.dart';
 import 'widgets/task_tile_widget.dart';
 
@@ -32,7 +33,7 @@ class _HomeScreen extends HookWidget {
     useEffect(() {
       cubit.initialLoad();
       return;
-    });
+    }, [cubit]);
 
     return Scaffold(
       backgroundColor: CustomColor.blue50,
@@ -72,10 +73,7 @@ class _HomeScreen extends HookWidget {
                   .textStyle(CustomTextStyle.titleMedium)
                   .make(),
             ]).expand(),
-            const Icon(Boxicons.bx_menu_alt_right,
-                    size: 24, color: CustomColor.neutral500)
-                .p8()
-                .onTap(() {}),
+            const LogoutWidget(),
           ]).p16(),
           ZStack([
             Positioned.fill(child: BlocBuilder<TaskCubit, TaskState>(

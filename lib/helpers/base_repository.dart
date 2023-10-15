@@ -113,4 +113,37 @@ class BaseRepository {
       return ExceptionHelper(e).catchException();
     }
   }
+
+  Future<BaseResponse> delete(String api,
+      {Map<String, dynamic>? queryParameters,
+      Map<String, dynamic>? headers,
+      bool activateToast = true}) async {
+    try {
+      final box = await Hive.openLazyBox(boxUser);
+
+      final token = await box.get(kToken);
+
+      headers = headers ?? {};
+      if (token != null) headers['Authorization'] = 'Bearer $token';
+
+      final response = await retry(
+        () => dio.delete(
+          api,
+          queryParameters: queryParameters,
+          options: Options(
+            responseType: ResponseType.json,
+            headers: headers,
+          ),
+        ),
+        retryIf: (e) => e is SocketException || e is TimeoutException,
+      );
+
+      return BaseResponse(
+        statusCode: response.statusCode,
+        data: response.data['data'],
+      );
+    } on DioException catch (e) {
+      return ExceptionHelper(e).catchException();
+    }
+  }
 }

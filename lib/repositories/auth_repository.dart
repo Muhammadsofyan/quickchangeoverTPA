@@ -35,6 +35,20 @@ class AuthRepository extends BaseRepository {
     return response;
   }
 
+  Future<BaseResponse> logout() async {
+    try {
+      final box = await Hive.openLazyBox(boxUser);
+      await box.delete(kUserData);
+      await box.delete(kToken);
+
+      return BaseResponse(
+        statusCode: 200,
+      );
+    } catch (e) {
+      return BaseResponse(statusCode: 500, message: e.toString());
+    }
+  }
+
   Future<BaseResponse> setFCM(String uuid) async {
     final firebaseMessaging = GetIt.I<FirebaseMessaging>();
     final fcmToken = await firebaseMessaging.getToken();
