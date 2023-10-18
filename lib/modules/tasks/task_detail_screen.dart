@@ -3,8 +3,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_boxicons/flutter_boxicons.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+import 'package:quick_change_over/models/task.dart';
+import 'package:quick_change_over/widgets/button_widget.dart';
 import 'package:velocity_x/velocity_x.dart';
 
+import '../../models/sub_task.dart';
 import '../../utils/colors.dart';
 import '../../utils/custom_text_style.dart';
 import '../../widgets/custom_loading_widget.dart';
@@ -12,6 +16,7 @@ import '../root/cubit/screen_index_cubit.dart';
 import 'cubit/task_detail_cubit.dart';
 
 part 'widgets/detail_bar_widget.dart';
+part 'widgets/detail_head_widget.dart';
 
 class TaskDetailScreen extends StatelessWidget {
   const TaskDetailScreen({Key? key, required this.taskUuid}) : super(key: key);
@@ -84,91 +89,77 @@ class _TaskDetailScreen extends HookWidget {
                     return const CustomLoadingWidget().centered();
                   case TaskDetailStatus.success:
                     return VStack([
-                      8.heightBox,
+                      16.heightBox,
                       VStack([
-                        HStack(
-                          [
-                            state.task.category.text
-                                .color(CustomColor.error400)
-                                .textStyle(CustomTextStyle.labelSmall)
+                        VStack([
+                          HStack([
+                            'Snoozed Alert'
+                                .text
+                                .textStyle(CustomTextStyle.labelLarge)
                                 .make()
-                                .pSymmetric(v: 1, h: 8)
-                                .box
-                                .color(CustomColor.error50)
-                                .withRounded(value: 50)
-                                .make(),
-                            const VerticalDivider(
-                              width: 1,
-                              thickness: 1,
-                              color: CustomColor.neutral100,
-                            ).h(14).px12(),
-                            'Telah selesai'
-                                .text
-                                .color(CustomColor.neutral500)
-                                .textStyle(CustomTextStyle.bodySmall)
-                                .make(),
-                          ],
-                          crossAlignment: CrossAxisAlignment.center,
+                                .expand(),
+                            Switch(
+                              materialTapTargetSize:
+                                  MaterialTapTargetSize.shrinkWrap,
+                              value: true,
+                              activeColor: CustomColor.blue400,
+                              activeTrackColor: CustomColor.blue50,
+                              onChanged: (value) {
+                                //TODO isSnoozed
+                              },
+                            ),
+                          ]),
+                          'Dengan menghidupkan snoozed alert, anda dapat menunda munculnya notifikasi'
+                              .text
+                              .textStyle(CustomTextStyle.bodyMedium)
+                              .color(CustomColor.neutral500)
+                              .make()
+                        ])
+                            .pOnly(top: 0, left: 12, right: 12, bottom: 12)
+                            .box
+                            .withRounded(value: 16)
+                            .border(color: CustomColor.neutral100)
+                            .color(CustomColor.background)
+                            .make()
+                            .px16(),
+                        16.heightBox,
+                        _DetailHeadWidget(task: state.task).px16(),
+                        BlocBuilder<ScreenIndexCubit, ScreenIndexState>(
+                          builder: (context, state) {
+                            return _DetailBarWidget(index: cubit.state.index!);
+                          },
                         ),
-                        8.heightBox,
-                        state.task.moldName.text
-                            .textStyle(CustomTextStyle.titleMedium)
-                            .make(),
-                        4.heightBox,
-                        state.task.item.text
-                            .textStyle(CustomTextStyle.labelMedium)
-                            .color(CustomColor.neutral500)
-                            .make(),
-                        12.heightBox,
-                        'Mesin'
-                            .text
-                            .textStyle(CustomTextStyle.labelLarge)
-                            .color(CustomColor.neutral500)
-                            .make(),
-                        4.heightBox,
-                        state.task.machine.text
-                            .textStyle(CustomTextStyle.labelLarge)
-                            .color(CustomColor.neutral900)
-                            .make(),
-                        12.heightBox,
-                        HStack([
-                          VStack([
-                            'Dimulai pukul'
-                                .text
-                                .textStyle(CustomTextStyle.labelLarge)
-                                .color(CustomColor.neutral500)
-                                .make(),
-                            4.heightBox,
-                            '10:00 - 12.00' //TODO: time
-                                .text
-                                .textStyle(CustomTextStyle.labelLarge)
-                                .color(CustomColor.neutral900)
-                                .make(),
-                          ]).expand(),
-                          VStack([
-                            'Catatan waktu'
-                                .text
-                                .textStyle(CustomTextStyle.labelLarge)
-                                .color(CustomColor.neutral500)
-                                .make(),
-                            4.heightBox,
-                            '10:15 - 12.20'
-                                .text
-                                .textStyle(CustomTextStyle.labelLarge)
-                                .color(CustomColor.blue500)
-                                .make(),
-                          ]).expand(),
-                        ]),
-                      ])
-                          .box
-                          .p12
-                          .withRounded(value: 16)
-                          .border(color: CustomColor.neutral100)
-                          .make()
-                          .p16(),
+                        BlocBuilder<ScreenIndexCubit, ScreenIndexState>(
+                          builder: (context, state) {
+                            switch (cubit.state.index) {
+                              case 0:
+                                return Container();
+                              case 1:
+                                return Container();
+                              case 2:
+                                return _NotesWidget(
+                                  subtasks: tCubit.state.task.subtasks!,
+                                );
+                              default:
+                                return Container();
+                            }
+                          },
+                        ),
+                      ]).scrollVertical().expand(),
                       BlocBuilder<ScreenIndexCubit, ScreenIndexState>(
                         builder: (context, state) {
-                          return _DetailBarWidget(index: cubit.state.index!);
+                          switch (cubit.state.index) {
+                            case 0 || 1:
+                              return ButtonWidget(
+                                      onPressed: () {}, text: 'Akhiri')
+                                  .p12();
+                            case 2:
+                              return ButtonWidget(
+                                      onPressed: () {}, text: 'Tambah catatan')
+                                  .p12();
+                            default:
+                              return Container();
+                          }
                         },
                       ),
                     ]);
@@ -187,5 +178,68 @@ class _TaskDetailScreen extends HookWidget {
         ),
       ),
     );
+  }
+}
+
+class _NotesWidget extends StatelessWidget {
+  const _NotesWidget({Key? key, required this.subtasks}) : super(key: key);
+  final List<Subtask> subtasks;
+
+  @override
+  Widget build(BuildContext context) {
+    bool isEmpty = true;
+    for (var i = 0; i < subtasks.length; i++) {
+      if (subtasks[i].note != '') {
+        isEmpty = false;
+        break;
+      }
+    }
+    return VStack([
+      'Notes'
+          .text
+          .textStyle(CustomTextStyle.titleMedium)
+          .color(CustomColor.warning400)
+          .make(),
+      12.heightBox,
+      isEmpty
+          ? 'Belum ada catatan'
+              .text
+              .textStyle(CustomTextStyle.bodyMedium)
+              .color(CustomColor.neutral600)
+              .make()
+          : ListView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: subtasks.length,
+              itemBuilder: (context, index) {
+                if (subtasks[index].note != '') {
+                  return VStack([
+                    subtasks[index]
+                        .name
+                        .text
+                        .textStyle(CustomTextStyle.labelLarge)
+                        .color(CustomColor.neutral600)
+                        .make(),
+                    4.heightBox,
+                    subtasks[index]
+                        .note
+                        .text
+                        .textStyle(CustomTextStyle.bodyMedium)
+                        .color(CustomColor.neutral600)
+                        .make(),
+                  ]);
+                } else {
+                  return Container();
+                }
+              }),
+      8.heightBox,
+    ])
+        .box
+        .color(CustomColor.warning50)
+        .withRounded(value: 8)
+        .p12
+        .width(context.screenWidth)
+        .make()
+        .p12();
   }
 }

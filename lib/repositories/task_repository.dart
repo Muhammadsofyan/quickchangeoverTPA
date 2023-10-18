@@ -1,13 +1,18 @@
+import 'package:intl/intl.dart';
 import 'package:quick_change_over/models/base_response.dart';
 import 'package:quick_change_over/models/task.dart';
+import 'package:quick_change_over/models/task_summary.dart';
 
 import '../helpers/base_repository.dart';
 import '../utils/api.dart';
 
 class TaskRepository extends BaseRepository {
-  Future<BaseResponse> getTaskListR({required int page}) async {
+  Future<BaseResponse> getTaskListR(
+      {required int page, required DateTime dateTime}) async {
+    final date = DateFormat('yyyy-MM-dd').format(dateTime);
     final response = await fetch(kApiTask, queryParameters: {
       'page': page,
+      'date_time': date,
     });
 
     if (response.statusCode == 200) {
@@ -28,6 +33,25 @@ class TaskRepository extends BaseRepository {
 
     if (response.statusCode == 200) {
       final Task data = Task.fromJson(response.data);
+
+      return BaseResponse(
+        statusCode: response.statusCode,
+        data: data,
+      );
+    }
+
+    return response;
+  }
+
+  Future<BaseResponse> getTaskSummaryR({required DateTime date}) async {
+    final dateFormated = DateFormat('yyyy-MM-dd').format(date);
+    final response = await fetch(kApiTaskSummary,
+        queryParameters: {'start_at': dateFormated});
+
+    if (response.statusCode == 200) {
+      final TaskSummary data = TaskSummary.fromJson(response.data);
+      print('response.data');
+      print(response.data);
 
       return BaseResponse(
         statusCode: response.statusCode,

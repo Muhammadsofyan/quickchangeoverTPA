@@ -3,12 +3,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_boxicons/flutter_boxicons.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:intl/intl.dart';
+import 'package:quick_change_over/modules/tasks/cubit/task_cubit.dart';
 import 'package:table_calendar/table_calendar.dart';
 import 'package:velocity_x/velocity_x.dart';
 
-import '../../../models/task.dart';
+import '../../../helpers/hooks/scroll_controller_hook.dart';
 import '../../../utils/colors.dart';
 import '../../../utils/custom_text_style.dart';
+import '../../../widgets/custom_loading_widget.dart';
 import '../widgets/task_tile_widget.dart';
 import 'calendar_tiles_widget.dart';
 import 'cubit/calendar_cubit.dart';
@@ -18,8 +20,15 @@ class FutureTaskScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => CalendarCubit(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (context) => CalendarCubit(),
+        ),
+        BlocProvider(
+          create: (context) => TaskCubit(),
+        ),
+      ],
       child: const _FutureTaskScreen(),
     );
   }
@@ -31,12 +40,21 @@ class _FutureTaskScreen extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<CalendarCubit>();
+    final tCubit = context.read<TaskCubit>();
     final now = DateTime.now();
 
+    final isLoadMore = useState(false);
+    ScrollController scrollC = useScrollControllerLoadMore(
+        isLoadMore: isLoadMore,
+        callback: () async =>
+            await tCubit.loadMore(dateTime: cubit.state.chosenDate));
+
     useEffect(() {
-      cubit.initialDate(DateTime(now.year, now.month, now.day + 1));
+      final tomorrow = DateTime(now.year, now.month, now.day + 1);
+      cubit.initialDate(tomorrow);
+      tCubit.initialLoad(dateTime: tomorrow);
       return;
-    });
+    }, [cubit, tCubit]);
 
     return Scaffold(
       backgroundColor: CustomColor.blue50,
@@ -74,7 +92,7 @@ class _FutureTaskScreen extends HookWidget {
             BlocConsumer<CalendarCubit, CalendarState>(
               listener: (context, state) {
                 if (state.status.isChanged) {
-                  // tCubit.initSetting();
+                  tCubit.initialLoad(dateTime: state.chosenDate);
                 }
               },
               buildWhen: (previous, current) {
@@ -169,28 +187,48 @@ class _FutureTaskScreen extends HookWidget {
               builder: (context, state) {
                 // final date =
                 //     DateFormat('dd MMMM yyyy').format(cubit.state.chosenDate);
-                return VStack([
-                  ListView.builder(
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          itemCount: 5,
-                          itemBuilder: (context, index) {
-                            return TaskTileWidget(
-                              task: Task(
-                                  category: 'SIMPLE',
-                                  moldName: 'CM-311 BOTTOM PLATE',
-                                  item:
-                                      'HS FOIL KURZ TXN 360 MAGENTA 75CMX122M',
-                                  machine: 'INJ BPR 03 JSW 220T'),
-                            );
-                          })
-                      .p16()
-                      .box
-                      .width(context.screenWidth)
-                      .topRounded(value: 24)
-                      .color(CustomColor.background)
-                      .make()
-                ]).scrollVertical().expand();
+                return ZStack([
+                  Positioned.fill(child: BlocBuilder<TaskCubit, TaskState>(
+                    builder: (context, state) {
+                      switch (state.status) {
+                        case TaskStatus.initial:
+                          return Container();
+                        case TaskStatus.failed:
+                          return Container();
+                        case TaskStatus.loading:
+                          return const CustomLoadingWidget().centered();
+                        default:
+                          return ListView.builder(
+                              controller: scrollC,
+                              itemCount: state.taskList.length,
+                              itemBuilder: (context, index) {
+                                return TaskTileWidget(
+                                  task: state.taskList[index],
+                                ).pOnly(top: index == 0 ? 16 : 0);
+                              }).px16();
+                      }
+                    },
+                  )),
+                  Positioned(
+                    bottom: 16,
+                    child: BlocBuilder<TaskCubit, TaskState>(
+                      builder: (context, state) {
+                        if (state.paginationStatus.isLoading) {
+                          return const CustomLoadingPaginationWidget()
+                              .centered()
+                              .w(context.screenWidth);
+                        }
+                        return Container();
+                      },
+                    ),
+                  ),
+                ])
+                    .box
+                    .width(context.screenWidth)
+                    .topRounded(value: 24)
+                    .color(CustomColor.background)
+                    .make()
+                    .expand();
               },
             ),
           ])

@@ -1,3 +1,5 @@
+import 'sub_task.dart';
+
 class Task {
   int id = -1;
   String uuid = '';
@@ -12,7 +14,8 @@ class Task {
   String machine = '';
   String status = '';
   String startAt = '';
-  String endAt = '';
+  String endedAt = '';
+  List<Subtask>? subtasks;
   String startedAt = '';
   String createdAt = '';
   String updatedAt = '';
@@ -31,7 +34,8 @@ class Task {
       this.machine = '',
       this.status = '',
       this.startAt = '',
-      this.endAt = '',
+      this.endedAt = '',
+      this.subtasks,
       this.startedAt = '',
       this.createdAt = '',
       this.updatedAt = ''});
@@ -50,7 +54,15 @@ class Task {
     machine = json['machine_name'] ?? '';
     status = json['status'] ?? '';
     startAt = json['start_at'] ?? '';
-    endAt = json['end_at'] ?? '';
+    endedAt = json['ended_at'] ?? '';
+    if (json['user_sub_tasks'] != null) {
+      subtasks = <Subtask>[];
+      json['user_sub_tasks'].forEach((v) {
+        subtasks!.add(Subtask.fromJson(v));
+      });
+    } else {
+      subtasks = <Subtask>[];
+    }
     startedAt = json['started_at'] ?? '';
     createdAt = json['created_at'] ?? '';
     updatedAt = json['updated_at'] ?? '';
@@ -71,7 +83,7 @@ class Task {
     data['machine_name'] = machine;
     data['status'] = status;
     data['start_at'] = startAt;
-    data['end_at'] = endAt;
+    data['ended_at'] = endedAt;
     data['started_at'] = startedAt;
     data['created_at'] = createdAt;
     data['updated_at'] = updatedAt;

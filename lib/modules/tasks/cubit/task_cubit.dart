@@ -11,22 +11,23 @@ class TaskCubit extends Cubit<TaskState> {
 
   final _repo = TaskRepository();
 
-  Future<void> loadMore({DateTime? dateTime}) async {
+  Future<void> loadMore({required DateTime dateTime}) async {
     emit(state.copyWith(paginationStatus: TaskPaginationStatus.loading));
     await getTaskList(page: state.page + 1, dateTime: dateTime);
   }
 
-  Future<void> initialLoad({DateTime? dateTime}) async {
+  Future<void> initialLoad({required DateTime dateTime}) async {
     emit(state.copyWith(status: TaskStatus.loading));
     await getTaskList(page: 1, dateTime: dateTime);
   }
 
   Future<void> getTaskList({
     int? page,
-    DateTime? dateTime,
+    required DateTime dateTime,
   }) async {
     try {
-      final response = await _repo.getTaskListR(page: state.page);
+      final response =
+          await _repo.getTaskListR(page: state.page, dateTime: dateTime);
 
       if (response.statusCode == 200) {
         final list = response.data as List<Task>;

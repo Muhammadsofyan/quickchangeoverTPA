@@ -1,14 +1,17 @@
 //Firebase
-String kApiFCMToken = '/api/users/update_fcm';
+const String kApiFCMToken = '/api/users/update_fcm';
 
 //Auth
-String kApiLogin = '/api/auth/login';
+const String kApiLogin = '/api/auth/login';
 
 //Task
-String kApiTask = '/api/tasks';
+const String kApiTask = '/api/tasks';
+const String kApiTaskSummary = '/api/tasks/summary';
 
 //Setting
-String kApiCategory = '/api/task_categories';
-String kApiItem = '/api/items';
-String kApiMold = '/api/molds';
-String kApiMachine = '/api/machines';
+const String kApiCategory = '/api/task_categories';
+const String kApiItem = '/api/items';
+const String kApiMold = '/api/molds';
+const String kApiMachine = '/api/machines';
+const String kApiUser = '/api/users';
+const String kApiRoles = '/api/roles';

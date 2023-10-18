@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:velocity_x/velocity_x.dart';
 
 import '../../../models/task.dart';
@@ -13,16 +14,84 @@ class TaskTileWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    late Color textColor;
+    late Color backgroundColor;
+
+    switch (task.categoryId) {
+      case 1:
+        textColor = CustomColor.blue400;
+        backgroundColor = CustomColor.blue50;
+        break;
+      case 2:
+        textColor = CustomColor.error400;
+        backgroundColor = CustomColor.error50;
+        break;
+      case 3:
+        textColor = CustomColor.warning300;
+        backgroundColor = CustomColor.warning50;
+        break;
+      default:
+        textColor = CustomColor.blue400;
+        backgroundColor = CustomColor.blue50;
+    }
+
+    late String status;
+    late Color statusColor;
+    bool isStarted = false;
+
+    switch (task.status) {
+      case 'planned':
+        status = 'Belum dimulai';
+        statusColor = CustomColor.neutral800;
+        break;
+      case 'started':
+        status = 'Sedang berlangsung';
+        statusColor = CustomColor.primary;
+        isStarted = true;
+        break;
+      case 'finished':
+        status = 'Telah selesai';
+        statusColor = CustomColor.neutral500;
+        break;
+      case 'canceled':
+        status = 'Dibatalkan';
+        statusColor = CustomColor.error400;
+        break;
+      default:
+        status = 'Belum dimulai';
+        statusColor = CustomColor.neutral800;
+    }
+
+    String dimulai = '';
+    DateTime? startAt = DateTime.tryParse(task.startAt);
+    if (startAt != null) {
+      dimulai = '${DateFormat('hh:mm').format(startAt)} WIB';
+    }
+
+    String telahDimulai = '';
+    DateTime? startedAt = DateTime.tryParse(task.startedAt);
+    if (startedAt != null) {
+      telahDimulai = DateFormat('hh:mm').format(startedAt);
+    }
+
+    String telahSelesai = '';
+    DateTime? endedAt = DateTime.tryParse(task.endedAt);
+    if (endedAt != null) {
+      telahDimulai = DateFormat('hh:mm').format(endedAt);
+    }
+
     return VStack([
       HStack(
         [
-          task.category.text
-              .color(CustomColor.error400)
+          task.category
+              .toUpperCase()
+              .text
+              .color(textColor)
               .textStyle(CustomTextStyle.labelSmall)
               .make()
-              .pSymmetric(v: 1, h: 8)
+              .pOnly(bottom: 3, top: 1, left: 8, right: 8)
               .box
-              .color(CustomColor.error50)
+              .color(backgroundColor)
               .withRounded(value: 50)
               .make(),
           const VerticalDivider(
@@ -30,9 +99,8 @@ class TaskTileWidget extends StatelessWidget {
             thickness: 1,
             color: CustomColor.neutral100,
           ).h(14).px12(),
-          'Telah selesai'
-              .text
-              .color(CustomColor.neutral500)
+          status.text
+              .color(statusColor)
               .textStyle(CustomTextStyle.bodySmall)
               .make(),
         ],
@@ -59,41 +127,55 @@ class TaskTileWidget extends StatelessWidget {
       12.heightBox,
       HStack([
         VStack([
-          'Dimulai pukul'
+          'Pukul'
               .text
               .textStyle(CustomTextStyle.labelLarge)
               .color(CustomColor.neutral500)
               .make(),
           4.heightBox,
-          '10:00 - 12.00' //TODO: time
-              .text
+          dimulai.text
               .textStyle(CustomTextStyle.labelLarge)
               .color(CustomColor.neutral900)
               .make(),
         ]).expand(),
-        VStack([
-          'Catatan waktu'
-              .text
-              .textStyle(CustomTextStyle.labelLarge)
-              .color(CustomColor.neutral500)
-              .make(),
-          4.heightBox,
-          '10:15 - 12.20'
-              .text
-              .textStyle(CustomTextStyle.labelLarge)
-              .color(CustomColor.blue500)
-              .make(),
-        ]).expand(),
+        (task.startedAt != '')
+            ? (task.status == 'finished'
+                ? VStack([
+                    'Catatan waktu'
+                        .text
+                        .textStyle(CustomTextStyle.labelLarge)
+                        .color(CustomColor.neutral500)
+                        .make(),
+                    4.heightBox,
+                    '$telahDimulai - $telahSelesai WIB'
+                        .text
+                        .textStyle(CustomTextStyle.labelLarge)
+                        .color(CustomColor.blue500)
+                        .make(),
+                  ]).expand()
+                : VStack([
+                    'Dimulai pukul'
+                        .text
+                        .textStyle(CustomTextStyle.labelLarge)
+                        .color(CustomColor.neutral500)
+                        .make(),
+                    4.heightBox,
+                    '$telahDimulai WIB'
+                        .text
+                        .textStyle(CustomTextStyle.labelLarge)
+                        .color(CustomColor.blue500)
+                        .make(),
+                  ]).expand())
+            : Container(),
       ]),
     ])
         .box
         .p12
         .withRounded(value: 16)
-        .border(color: CustomColor.neutral100)
-        .color(CustomColor.background)
+        .border(color: isStarted ? CustomColor.blue100 : CustomColor.neutral100)
+        .color(isStarted ? CustomColor.blue25 : CustomColor.background)
         .make()
         .onTap(() {
-      print('s');
       GoRouter.of(context)
           .goNamed('task_detail', pathParameters: {'uuid': task.uuid});
     }).pOnly(bottom: 16);

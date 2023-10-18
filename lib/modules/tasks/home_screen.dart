@@ -31,7 +31,7 @@ class _HomeScreen extends HookWidget {
     final cubit = context.read<TaskCubit>();
 
     useEffect(() {
-      cubit.initialLoad();
+      cubit.initialLoad(dateTime: DateTime.now());
       return;
     }, [cubit]);
 

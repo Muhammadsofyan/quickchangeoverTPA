@@ -3,23 +3,36 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_boxicons/flutter_boxicons.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:intl/intl.dart';
+import 'package:quick_change_over/modules/tasks/cubit/task_cubit.dart';
 import 'package:table_calendar/table_calendar.dart';
 import 'package:velocity_x/velocity_x.dart';
 
-import '../../../models/task.dart';
+import '../../../helpers/hooks/scroll_controller_hook.dart';
 import '../../../utils/colors.dart';
 import '../../../utils/custom_text_style.dart';
+import '../../../widgets/custom_loading_widget.dart';
 import '../widgets/task_tile_widget.dart';
 import 'calendar_tiles_widget.dart';
 import 'cubit/calendar_cubit.dart';
+import 'cubit/task_summary_cubit.dart';
 
 class HistoryScreen extends StatelessWidget {
   const HistoryScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => CalendarCubit(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (context) => CalendarCubit(),
+        ),
+        BlocProvider(
+          create: (context) => TaskCubit(),
+        ),
+        BlocProvider(
+          create: (context) => TaskSummaryCubit(),
+        ),
+      ],
       child: const _HistoryScreen(),
     );
   }
@@ -31,6 +44,24 @@ class _HistoryScreen extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<CalendarCubit>();
+    final tCubit = context.read<TaskCubit>();
+    final sCubit = context.read<TaskSummaryCubit>();
+    final now = DateTime.now();
+
+    final isLoadMore = useState(false);
+    ScrollController scrollC = useScrollControllerLoadMore(
+        isLoadMore: isLoadMore,
+        callback: () async =>
+            await tCubit.loadMore(dateTime: cubit.state.chosenDate));
+
+    useEffect(() {
+      final yesterday = DateTime(now.year, now.month, now.day - 1);
+      cubit.initialDate(yesterday);
+      tCubit.initialLoad(dateTime: yesterday);
+      sCubit.getTaskSummary(date: yesterday);
+      return;
+    }, [cubit, tCubit, sCubit]);
+
     return Scaffold(
       backgroundColor: CustomColor.blue50,
       body: SafeArea(
@@ -46,7 +77,7 @@ class _HistoryScreen extends HookWidget {
             BlocConsumer<CalendarCubit, CalendarState>(
               listener: (context, state) {
                 if (state.status.isChanged) {
-                  // tCubit.initSetting();
+                  tCubit.initialLoad(dateTime: state.chosenDate);
                 }
               },
               buildWhen: (previous, current) {
@@ -146,84 +177,116 @@ class _HistoryScreen extends HookWidget {
                 //     DateFormat('dd MMMM yyyy').format(cubit.state.chosenDate);
                 return VStack([
                   12.heightBox,
-                  HStack([
-                    VStack([
-                      HStack([
-                        const Icon(
-                          Boxicons.bx_task,
-                          size: 18,
-                          color: CustomColor.primary,
-                        ),
-                        8.widthBox,
-                        'Tugas selesai'
-                            .text
-                            .textStyle(CustomTextStyle.bodySmall)
-                            .color(CustomColor.primary)
-                            .make()
-                      ]),
-                      8.heightBox,
-                      '10 Tugas'
-                          .text
-                          .textStyle(CustomTextStyle.titleMedium)
-                          .make(),
-                    ])
-                        .box
-                        .color(CustomColor.blue25)
-                        .withRounded(value: 8)
-                        .p12
-                        .make()
-                        .expand(),
-                    12.widthBox,
-                    VStack([
-                      HStack([
-                        const Icon(
-                          Boxicons.bx_time_five,
-                          size: 18,
-                          color: CustomColor.primary,
-                        ),
-                        8.widthBox,
-                        'Total waktu'
-                            .text
-                            .textStyle(CustomTextStyle.bodySmall)
-                            .color(CustomColor.primary)
-                            .make()
-                      ]),
-                      8.heightBox,
-                      '10 Jam 20 menit'
-                          .text
-                          .textStyle(CustomTextStyle.titleMedium)
-                          .make(),
-                    ])
-                        .box
-                        .color(CustomColor.blue25)
-                        .withRounded(value: 8)
-                        .p12
-                        .make()
-                        .expand(),
-                  ]).px16(),
-                  ListView.builder(
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          itemCount: 5,
-                          itemBuilder: (context, index) {
-                            return TaskTileWidget(
-                              task: Task(
-                                  category: 'SIMPLE',
-                                  moldName: 'CM-311 BOTTOM PLATE',
-                                  item:
-                                      'HS FOIL KURZ TXN 360 MAGENTA 75CMX122M',
-                                  machine: 'INJ BPR 03 JSW 220T'),
-                            );
-                          })
-                      .p16()
+                  BlocBuilder<TaskSummaryCubit, TaskSummaryState>(
+                    builder: (context, state) {
+                      switch (state.status) {
+                        case TaskSummaryStatus.success:
+                          return HStack([
+                            VStack([
+                              HStack([
+                                const Icon(
+                                  Boxicons.bx_task,
+                                  size: 18,
+                                  color: CustomColor.primary,
+                                ),
+                                8.widthBox,
+                                'Tugas selesai'
+                                    .text
+                                    .textStyle(CustomTextStyle.bodySmall)
+                                    .color(CustomColor.primary)
+                                    .make()
+                              ]),
+                              8.heightBox,
+                              '${state.taskSummary.totalFinished} Tugas'
+                                  .text
+                                  .textStyle(CustomTextStyle.titleMedium)
+                                  .make(),
+                            ])
+                                .box
+                                .color(CustomColor.blue25)
+                                .withRounded(value: 8)
+                                .p12
+                                .make()
+                                .expand(),
+                            12.widthBox,
+                            VStack([
+                              HStack([
+                                const Icon(
+                                  Boxicons.bx_time_five,
+                                  size: 18,
+                                  color: CustomColor.primary,
+                                ),
+                                8.widthBox,
+                                'Total waktu'
+                                    .text
+                                    .textStyle(CustomTextStyle.bodySmall)
+                                    .color(CustomColor.primary)
+                                    .make()
+                              ]),
+                              8.heightBox,
+                              state.taskSummary.totalTime.text
+                                  .textStyle(CustomTextStyle.titleMedium)
+                                  .make(),
+                            ])
+                                .box
+                                .color(CustomColor.blue25)
+                                .withRounded(value: 8)
+                                .p12
+                                .make()
+                                .expand(),
+                          ]).px16();
+                        default:
+                          return Container();
+                      }
+                    },
+                  ),
+                  ZStack([
+                    Positioned.fill(child: BlocBuilder<TaskCubit, TaskState>(
+                      builder: (context, state) {
+                        switch (state.status) {
+                          case TaskStatus.initial:
+                            return Container();
+                          case TaskStatus.failed:
+                            return Container();
+                          case TaskStatus.loading:
+                            return const CustomLoadingWidget().centered();
+                          default:
+                            return ListView.builder(
+                                // shrinkWrap: true,
+                                // physics: const NeverScrollableScrollPhysics(),
+                                controller: scrollC,
+                                itemCount: state.taskList.length,
+                                itemBuilder: (context, index) {
+                                  return TaskTileWidget(
+                                    task: state.taskList[index],
+                                  ).pOnly(top: index == 0 ? 16 : 0);
+                                }).px16();
+                        }
+                      },
+                    )),
+                    Positioned(
+                      bottom: 16,
+                      child: BlocBuilder<TaskCubit, TaskState>(
+                        builder: (context, state) {
+                          if (state.paginationStatus.isLoading) {
+                            return const CustomLoadingPaginationWidget()
+                                .centered()
+                                .w(context.screenWidth);
+                          }
+                          return Container();
+                        },
+                      ),
+                    ),
+                  ])
                       .box
                       .width(context.screenWidth)
                       .topRounded(value: 24)
                       .color(CustomColor.background)
                       .make()
-                ]).scrollVertical().expand();
+                      .expand(),
+                ]);
               },
-            ),
+            ).expand(),
           ])
               .box
               .width(context.screenWidth)
