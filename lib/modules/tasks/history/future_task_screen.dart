@@ -12,6 +12,7 @@ import '../../../utils/colors.dart';
 import '../../../utils/custom_text_style.dart';
 import '../../../widgets/custom_loading_widget.dart';
 import '../widgets/task_tile_widget.dart';
+import 'calendar_dialog_widget.dart';
 import 'calendar_tiles_widget.dart';
 import 'cubit/calendar_cubit.dart';
 
@@ -106,6 +107,7 @@ class _FutureTaskScreen extends HookWidget {
                 return TableCalendar(
                   daysOfWeekVisible: false,
                   focusedDay: state.chosenDate,
+                  currentDay: state.chosenDate,
                   firstDay: DateTime(now.year, now.month,
                       now.day + 1), //TODO: from first data exist
                   lastDay: DateTime(now.year + 2, now.month, now.day),
@@ -146,7 +148,23 @@ class _FutureTaskScreen extends HookWidget {
                           size: 20,
                           color: CustomColor.neutral500,
                         )
-                      ]);
+                      ]).color(CustomColor.background).onTap(() {
+                        showDialog(
+                            context: context,
+                            builder: (context) {
+                              return CalendarDialog(
+                                startDate:
+                                    DateTime(now.year, now.month, now.day + 1),
+                                endDate:
+                                    DateTime(now.year + 2, now.month, now.day),
+                                chosenDate: state.chosenDate,
+                              );
+                            }).then((value) {
+                          if (value != null) {
+                            cubit.changeChosenDate(value);
+                          }
+                        });
+                      });
                     },
                     selectedBuilder: (context, date, focusedDay) {
                       return CalendarTilesWidget(

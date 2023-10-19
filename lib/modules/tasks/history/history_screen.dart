@@ -12,6 +12,7 @@ import '../../../utils/colors.dart';
 import '../../../utils/custom_text_style.dart';
 import '../../../widgets/custom_loading_widget.dart';
 import '../widgets/task_tile_widget.dart';
+import 'calendar_dialog_widget.dart';
 import 'calendar_tiles_widget.dart';
 import 'cubit/calendar_cubit.dart';
 import 'cubit/task_summary_cubit.dart';
@@ -55,10 +56,10 @@ class _HistoryScreen extends HookWidget {
             await tCubit.loadMore(dateTime: cubit.state.chosenDate));
 
     useEffect(() {
-      final yesterday = DateTime(now.year, now.month, now.day - 1);
-      cubit.initialDate(yesterday);
-      tCubit.initialLoad(dateTime: yesterday);
-      sCubit.getTaskSummary(date: yesterday);
+      final today = DateTime(now.year, now.month, now.day);
+      cubit.initialDate(today);
+      tCubit.initialLoad(dateTime: today);
+      sCubit.getTaskSummary(date: today);
       return;
     }, [cubit, tCubit, sCubit]);
 
@@ -134,7 +135,21 @@ class _HistoryScreen extends HookWidget {
                           size: 20,
                           color: CustomColor.neutral500,
                         )
-                      ]);
+                      ]).color(CustomColor.background).onTap(() {
+                        showDialog(
+                            context: context,
+                            builder: (context) {
+                              return CalendarDialog(
+                                startDate: DateTime(2023, 8),
+                                endDate: DateTime(now.year, now.month, now.day),
+                                chosenDate: state.chosenDate,
+                              );
+                            }).then((value) {
+                          if (value != null) {
+                            cubit.changeChosenDate(value);
+                          }
+                        });
+                      });
                     },
                     selectedBuilder: (context, date, focusedDay) {
                       return CalendarTilesWidget(

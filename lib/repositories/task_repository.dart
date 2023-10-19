@@ -12,7 +12,7 @@ class TaskRepository extends BaseRepository {
     final date = DateFormat('yyyy-MM-dd').format(dateTime);
     final response = await fetch(kApiTask, queryParameters: {
       'page': page,
-      'date_time': date,
+      'start_at': date,
     });
 
     if (response.statusCode == 200) {
@@ -50,8 +50,6 @@ class TaskRepository extends BaseRepository {
 
     if (response.statusCode == 200) {
       final TaskSummary data = TaskSummary.fromJson(response.data);
-      print('response.data');
-      print(response.data);
 
       return BaseResponse(
         statusCode: response.statusCode,
