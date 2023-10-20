@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:quick_change_over/modules/settings/cubit/user_cubit.dart';
 import 'package:quick_change_over/modules/settings/setting_screen.dart';
 import 'package:quick_change_over/modules/tasks/history/future_task_screen.dart';
 import 'package:quick_change_over/modules/tasks/history/history_screen.dart';
@@ -28,6 +29,9 @@ class BottomNavigatorPage extends StatelessWidget {
           BlocProvider(
             create: (context) => ScreenIndexCubit(),
           ),
+          BlocProvider(
+            create: (context) => UserCubit(),
+          ),
         ],
         child: _BottomNavigatorPage(
           initPage: initPage,
@@ -44,6 +48,7 @@ class _BottomNavigatorPage extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<ScreenIndexCubit>();
+    final uCubit = context.read<UserCubit>();
 
     final screens = useMemoized(() => <Widget>[]);
 
@@ -57,7 +62,7 @@ class _BottomNavigatorPage extends HookWidget {
 
     useEffect(() {
       cubit.changeIndex(initPage);
-
+      uCubit.checkUser();
       return;
     }, [cubit]);
 

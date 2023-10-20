@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_boxicons/flutter_boxicons.dart';
+import 'package:quick_change_over/modules/settings/cubit/user_cubit.dart';
 import 'package:velocity_x/velocity_x.dart';
 
 import '../../utils/colors.dart';
@@ -128,37 +130,48 @@ class _CustomBottomNavigationBar extends StatelessWidget {
               crossAlignment: CrossAxisAlignment.center,
             ).color(CustomColor.background),
           ).expand(),
-          GestureDetector(
-            onTap: () {
-              onTap!(3);
+          BlocBuilder<UserCubit, UserState>(
+            builder: (context, state) {
+              if (state.userStatus.isSuccess) {
+                if (state.user != null) {
+                  if (state.user!.roleId == 1) {
+                    return GestureDetector(
+                      onTap: () {
+                        onTap!(3);
+                      },
+                      child: VStack(
+                        [
+                          Icon(
+                            Boxicons.bx_cog,
+                            size: 24,
+                            color: selectedIndex == 3
+                                ? CustomColor.primary
+                                : CustomColor.neutral400,
+                          )
+                              .centered()
+                              .box
+                              .width(40)
+                              .height(40)
+                              .withRounded(value: 40)
+                              .make(),
+                          'Pengaturan'
+                              .text
+                              .textStyle(CustomTextStyle.bodySmall)
+                              .color(selectedIndex == 3
+                                  ? CustomColor.primary
+                                  : CustomColor.neutral400)
+                              .make(),
+                          8.heightBox,
+                        ],
+                        crossAlignment: CrossAxisAlignment.center,
+                      ).color(CustomColor.background),
+                    ).expand();
+                  }
+                }
+              }
+              return Container();
             },
-            child: VStack(
-              [
-                Icon(
-                  Boxicons.bx_cog,
-                  size: 24,
-                  color: selectedIndex == 3
-                      ? CustomColor.primary
-                      : CustomColor.neutral400,
-                )
-                    .centered()
-                    .box
-                    .width(40)
-                    .height(40)
-                    .withRounded(value: 40)
-                    .make(),
-                'Pengaturan'
-                    .text
-                    .textStyle(CustomTextStyle.bodySmall)
-                    .color(selectedIndex == 3
-                        ? CustomColor.primary
-                        : CustomColor.neutral400)
-                    .make(),
-                8.heightBox,
-              ],
-              crossAlignment: CrossAxisAlignment.center,
-            ).color(CustomColor.background),
-          ).expand(),
+          ),
           12.widthBox,
         ],
       ),

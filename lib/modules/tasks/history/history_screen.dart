@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_boxicons/flutter_boxicons.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:intl/intl.dart';
+import 'package:quick_change_over/modules/settings/cubit/user_cubit.dart';
 import 'package:quick_change_over/modules/tasks/cubit/task_cubit.dart';
 import 'package:table_calendar/table_calendar.dart';
 import 'package:velocity_x/velocity_x.dart';
@@ -33,6 +34,9 @@ class HistoryScreen extends StatelessWidget {
         BlocProvider(
           create: (context) => TaskSummaryCubit(),
         ),
+        BlocProvider(
+          create: (context) => UserCubit(),
+        ),
       ],
       child: const _HistoryScreen(),
     );
@@ -47,7 +51,9 @@ class _HistoryScreen extends HookWidget {
     final cubit = context.read<CalendarCubit>();
     final tCubit = context.read<TaskCubit>();
     final sCubit = context.read<TaskSummaryCubit>();
+    final uCubit = context.read<UserCubit>();
     final now = DateTime.now();
+    bool isAdmin = false;
 
     final isLoadMore = useState(false);
     ScrollController scrollC = useScrollControllerLoadMore(
@@ -60,8 +66,9 @@ class _HistoryScreen extends HookWidget {
       cubit.initialDate(today);
       tCubit.initialLoad(dateTime: today);
       sCubit.getTaskSummary(date: today);
+      uCubit.checkUser();
       return;
-    }, [cubit, tCubit, sCubit]);
+    }, [cubit, tCubit, sCubit, uCubit]);
 
     return Scaffold(
       backgroundColor: CustomColor.blue50,
@@ -256,27 +263,44 @@ class _HistoryScreen extends HookWidget {
                     },
                   ),
                   ZStack([
-                    Positioned.fill(child: BlocBuilder<TaskCubit, TaskState>(
-                      builder: (context, state) {
-                        switch (state.status) {
-                          case TaskStatus.initial:
-                            return Container();
-                          case TaskStatus.failed:
-                            return Container();
-                          case TaskStatus.loading:
-                            return const CustomLoadingWidget().centered();
-                          default:
-                            return ListView.builder(
-                                // shrinkWrap: true,
-                                // physics: const NeverScrollableScrollPhysics(),
-                                controller: scrollC,
-                                itemCount: state.taskList.length,
-                                itemBuilder: (context, index) {
-                                  return TaskTileWidget(
-                                    task: state.taskList[index],
-                                  ).pOnly(top: index == 0 ? 16 : 0);
-                                }).px16();
+                    Positioned.fill(
+                        child: BlocConsumer<UserCubit, UserState>(
+                      listener: (context, state) {
+                        if (state.userStatus.isSuccess) {
+                          if (state.user != null) {
+                            if (state.user!.roleId == 1) {
+                              isAdmin = true;
+                            } else {
+                              isAdmin = false;
+                            }
+                          } else {}
                         }
+                      },
+                      builder: (context, state) {
+                        return BlocBuilder<TaskCubit, TaskState>(
+                          builder: (context, state) {
+                            switch (state.status) {
+                              case TaskStatus.initial:
+                                return Container();
+                              case TaskStatus.failed:
+                                return Container();
+                              case TaskStatus.loading:
+                                return const CustomLoadingWidget().centered();
+                              default:
+                                return ListView.builder(
+                                    // shrinkWrap: true,
+                                    // physics: const NeverScrollableScrollPhysics(),
+                                    controller: scrollC,
+                                    itemCount: state.taskList.length,
+                                    itemBuilder: (context, index) {
+                                      return TaskTileWidget(
+                                        task: state.taskList[index],
+                                        isAdmin: isAdmin,
+                                      ).pOnly(top: index == 0 ? 16 : 0);
+                                    }).px16();
+                            }
+                          },
+                        );
                       },
                     )),
                     Positioned(

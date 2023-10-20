@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:quick_change_over/repositories/category_repository.dart';
 
 import '../../../models/base_response.dart';
 import '../../../models/setting.dart';
@@ -13,6 +14,7 @@ class SettingCubit extends Cubit<SettingState> {
   SettingCubit() : super(SettingState());
 
   final _repo = SettingRepository();
+  final _catRepo = CategoryRepository();
 
   Timer? _debounce;
 
@@ -56,6 +58,10 @@ class SettingCubit extends Cubit<SettingState> {
           response =
               await _repo.getMachineListR(page: page, search: search ?? '');
           break;
+        case SettingType.category:
+          response =
+              await _catRepo.getCategoryListR(search: search ?? '', page: page);
+          break;
         default:
       }
 
@@ -72,7 +78,7 @@ class SettingCubit extends Cubit<SettingState> {
         emit(state.copyWith(
             status: SettingStatus.success,
             paginationStatus: SettingPaginationStatus.initial,
-            settingList: list,
+            settingList: currentList,
             page: page));
       } else {
         emit(state.copyWith(status: SettingStatus.failed));
@@ -98,15 +104,11 @@ class SettingCubit extends Cubit<SettingState> {
           break;
         default:
       }
-      print('status code');
-      print(response.statusCode);
 
       if (response.statusCode == 200) {
-        print('1');
         emit(state.copyWith(settingUpdate: SettingUpdate.updated));
         emit(state.copyWith(settingUpdate: SettingUpdate.initial));
       } else {
-        print('2');
         emit(state.copyWith(settingUpdate: SettingUpdate.failed));
         emit(state.copyWith(settingUpdate: SettingUpdate.initial));
       }

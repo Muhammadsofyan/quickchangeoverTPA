@@ -65,7 +65,7 @@ class LogoutWidget extends StatelessWidget {
 }
 
 class _LogoutDialog extends StatelessWidget {
-  const _LogoutDialog({super.key});
+  const _LogoutDialog({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {

@@ -11,6 +11,8 @@ class CustomTextField extends StatelessWidget {
     this.controller,
     required this.label,
     required this.hint,
+    this.readOnly = false,
+    this.suffixIcon,
   });
   final VoidCallback onTap;
   final ValueChanged<String> onChange;
@@ -18,6 +20,8 @@ class CustomTextField extends StatelessWidget {
   final TextEditingController? controller;
   final String label;
   final String hint;
+  final bool readOnly;
+  final Icon? suffixIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -27,10 +31,13 @@ class CustomTextField extends StatelessWidget {
       onChanged: (value) => onChange.call(value),
       style: CustomTextStyle.bodyLarge,
       textAlignVertical: TextAlignVertical.center,
+      canRequestFocus: !readOnly,
+      readOnly: readOnly,
       onTap: () => onTap.call(),
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
+        suffixIcon: suffixIcon,
         hintStyle:
             CustomTextStyle.bodyLarge.copyWith(color: CustomColor.neutral300),
         contentPadding:

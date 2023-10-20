@@ -42,7 +42,7 @@ class BaseRepository {
         data: response.data['data'],
       );
     } on DioException catch (e) {
-      return ExceptionHelper(e).catchException();
+      return ExceptionHelper(e).catchException(activateToast: activateToast);
     }
   }
 
@@ -77,7 +77,7 @@ class BaseRepository {
         data: response.data['data'],
       );
     } on DioException catch (e) {
-      return ExceptionHelper(e).catchException();
+      return ExceptionHelper(e).catchException(activateToast: activateToast);
     }
   }
 
@@ -110,7 +110,7 @@ class BaseRepository {
         data: response.data['data'],
       );
     } on DioException catch (e) {
-      return ExceptionHelper(e).catchException();
+      return ExceptionHelper(e).catchException(activateToast: activateToast);
     }
   }
 
@@ -143,7 +143,7 @@ class BaseRepository {
         data: response.data['data'],
       );
     } on DioException catch (e) {
-      return ExceptionHelper(e).catchException();
+      return ExceptionHelper(e).catchException(activateToast: activateToast);
     }
   }
 }

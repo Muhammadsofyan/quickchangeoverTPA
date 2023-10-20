@@ -6,6 +6,7 @@ const String kApiLogin = '/api/auth/login';
 
 //Task
 const String kApiTask = '/api/tasks';
+const String kApiSubtasks = '/api/sub_tasks';
 const String kApiTaskSummary = '/api/tasks/summary';
 
 //Setting

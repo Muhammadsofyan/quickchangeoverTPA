@@ -28,6 +28,31 @@ class ButtonWidget extends StatelessWidget {
   }
 }
 
+class ButtonDisabledWidget extends StatelessWidget {
+  const ButtonDisabledWidget({super.key, required this.text});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return ElevatedButton(
+      onPressed: () {},
+      style: ElevatedButton.styleFrom(
+        elevation: 0,
+        backgroundColor: CustomColor.neutral50,
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 24),
+        shape: RoundedRectangleBorder(
+          borderRadius:
+              BorderRadius.circular(50), // Choose any value based on your needs
+        ),
+      ),
+      child: text.text
+          .textStyle(CustomTextStyle.labelLarge)
+          .color(CustomColor.neutral400)
+          .makeCentered(),
+    );
+  }
+}
+
 class ButtonLoadingWidget extends StatelessWidget {
   const ButtonLoadingWidget({super.key});
 

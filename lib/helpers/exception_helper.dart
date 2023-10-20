@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hive/hive.dart';
+import 'package:quick_change_over/utils/custom_toast.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
 import '../models/base_response.dart';
@@ -53,8 +54,8 @@ class ExceptionHelper<T> {
         if (statusCode == 401) {
           if (eResponse.data['error'] is String) {
             message = eResponse.data['error'];
-          } else if (eResponse.data['message'] != null) {
-            message = eResponse.data['message'].first;
+          } else if (eResponse.data['messages'] != null) {
+            message = eResponse.data['messages'].first;
           }
 
           if (eResponse.requestOptions.path != '/api/v1/auth/login') {
@@ -67,25 +68,16 @@ class ExceptionHelper<T> {
                     .currentState!
                     .context)
                 .goNamed('login');
-
-            return BaseResponse(
-              message: message,
-              statusCode: statusCode,
-              data: eResponse.data,
-            );
           }
         }
-        if (eResponse.data['message'] != null) {
-          message = eResponse.data['message'] ??
+
+        if (eResponse.data['messages'] != null) {
+          message = eResponse.data['messages'].first ??
               'Something is wrong, please try again';
         } else {
           message = eResponse.toString();
         }
-        return BaseResponse(
-          message: message,
-          statusCode: statusCode,
-          data: eResponse.data,
-        );
+
       case DioExceptionType.cancel:
         message = 'Something is wrong, please try again';
         statusCode = 500;
@@ -102,7 +94,7 @@ class ExceptionHelper<T> {
         break;
     }
 
-    // activateToast ? CustomToast.showToastError(message) : {};
+    activateToast ? CustomToast.showToastError(message) : {};
     // statusCode >= 500 ? CustomToast.showToastError(message) : {};
     return BaseResponse(
       message: message,

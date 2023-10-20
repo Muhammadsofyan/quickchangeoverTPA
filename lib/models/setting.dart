@@ -32,4 +32,4 @@ class Setting {
   }
 }
 
-enum SettingType { item, mold, machine }
+enum SettingType { item, mold, machine, category }

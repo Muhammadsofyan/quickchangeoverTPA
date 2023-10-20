@@ -55,19 +55,19 @@ class _DetailHeadWidget extends StatelessWidget {
     String dimulai = '';
     DateTime? startAt = DateTime.tryParse(task.startAt);
     if (startAt != null) {
-      dimulai = '${DateFormat('hh:mm').format(startAt)} WIB';
+      dimulai = '${DateFormat('HH:mm').format(startAt)} WIB';
     }
 
     String telahDimulai = '';
     DateTime? startedAt = DateTime.tryParse(task.startedAt);
     if (startedAt != null) {
-      telahDimulai = DateFormat('hh:mm').format(startedAt);
+      telahDimulai = DateFormat('HH:mm').format(startedAt);
     }
 
     String telahSelesai = '';
     DateTime? endedAt = DateTime.tryParse(task.endedAt);
     if (endedAt != null) {
-      telahDimulai = DateFormat('hh:mm').format(endedAt);
+      telahDimulai = DateFormat('HH:mm').format(endedAt);
     }
 
     return VStack([

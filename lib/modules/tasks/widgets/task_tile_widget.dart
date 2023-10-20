@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_boxicons/flutter_boxicons.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:velocity_x/velocity_x.dart';
@@ -8,8 +9,8 @@ import '../../../utils/colors.dart';
 import '../../../utils/custom_text_style.dart';
 
 class TaskTileWidget extends StatelessWidget {
-  const TaskTileWidget({super.key, required this.task});
-
+  const TaskTileWidget({super.key, required this.task, required this.isAdmin});
+  final bool isAdmin;
   final Task task;
 
   @override
@@ -65,19 +66,19 @@ class TaskTileWidget extends StatelessWidget {
     String dimulai = '';
     DateTime? startAt = DateTime.tryParse(task.startAt);
     if (startAt != null) {
-      dimulai = '${DateFormat('hh:mm').format(startAt)} WIB';
+      dimulai = '${DateFormat('HH:mm').format(startAt)} WIB';
     }
 
     String telahDimulai = '';
     DateTime? startedAt = DateTime.tryParse(task.startedAt);
     if (startedAt != null) {
-      telahDimulai = DateFormat('hh:mm').format(startedAt);
+      telahDimulai = DateFormat('HH:mm').format(startedAt);
     }
 
     String telahSelesai = '';
     DateTime? endedAt = DateTime.tryParse(task.endedAt);
     if (endedAt != null) {
-      telahDimulai = DateFormat('hh:mm').format(endedAt);
+      telahDimulai = DateFormat('HH:mm').format(endedAt);
     }
 
     return VStack([
@@ -93,7 +94,8 @@ class TaskTileWidget extends StatelessWidget {
               .box
               .color(backgroundColor)
               .withRounded(value: 50)
-              .make(),
+              .make()
+              .py12(),
           const VerticalDivider(
             width: 1,
             thickness: 1,
@@ -103,10 +105,13 @@ class TaskTileWidget extends StatelessWidget {
               .color(statusColor)
               .textStyle(CustomTextStyle.bodySmall)
               .make(),
+          const SizedBox().expand(),
+          status == 'Belum dimulai'
+              ? (isAdmin ? const _TaskMenuWidget() : Container())
+              : Container(),
         ],
         crossAlignment: CrossAxisAlignment.center,
       ),
-      8.heightBox,
       task.moldName.text.textStyle(CustomTextStyle.titleMedium).make(),
       4.heightBox,
       task.item.text
@@ -168,9 +173,10 @@ class TaskTileWidget extends StatelessWidget {
                   ]).expand())
             : Container(),
       ]),
+      12.heightBox,
     ])
+        .pOnly(left: 12)
         .box
-        .p12
         .withRounded(value: 16)
         .border(color: isStarted ? CustomColor.blue100 : CustomColor.neutral100)
         .color(isStarted ? CustomColor.blue25 : CustomColor.background)
@@ -179,5 +185,74 @@ class TaskTileWidget extends StatelessWidget {
       GoRouter.of(context)
           .goNamed('task_detail', pathParameters: {'uuid': task.uuid});
     }).pOnly(bottom: 16);
+  }
+}
+
+class _TaskMenuWidget extends StatelessWidget {
+  const _TaskMenuWidget({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final List<Icon> icons = [
+      const Icon(
+        Boxicons.bx_edit,
+        size: 20,
+        color: CustomColor.primary,
+      ),
+      const Icon(
+        Boxicons.bx_task_x,
+        size: 20,
+        color: CustomColor.warning400,
+      ),
+      const Icon(
+        Boxicons.bx_trash_alt,
+        size: 20,
+        color: CustomColor.error400,
+      ),
+    ];
+    final List<String> menu = [
+      'Edit task',
+      'Cancel task',
+      'Hapus task',
+    ];
+
+    return MenuAnchor(
+      alignmentOffset: const Offset(-115, -10),
+      builder:
+          (BuildContext context, MenuController controller, Widget? child) {
+        return IconButton(
+          onPressed: () {
+            if (controller.isOpen) {
+              controller.close();
+            } else {
+              controller.open();
+            }
+          },
+          icon: const Icon(Boxicons.bx_dots_horizontal_rounded,
+              size: 24, color: CustomColor.neutral500),
+        );
+      },
+      style: MenuStyle(
+        backgroundColor:
+            MaterialStateProperty.all<Color>(CustomColor.background),
+        elevation: MaterialStateProperty.all<double>(1),
+        padding: MaterialStateProperty.all<EdgeInsetsGeometry>(
+          EdgeInsets.zero,
+        ),
+      ),
+      menuChildren: List<MenuItemButton>.generate(
+        3,
+        (int index) => MenuItemButton(
+          onPressed: () {
+            print('object');
+          },
+          leadingIcon: icons[index],
+          child: Text(menu[index],
+                  style: CustomTextStyle.labelLarge
+                      .copyWith(color: CustomColor.neutral800))
+              .pOnly(right: 16),
+        ),
+      ),
+    );
   }
 }

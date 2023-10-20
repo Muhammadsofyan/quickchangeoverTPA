@@ -1,0 +1,152 @@
+part of 'add_task_screen.dart';
+
+class TaskSettingListWidget extends StatelessWidget {
+  const TaskSettingListWidget({super.key, required this.settingType});
+  final SettingType settingType;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (context) => SettingCubit(),
+      child: _TaskSettingListWidget(
+        settingType: settingType,
+      ),
+    );
+  }
+}
+
+class _TaskSettingListWidget extends HookWidget {
+  const _TaskSettingListWidget({Key? key, required this.settingType})
+      : super(key: key);
+  final SettingType settingType;
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.read<SettingCubit>();
+
+    final TextEditingController searchC = useTextEditingController();
+
+    final isLoadMore = useState(false);
+    ScrollController scrollC = useScrollControllerLoadMore(
+        isLoadMore: isLoadMore,
+        callback: () async => await cubit.loadMore(
+              search: searchC.text,
+            ));
+
+    String type = '';
+    switch (settingType) {
+      case SettingType.item:
+        type = 'item';
+        break;
+      case SettingType.mold:
+        type = 'molding';
+        break;
+      case SettingType.machine:
+        type = 'mesin';
+        break;
+      case SettingType.category:
+        type = 'category';
+        break;
+    }
+
+    useEffect(() {
+      cubit.setSettingType(settingType);
+      cubit.initialLoad();
+      return;
+    }, [cubit]);
+
+    return VStack([
+      24.heightBox,
+      'Pilih $type'.text.textStyle(CustomTextStyle.titleMedium).make(),
+      24.heightBox,
+      SearchField(
+        controller: searchC,
+        onChanged: (value) {
+          cubit.onSearchChanged(value);
+        },
+        onComplete: () {
+          cubit.onSearchChanged(searchC.text);
+        },
+      ),
+      16.heightBox,
+      ZStack([
+        Positioned.fill(
+            child: BlocConsumer<SettingCubit, SettingState>(
+          listener: (context, state) {
+            switch (state.settingUpdate) {
+              case SettingUpdate.loading:
+                showDialog(
+                    context: context,
+                    builder: (context) {
+                      return const CustomLoadingWidget();
+                    });
+                break;
+              case SettingUpdate.failed:
+                GoRouter.of(context).pop();
+                CustomToast.showToastError(
+                    'Terjadi kesalahan, mohon coba beberapa saat lagi');
+                break;
+              case SettingUpdate.updated:
+                GoRouter.of(context).pop();
+                CustomToast.showToastSuccess('Berhasil menghapus $type');
+                searchC.text = '';
+                cubit.initialLoad();
+                break;
+              default:
+            }
+          },
+          builder: (context, state) {
+            switch (state.status) {
+              case SettingStatus.initial:
+                return Container();
+              case SettingStatus.failed:
+                return Container();
+              case SettingStatus.loading:
+                return const CustomLoadingWidget().centered();
+              default:
+                return ListView.builder(
+                  itemCount: state.settingList.length,
+                  controller: scrollC,
+                  itemBuilder: (context, index) {
+                    return TextButton(
+                        isSemanticButton: false,
+                        style: TextButton.styleFrom(
+                            textStyle: CustomTextStyle.bodyLarge,
+                            backgroundColor: CustomColor.background,
+                            foregroundColor: CustomColor.neutral900,
+                            alignment: Alignment.centerLeft),
+                        onPressed: () {
+                          GoRouter.of(context).pop({
+                            'name': state.settingList[index].name,
+                            'id': state.settingList[index].id
+                          });
+                        },
+                        child: Text(state.settingList[index].name));
+                  },
+                );
+            }
+          },
+        )),
+        Positioned(
+          bottom: 16,
+          child: BlocBuilder<SettingCubit, SettingState>(
+            builder: (context, state) {
+              if (state.paginationStatus.isLoading) {
+                return const CustomLoadingPaginationWidget()
+                    .centered()
+                    .w(context.screenWidth);
+              }
+              return Container();
+            },
+          ),
+        ),
+      ]).expand(),
+    ])
+        .box
+        .px16
+        .width(context.screenWidth)
+        .topRounded(value: 24)
+        .color(CustomColor.background)
+        .make();
+  }
+}

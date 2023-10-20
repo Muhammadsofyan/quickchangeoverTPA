@@ -23,6 +23,7 @@ class CalendarDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final chosenDateC = chosenDate.add(const Duration(hours: 7));
     return Dialog(
+      alignment: Alignment.center,
       backgroundColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 46),
       child: TableCalendar(
@@ -120,6 +121,7 @@ class _CalendarTilesWidget extends StatelessWidget {
     final day = DateFormat('d').format(date);
     if (date.toLocal() == chosenDate.toLocal()) {
       return day.text
+          .align(TextAlign.center)
           .textStyle(CustomTextStyle.bodyMedium)
           .color(CustomColor.background)
           .makeCentered()

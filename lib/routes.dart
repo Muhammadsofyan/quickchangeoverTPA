@@ -6,6 +6,7 @@ import 'package:quick_change_over/modules/settings/item_setting_screen.dart';
 import 'package:quick_change_over/modules/settings/machine_setting_screen.dart';
 import 'package:quick_change_over/modules/settings/mold_setting_screen.dart';
 import 'package:quick_change_over/modules/settings/user_setting_screen.dart';
+import 'package:quick_change_over/modules/tasks/add_task/add_task_screen.dart';
 import 'package:quick_change_over/modules/tasks/task_detail_screen.dart';
 
 import 'modules/root/bottom_navigator_page.dart';
@@ -57,6 +58,30 @@ List<RouteBase> configureRoutes() {
             return FadeTransition(
               opacity:
                   CurveTween(curve: Curves.easeInOutCirc).animate(animation),
+              child: child,
+            );
+          },
+        );
+      },
+    ),
+    GoRoute(
+      path: '/add_task/:date',
+      name: 'add_task',
+      pageBuilder: (context, state) {
+        return CustomTransitionPage(
+          key: state.pageKey,
+          child: AddTaskScreen(
+            date: state.pathParameters['date'] ?? '',
+          ),
+          transitionDuration: const Duration(milliseconds: 150),
+          reverseTransitionDuration: const Duration(milliseconds: 250),
+          transitionsBuilder: (context, animation, secondaryAnimation, child) {
+            const begin = Offset(1.0, 0.0);
+            const end = Offset.zero;
+            final tween = Tween(begin: begin, end: end);
+            final offsetAnimation = animation.drive(tween);
+            return SlideTransition(
+              position: offsetAnimation,
               child: child,
             );
           },

@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_boxicons/flutter_boxicons.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+import 'package:quick_change_over/modules/settings/cubit/user_cubit.dart';
 import 'package:quick_change_over/utils/colors.dart';
 import 'package:quick_change_over/utils/custom_text_style.dart';
 import 'package:quick_change_over/widgets/custom_loading_widget.dart';
@@ -16,8 +19,15 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => TaskCubit(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (context) => TaskCubit(),
+        ),
+        BlocProvider(
+          create: (context) => UserCubit(),
+        ),
+      ],
       child: const _HomeScreen(),
     );
   }
@@ -29,34 +39,46 @@ class _HomeScreen extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<TaskCubit>();
+    final uCubit = context.read<UserCubit>();
+    bool isAdmin = false;
 
     useEffect(() {
       cubit.initialLoad(dateTime: DateTime.now());
+      uCubit.checkUser();
       return;
-    }, [cubit]);
+    }, [cubit, uCubit]);
 
     return Scaffold(
       backgroundColor: CustomColor.blue50,
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: CustomColor.primary,
-        onPressed: () {
-          // showModalBottomSheet(
-          //     isScrollControlled: true,
-          //     backgroundColor: Colors.transparent,
-          //     useSafeArea: true,
-          //     context: context,
-          //     builder: (context) {
-          //       return Padding(
-          //         padding: EdgeInsets.only(
-          //             bottom: MediaQuery.of(context).viewInsets.bottom),
-          //         child: const _AddUserSheet(),
-          //       );
-          //     });
+      floatingActionButton: BlocBuilder<UserCubit, UserState>(
+        builder: (context, state) {
+          switch (uCubit.state.userStatus) {
+            case UserStatus.success:
+              if (uCubit.state.user != null) {
+                if (uCubit.state.user!.roleId == 1) {
+                  return FloatingActionButton(
+                    backgroundColor: CustomColor.primary,
+                    onPressed: () async {
+                      final date =
+                          DateFormat('yyyy-MM-dd').format(DateTime.now());
+                      GoRouter.of(context).pushNamed('add_task',
+                          pathParameters: {'date': date}).then((value) {
+                        cubit.initialLoad(dateTime: DateTime.now());
+                      });
+                    },
+                    child: const Icon(
+                      Boxicons.bx_plus,
+                      color: CustomColor.background,
+                    ),
+                  );
+                }
+              }
+              return Container();
+
+            default:
+              return Container();
+          }
         },
-        child: const Icon(
-          Boxicons.bx_plus,
-          color: CustomColor.background,
-        ),
       ),
       body: SafeArea(
         child: VStack([
@@ -76,24 +98,41 @@ class _HomeScreen extends HookWidget {
             const LogoutWidget(),
           ]).p16(),
           ZStack([
-            Positioned.fill(child: BlocBuilder<TaskCubit, TaskState>(
-              builder: (context, state) {
-                switch (state.status) {
-                  case TaskStatus.initial:
-                    return Container();
-                  case TaskStatus.failed:
-                    return Container();
-                  case TaskStatus.loading:
-                    return const CustomLoadingWidget().centered();
-                  default:
-                    return ListView.builder(
-                        itemCount: state.taskList.length,
-                        itemBuilder: (context, index) {
-                          return TaskTileWidget(
-                            task: state.taskList[index],
-                          ).pOnly(top: index == 0 ? 16 : 0);
-                        }).px16();
+            Positioned.fill(
+                child: BlocConsumer<UserCubit, UserState>(
+              listener: (context, state) {
+                if (state.userStatus.isSuccess) {
+                  if (state.user != null) {
+                    if (state.user!.roleId == 1) {
+                      isAdmin = true;
+                    } else {
+                      isAdmin = false;
+                    }
+                  } else {}
                 }
+              },
+              builder: (context, state) {
+                return BlocBuilder<TaskCubit, TaskState>(
+                  builder: (context, state) {
+                    switch (state.status) {
+                      case TaskStatus.initial:
+                        return Container();
+                      case TaskStatus.failed:
+                        return Container();
+                      case TaskStatus.loading:
+                        return const CustomLoadingWidget().centered();
+                      default:
+                        return ListView.builder(
+                            itemCount: state.taskList.length,
+                            itemBuilder: (context, index) {
+                              return TaskTileWidget(
+                                isAdmin: isAdmin,
+                                task: state.taskList[index],
+                              ).pOnly(top: index == 0 ? 16 : 0);
+                            }).px16();
+                    }
+                  },
+                );
               },
             )),
             Positioned(
