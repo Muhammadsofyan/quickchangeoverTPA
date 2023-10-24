@@ -96,8 +96,22 @@ class _AddTaskScreen extends HookWidget {
             if (state.status.isSuccess) {
               final isAfter = cubit.state.dateTime
                   .isAfter(DateTime(now.year, now.month, now.day + 1));
-              GoRouter.of(context).goNamed('home',
-                  queryParameters: {'initPage': (isAfter ? '1' : '0')});
+              if (date == DateFormat('yyyy-MM-dd').format(now)) {
+                //is from home
+                if (isAfter) {
+                  GoRouter.of(context)
+                      .goNamed('home', queryParameters: {'initPage': '1'});
+                } else {
+                  GoRouter.of(context).pop();
+                }
+              } else {
+                if (isAfter) {
+                  GoRouter.of(context).pop();
+                } else {
+                  GoRouter.of(context)
+                      .goNamed('home', queryParameters: {'initPage': '0'});
+                }
+              }
             }
           },
           child: VStack([

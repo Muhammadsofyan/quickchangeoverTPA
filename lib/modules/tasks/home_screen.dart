@@ -50,7 +50,7 @@ class _HomeScreen extends HookWidget {
       cubit.initialLoad(dateTime: DateTime.now());
       uCubit.checkUser();
       return;
-    }, [uCubit]);
+    }, [cubit, uCubit]);
 
     return Scaffold(
       backgroundColor: CustomColor.blue50,
@@ -66,7 +66,9 @@ class _HomeScreen extends HookWidget {
                       final date =
                           DateFormat('yyyy-MM-dd').format(DateTime.now());
                       GoRouter.of(context).pushNamed('add_task',
-                          pathParameters: {'date': date});
+                          pathParameters: {'date': date}).then((value) {
+                        cubit.initialLoad(dateTime: DateTime.now());
+                      });
                     },
                     child: const Icon(
                       Boxicons.bx_plus,
