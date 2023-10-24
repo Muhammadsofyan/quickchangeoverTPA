@@ -11,6 +11,7 @@ import 'package:quick_change_over/modules/tasks/task_detail_screen.dart';
 
 import 'modules/root/bottom_navigator_page.dart';
 import 'modules/settings/category_setting_screen.dart';
+import 'modules/tasks/add_task/edit_task_screen.dart';
 
 List<RouteBase> configureRoutes() {
   List<RouteBase> router = [
@@ -34,7 +35,9 @@ List<RouteBase> configureRoutes() {
       pageBuilder: (context, state) {
         return CustomTransitionPage(
           key: state.pageKey,
-          child: const BottomNavigatorPage(),
+          child: BottomNavigatorPage(
+              initPage:
+                  int.parse(state.uri.queryParameters['initPage'] ?? '0')),
           transitionsBuilder: (context, animation, secondaryAnimation, child) {
             return FadeTransition(
               opacity:
@@ -72,6 +75,30 @@ List<RouteBase> configureRoutes() {
           key: state.pageKey,
           child: AddTaskScreen(
             date: state.pathParameters['date'] ?? '',
+          ),
+          transitionDuration: const Duration(milliseconds: 150),
+          reverseTransitionDuration: const Duration(milliseconds: 250),
+          transitionsBuilder: (context, animation, secondaryAnimation, child) {
+            const begin = Offset(1.0, 0.0);
+            const end = Offset.zero;
+            final tween = Tween(begin: begin, end: end);
+            final offsetAnimation = animation.drive(tween);
+            return SlideTransition(
+              position: offsetAnimation,
+              child: child,
+            );
+          },
+        );
+      },
+    ),
+    GoRoute(
+      path: '/edit_task/:uuid',
+      name: 'edit_task',
+      pageBuilder: (context, state) {
+        return CustomTransitionPage(
+          key: state.pageKey,
+          child: EditTaskScreen(
+            taskId: state.pathParameters['uuid'] ?? '',
           ),
           transitionDuration: const Duration(milliseconds: 150),
           reverseTransitionDuration: const Duration(milliseconds: 250),

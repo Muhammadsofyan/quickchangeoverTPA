@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_boxicons/flutter_boxicons.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:quick_change_over/modules/tasks/add_task/cubit/cancel_task_cubit.dart';
+import 'package:quick_change_over/widgets/basic_dialog.dart';
 import 'package:velocity_x/velocity_x.dart';
 
 import '../../../models/task.dart';
@@ -54,7 +57,7 @@ class TaskTileWidget extends StatelessWidget {
         status = 'Telah selesai';
         statusColor = CustomColor.neutral500;
         break;
-      case 'canceled':
+      case 'cancelled':
         status = 'Dibatalkan';
         statusColor = CustomColor.error400;
         break;
@@ -107,7 +110,12 @@ class TaskTileWidget extends StatelessWidget {
               .make(),
           const SizedBox().expand(),
           status == 'Belum dimulai'
-              ? (isAdmin ? const _TaskMenuWidget() : Container())
+              ? (isAdmin
+                  ? _TaskMenuWidget(
+                      uuid: task.uuid,
+                      taskName: task.moldName,
+                    )
+                  : Container())
               : Container(),
         ],
         crossAlignment: CrossAxisAlignment.center,
@@ -189,10 +197,14 @@ class TaskTileWidget extends StatelessWidget {
 }
 
 class _TaskMenuWidget extends StatelessWidget {
-  const _TaskMenuWidget({Key? key}) : super(key: key);
+  const _TaskMenuWidget({Key? key, required this.uuid, required this.taskName})
+      : super(key: key);
+  final String uuid;
+  final String taskName;
 
   @override
   Widget build(BuildContext context) {
+    final cubit = context.read<CancelTaskCubit>();
     final List<Icon> icons = [
       const Icon(
         Boxicons.bx_edit,
@@ -214,6 +226,43 @@ class _TaskMenuWidget extends StatelessWidget {
       'Edit task',
       'Cancel task',
       'Hapus task',
+    ];
+
+    final List<VoidCallback> onTap = [
+      () {
+        GoRouter.of(context)
+            .pushNamed('edit_task', pathParameters: {'uuid': uuid});
+      },
+      () {
+        showDialog(
+            context: context,
+            builder: (context) {
+              return BasicDialog(
+                  title: 'Cancel/Batalkan task',
+                  desc: 'Apakah anda yakin ingin membatalkan task $taskName?',
+                  onOk: () {
+                    GoRouter.of(context).pop();
+                    cubit.cancelTask(uuid);
+                  },
+                  okButtonText: 'Ya',
+                  noButtonText: 'Tidak');
+            });
+      },
+      () {
+        showDialog(
+            context: context,
+            builder: (context) {
+              return BasicDialog(
+                  title: 'Hapus task',
+                  desc: 'Apakah anda yakin ingin menghapus task $taskName?',
+                  onOk: () {
+                    GoRouter.of(context).pop();
+                    cubit.deleteTask(uuid);
+                  },
+                  okButtonText: 'Ya',
+                  noButtonText: 'Tidak');
+            });
+      },
     ];
 
     return MenuAnchor(
@@ -244,7 +293,7 @@ class _TaskMenuWidget extends StatelessWidget {
         3,
         (int index) => MenuItemButton(
           onPressed: () {
-            print('object');
+            onTap[index].call();
           },
           leadingIcon: icons[index],
           child: Text(menu[index],

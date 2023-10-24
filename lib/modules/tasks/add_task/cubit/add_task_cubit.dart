@@ -39,6 +39,54 @@ class AddTaskCubit extends Cubit<AddTaskState> {
     }
   }
 
+  Future<void> editTask(String taskId) async {
+    emit(state.copyWith(status: AddTaskStatus.loading));
+    try {
+      final response = await _repo.editTaskR(
+        taskId: taskId,
+        moldId: state.mold,
+        itemId: state.item,
+        machineId: state.machine,
+        categoryId: state.category,
+        date: '${state.date} ${state.time}',
+      );
+
+      if (response.statusCode == 200) {
+        emit(state.copyWith(status: AddTaskStatus.success));
+      } else {
+        String err = response.message as String;
+        if (err.contains('The start at must be a date')) {
+          CustomToast.showToastError(
+              'Pastikan waktu yang dipilih tidak kurang dari saat ini');
+        } else {
+          CustomToast.showToastError(
+              'Terjadi kesalahan, mohon periksa data yang anda masukkan atau coba beberapa saat lagi');
+        }
+        emit(state.copyWith(status: AddTaskStatus.failed));
+      }
+    } catch (e) {
+      emit(state.copyWith(status: AddTaskStatus.failed));
+    }
+  }
+
+  void initiateAll(
+      {required int moldId,
+      required int itemId,
+      required int categoryId,
+      required int machineId,
+      required String date,
+      required DateTime dateTime,
+      required String time}) {
+    emit(state.copyWith(
+        mold: moldId,
+        item: itemId,
+        machine: machineId,
+        date: date,
+        dateTime: dateTime,
+        time: '$time:00',
+        category: categoryId));
+  }
+
   void addMold(int id) {
     emit(state.copyWith(mold: id));
   }

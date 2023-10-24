@@ -12,13 +12,15 @@ class BasicDialog extends StatelessWidget {
       required this.desc,
       this.onCancel,
       required this.onOk,
-      required this.okButtonText})
+      required this.okButtonText,
+      this.noButtonText = 'Batal'})
       : super(key: key);
   final String title;
   final String desc;
   final VoidCallback? onCancel;
   final VoidCallback onOk;
   final String okButtonText;
+  final String noButtonText;
 
   @override
   Widget build(BuildContext context) {
@@ -35,8 +37,7 @@ class BasicDialog extends StatelessWidget {
         24.heightBox,
         HStack([
           const SizedBox().expand(),
-          'Batal'
-              .text
+          noButtonText.text
               .textStyle(CustomTextStyle.labelLarge)
               .color(CustomColor.primary)
               .make()

@@ -16,7 +16,8 @@ import 'custom_bottom_navigation_bar.dart';
 part 'screen_loading_page.dart';
 
 class BottomNavigatorPage extends StatelessWidget {
-  const BottomNavigatorPage({Key? key, this.initPage = 0}) : super(key: key);
+  const BottomNavigatorPage({Key? key, required this.initPage})
+      : super(key: key);
   final int initPage;
 
   @override
@@ -42,7 +43,8 @@ class BottomNavigatorPage extends StatelessWidget {
 }
 
 class _BottomNavigatorPage extends HookWidget {
-  const _BottomNavigatorPage({Key? key, this.initPage = 0}) : super(key: key);
+  const _BottomNavigatorPage({Key? key, required this.initPage})
+      : super(key: key);
   final int initPage;
 
   @override
@@ -64,7 +66,7 @@ class _BottomNavigatorPage extends HookWidget {
       cubit.changeIndex(initPage);
       uCubit.checkUser();
       return;
-    }, [cubit]);
+    }, [cubit, uCubit, initPage]);
 
     return WillPopScope(
       onWillPop: () async {

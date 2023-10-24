@@ -1,4 +1,17 @@
-part of 'add_task_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:go_router/go_router.dart';
+import 'package:velocity_x/velocity_x.dart';
+
+import '../../../helpers/hooks/scroll_controller_hook.dart';
+import '../../../models/setting.dart';
+import '../../../utils/colors.dart';
+import '../../../utils/custom_text_style.dart';
+import '../../../utils/custom_toast.dart';
+import '../../../widgets/custom_loading_widget.dart';
+import '../../../widgets/search_field.dart';
+import '../../settings/cubit/setting_cubit.dart';
 
 class TaskSettingListWidget extends StatelessWidget {
   const TaskSettingListWidget({super.key, required this.settingType});

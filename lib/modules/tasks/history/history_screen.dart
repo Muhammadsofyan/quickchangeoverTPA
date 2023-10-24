@@ -4,6 +4,7 @@ import 'package:flutter_boxicons/flutter_boxicons.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:intl/intl.dart';
 import 'package:quick_change_over/modules/settings/cubit/user_cubit.dart';
+import 'package:quick_change_over/modules/tasks/add_task/cubit/cancel_task_cubit.dart';
 import 'package:quick_change_over/modules/tasks/cubit/task_cubit.dart';
 import 'package:table_calendar/table_calendar.dart';
 import 'package:velocity_x/velocity_x.dart';
@@ -36,6 +37,9 @@ class HistoryScreen extends StatelessWidget {
         ),
         BlocProvider(
           create: (context) => UserCubit(),
+        ),
+        BlocProvider(
+          create: (context) => CancelTaskCubit(),
         ),
       ],
       child: const _HistoryScreen(),
@@ -82,115 +86,127 @@ class _HistoryScreen extends HookWidget {
               .p16(),
           VStack([
             16.heightBox,
-            BlocConsumer<CalendarCubit, CalendarState>(
-              listener: (context, state) {
-                if (state.status.isChanged) {
-                  tCubit.initialLoad(dateTime: state.chosenDate);
-                }
-              },
-              buildWhen: (previous, current) {
-                if (current.status.isChanged) {
-                  return true;
-                } else {
-                  return false;
-                }
-              },
-              builder: (context, state) {
-                final now = DateTime.now();
-                return TableCalendar(
-                  daysOfWeekVisible: false,
-                  focusedDay: state.chosenDate,
-                  firstDay: DateTime(2023, 8), //TODO: from first data exist
-                  lastDay: DateTime(now.year, now.month, now.day),
-                  calendarFormat: CalendarFormat.week,
-                  availableCalendarFormats: const {
-                    CalendarFormat.week: 'compact'
-                  },
-                  selectedDayPredicate: (day) {
-                    if (state.status.isInitial) {
-                      return (DateTime(now.year, now.month, now.day) ==
-                          DateTime(day.year, day.month, day.day));
-                    } else {
-                      return state.chosenDate == day;
+            MultiBlocListener(
+              listeners: [
+                BlocListener<CalendarCubit, CalendarState>(
+                  listener: (context, state) {
+                    if (state.status.isChanged) {
+                      tCubit.initialLoad(dateTime: state.chosenDate);
                     }
                   },
-                  onCalendarCreated: (pageController) {
-                    cubit.initialDate(now);
+                ),
+                BlocListener<CancelTaskCubit, CancelTaskState>(
+                  listener: (context, state) {
+                    // TODO: implement listener
                   },
-                  onDaySelected: (selectedDay, focusedDay) {
-                    print(selectedDay);
-                    cubit.changeChosenDate(selectedDay);
-                  },
-                  headerStyle: const HeaderStyle(
-                    headerMargin: EdgeInsets.only(left: 16, right: 16),
-                    formatButtonVisible: false,
-                    leftChevronVisible: false,
-                    rightChevronVisible: false,
-                  ),
-                  calendarStyle: const CalendarStyle(
-                      tablePadding: EdgeInsets.symmetric(horizontal: 8)),
-                  calendarBuilders: CalendarBuilders(
-                    headerTitleBuilder: (context, date) {
-                      final month = DateFormat('MMMM yyyy').format(date);
-                      return HStack([
-                        month.text
-                            .textStyle(CustomTextStyle.titleMedium)
-                            .make(),
-                        8.heightBox,
-                        const Icon(
-                          Boxicons.bx_chevron_down,
-                          size: 20,
-                          color: CustomColor.neutral500,
-                        )
-                      ]).color(CustomColor.background).onTap(() {
-                        showDialog(
-                            context: context,
-                            builder: (context) {
-                              return CalendarDialog(
-                                startDate: DateTime(2023, 8),
-                                endDate: DateTime(now.year, now.month, now.day),
-                                chosenDate: state.chosenDate,
-                              );
-                            }).then((value) {
-                          if (value != null) {
-                            cubit.changeChosenDate(value);
-                          }
+                ),
+              ],
+              child: BlocBuilder<CalendarCubit, CalendarState>(
+                buildWhen: (previous, current) {
+                  if (current.status.isChanged) {
+                    return true;
+                  } else {
+                    return false;
+                  }
+                },
+                builder: (context, state) {
+                  final now = DateTime.now();
+                  return TableCalendar(
+                    daysOfWeekVisible: false,
+                    focusedDay: state.chosenDate,
+                    firstDay: DateTime(2023, 8), //TODO: from first data exist
+                    lastDay: DateTime(now.year, now.month, now.day),
+                    calendarFormat: CalendarFormat.week,
+                    availableCalendarFormats: const {
+                      CalendarFormat.week: 'compact'
+                    },
+                    selectedDayPredicate: (day) {
+                      if (state.status.isInitial) {
+                        return (DateTime(now.year, now.month, now.day) ==
+                            DateTime(day.year, day.month, day.day));
+                      } else {
+                        return state.chosenDate == day;
+                      }
+                    },
+                    onCalendarCreated: (pageController) {
+                      cubit.initialDate(now);
+                    },
+                    onDaySelected: (selectedDay, focusedDay) {
+                      print(selectedDay);
+                      cubit.changeChosenDate(selectedDay);
+                    },
+                    headerStyle: const HeaderStyle(
+                      headerMargin: EdgeInsets.only(left: 16, right: 16),
+                      formatButtonVisible: false,
+                      leftChevronVisible: false,
+                      rightChevronVisible: false,
+                    ),
+                    calendarStyle: const CalendarStyle(
+                        tablePadding: EdgeInsets.symmetric(horizontal: 8)),
+                    calendarBuilders: CalendarBuilders(
+                      headerTitleBuilder: (context, date) {
+                        final month = DateFormat('MMMM yyyy').format(date);
+                        return HStack([
+                          month.text
+                              .textStyle(CustomTextStyle.titleMedium)
+                              .make(),
+                          8.heightBox,
+                          const Icon(
+                            Boxicons.bx_chevron_down,
+                            size: 20,
+                            color: CustomColor.neutral500,
+                          )
+                        ]).color(CustomColor.background).onTap(() {
+                          showDialog(
+                              context: context,
+                              builder: (context) {
+                                return CalendarDialog(
+                                  startDate: DateTime(2023, 8),
+                                  endDate:
+                                      DateTime(now.year, now.month, now.day),
+                                  chosenDate: state.chosenDate,
+                                );
+                              }).then((value) {
+                            if (value != null) {
+                              cubit.changeChosenDate(value);
+                            }
+                          });
                         });
-                      });
-                    },
-                    selectedBuilder: (context, date, focusedDay) {
-                      return CalendarTilesWidget(
-                        date: date,
-                        focusedDay: focusedDay,
-                        isFocused: true,
-                        isToday: false,
-                      );
-                    },
-                    disabledBuilder: (context, date, focusedDay) {
-                      return DisabledCalendarTiles(
-                        date: date,
-                        focusedDay: focusedDay,
-                      );
-                    },
-                    todayBuilder: (context, date, focusedDay) {
-                      return CalendarTilesWidget(
-                        date: date,
-                        focusedDay: focusedDay,
-                        isFocused: false,
-                        isToday: true,
-                      );
-                    },
-                    defaultBuilder: (context, date, focusedDay) {
-                      return CalendarTilesWidget(
-                        date: date,
-                        focusedDay: focusedDay,
-                        isFocused: false,
-                        isToday: false,
-                      );
-                    },
-                  ),
-                );
-              },
+                      },
+                      selectedBuilder: (context, date, focusedDay) {
+                        return CalendarTilesWidget(
+                          date: date,
+                          focusedDay: focusedDay,
+                          isFocused: true,
+                          isToday: false,
+                        );
+                      },
+                      disabledBuilder: (context, date, focusedDay) {
+                        return DisabledCalendarTiles(
+                          date: date,
+                          focusedDay: focusedDay,
+                        );
+                      },
+                      todayBuilder: (context, date, focusedDay) {
+                        return CalendarTilesWidget(
+                          date: date,
+                          focusedDay: focusedDay,
+                          isFocused: false,
+                          isToday: true,
+                        );
+                      },
+                      defaultBuilder: (context, date, focusedDay) {
+                        return CalendarTilesWidget(
+                          date: date,
+                          focusedDay: focusedDay,
+                          isFocused: false,
+                          isToday: false,
+                        );
+                      },
+                    ),
+                  );
+                },
+              ),
             ),
             12.heightBox,
             BlocBuilder<CalendarCubit, CalendarState>(

@@ -43,7 +43,7 @@ class _DetailHeadWidget extends StatelessWidget {
         status = 'Telah selesai';
         statusColor = CustomColor.neutral500;
         break;
-      case 'canceled':
+      case 'cancelled':
         status = 'Dibatalkan';
         statusColor = CustomColor.error400;
         break;

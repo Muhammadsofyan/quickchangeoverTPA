@@ -6,6 +6,7 @@ class CustomTextField extends StatelessWidget {
   const CustomTextField({
     super.key,
     required this.onTap,
+    this.onComplete,
     required this.onChange,
     required this.textInputType,
     this.controller,
@@ -15,6 +16,7 @@ class CustomTextField extends StatelessWidget {
     this.suffixIcon,
   });
   final VoidCallback onTap;
+  final VoidCallback? onComplete;
   final ValueChanged<String> onChange;
   final TextInputType textInputType;
   final TextEditingController? controller;
@@ -34,6 +36,11 @@ class CustomTextField extends StatelessWidget {
       canRequestFocus: !readOnly,
       readOnly: readOnly,
       onTap: () => onTap.call(),
+      onEditingComplete: () {
+        if (onComplete != null) {
+          onComplete!.call();
+        }
+      },
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,

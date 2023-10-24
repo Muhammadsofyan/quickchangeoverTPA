@@ -9,18 +9,12 @@ import 'package:quick_change_over/widgets/button_widget.dart';
 import 'package:quick_change_over/widgets/text_field_widget.dart';
 import 'package:velocity_x/velocity_x.dart';
 
-import '../../../helpers/hooks/scroll_controller_hook.dart';
 import '../../../models/setting.dart';
 import '../../../utils/colors.dart';
 import '../../../utils/custom_text_style.dart';
-import '../../../utils/toast.dart';
-import '../../../widgets/custom_loading_widget.dart';
-import '../../../widgets/search_field.dart';
 import '../../settings/cubit/setting_cubit.dart';
 import '../history/calendar_dialog_widget.dart';
-
-part 'item_widget.dart';
-part 'task_setting_list_widget.dart';
+import 'task_setting_list_widget.dart';
 
 class AddTaskScreen extends StatelessWidget {
   const AddTaskScreen({super.key, required this.date});
@@ -100,7 +94,10 @@ class _AddTaskScreen extends HookWidget {
         BlocListener<AddTaskCubit, AddTaskState>(
           listener: (context, state) {
             if (state.status.isSuccess) {
-              GoRouter.of(context).pop();
+              final isAfter = cubit.state.dateTime
+                  .isAfter(DateTime(now.year, now.month, now.day + 1));
+              GoRouter.of(context).goNamed('home',
+                  queryParameters: {'initPage': (isAfter ? '1' : '0')});
             }
           },
           child: VStack([

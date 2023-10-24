@@ -84,4 +84,43 @@ class TaskRepository extends BaseRepository {
 
     return response;
   }
+
+  Future<BaseResponse> editTaskR(
+      {required String taskId,
+      required int moldId,
+      required int itemId,
+      required int machineId,
+      required int categoryId,
+      required String date}) async {
+    final response = await put('$kApiTask/$taskId',
+        queryParameters: {
+          'mold_id': moldId,
+          'item_id': itemId,
+          'machine_id': machineId,
+          'category_id': categoryId,
+          'start_at': date,
+        },
+        activateToast: false);
+
+    if (response.statusCode == 200) {
+      return BaseResponse(
+        statusCode: response.statusCode,
+      );
+    }
+
+    return response;
+  }
+
+  Future<BaseResponse> cancelTask({required String uuid}) async {
+    final response =
+        await post(kApiCancelTask, queryParameters: {'uuid': uuid});
+
+    if (response.statusCode == 200) {
+      return BaseResponse(
+        statusCode: response.statusCode,
+      );
+    }
+
+    return response;
+  }
 }

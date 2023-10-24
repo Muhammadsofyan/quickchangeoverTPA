@@ -1,10 +1,11 @@
 import 'package:quick_change_over/models/base_response.dart';
+import 'package:quick_change_over/models/role.dart';
 
 import '../helpers/base_repository.dart';
 import '../models/user.dart';
 import '../utils/api.dart';
 
-class SettingRepository extends BaseRepository {
+class UserRepository extends BaseRepository {
   Future<BaseResponse> getUserListR(
       {required String search, required int page}) async {
     final response = await fetch(kApiUser, queryParameters: {
@@ -29,8 +30,8 @@ class SettingRepository extends BaseRepository {
     final response = await fetch(kApiRoles);
 
     if (response.statusCode == 200) {
-      final List<User> data =
-          List.from(response.data).map((e) => User.fromJson(e)).toList();
+      final List<Role> data =
+          List.from(response.data).map((e) => Role.fromJson(e)).toList();
 
       return BaseResponse(statusCode: response.statusCode, data: data);
     }
@@ -42,21 +43,22 @@ class SettingRepository extends BaseRepository {
       {required String uuid,
       required String name,
       required String email,
-      required String password,
+      String? password,
       required int roleId}) async {
-    final response = await put('$kApiUser/$uuid', queryParameters: {
+    var params = {
       'name': name,
       'email': email,
       'password': password,
       'role_id': roleId
-    });
+    };
+    if (password == null) {
+      params.remove('password');
+    }
+    final response = await put('$kApiUser/$uuid', queryParameters: params);
 
     if (response.statusCode == 200) {
-      final User data = User.fromJson(response.data);
-
       return BaseResponse(
         statusCode: response.statusCode,
-        data: data,
       );
     }
 
@@ -68,7 +70,7 @@ class SettingRepository extends BaseRepository {
       required String email,
       required String password,
       required int roleId}) async {
-    final response = await post(kApiItem, queryParameters: {
+    final response = await post(kApiUser, queryParameters: {
       'name': name,
       'email': email,
       'password': password,
@@ -76,11 +78,8 @@ class SettingRepository extends BaseRepository {
     });
 
     if (response.statusCode == 200) {
-      final User data = User.fromJson(response.data);
-
       return BaseResponse(
         statusCode: response.statusCode,
-        data: data,
       );
     }
 

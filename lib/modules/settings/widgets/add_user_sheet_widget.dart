@@ -1,50 +1,81 @@
 part of '../user_setting_screen.dart';
 
 class _AddUserSheet extends StatelessWidget {
-  const _AddUserSheet({super.key});
+  const _AddUserSheet({Key? key, required this.user, required this.roles})
+      : super(key: key);
+  final User? user;
+  final List<Role> roles;
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => PasswordCubit(),
-      child: const _AddUserSheetWidget(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (context) => PasswordCubit(),
+        ),
+        BlocProvider(
+          create: (context) => AddUserCubit(),
+        ),
+      ],
+      child: _AddUserSheetWidget(
+        user: user,
+        roles: roles,
+      ),
     );
   }
 }
 
 class _AddUserSheetWidget extends HookWidget {
-  const _AddUserSheetWidget({Key? key, this.name, this.email, this.role})
+  const _AddUserSheetWidget({Key? key, required this.user, required this.roles})
       : super(key: key);
-  final String? name;
-  final String? email;
-  final String? role;
+  final User? user;
+  final List<Role> roles;
 
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<PasswordCubit>();
+    final uCubit = context.read<AddUserCubit>();
 
     TextEditingController nameController = useTextEditingController();
     TextEditingController emailController = useTextEditingController();
-    // TextEditingController passwordController = useTextEditingController();
-
-    nameController.text = name ?? '';
-    emailController.text = email ?? '';
+    TextEditingController passwordController = useTextEditingController();
+    useEffect(() {
+      if (user != null) {
+        nameController.text = user!.name;
+        emailController.text = user!.email;
+        uCubit.addName(user!.name);
+        uCubit.addEmail(user!.email);
+        uCubit.addRole(
+          role: roles.firstWhere((element) => element.id == user!.roleId),
+        );
+      }
+      return;
+    }, [cubit, uCubit]);
 
     return VStack(
       [
         12.heightBox,
-        'Tambah Pengguna'.text.textStyle(CustomTextStyle.titleMedium).make(),
+        '${user != null ? 'Edit' : 'Tambah'} user'
+            .text
+            .textStyle(CustomTextStyle.titleMedium)
+            .make(),
         24.heightBox,
         CustomTextField(
+            controller: nameController,
             onTap: () {},
-            onChange: (value) {},
+            onChange: (value) {
+              uCubit.addName(nameController.text);
+            },
             textInputType: TextInputType.name,
             label: 'Nama pengguna',
             hint: 'Masukkan nama pengguna'),
         24.heightBox,
         CustomTextField(
+            controller: emailController,
             onTap: () {},
-            onChange: (value) {},
+            onChange: (value) {
+              uCubit.addEmail(emailController.text);
+            },
             textInputType: TextInputType.emailAddress,
             label: 'Email',
             hint: 'Masukkan email'),
@@ -52,21 +83,20 @@ class _AddUserSheetWidget extends HookWidget {
         BlocBuilder<PasswordCubit, PasswordState>(
           builder: (context, state) {
             return TextField(
-              // controller: vCubit.searchC,
+              controller: passwordController,
               keyboardType: TextInputType.visiblePassword,
-
               obscureText: state.obscureStatus.isHidden,
-              onChanged: (value) {},
+              onChanged: (value) {
+                if (passwordController.text != '') {
+                  uCubit.addPassword(passwordController.text);
+                }
+              },
               style: CustomTextStyle.bodyLarge,
               textAlignVertical: TextAlignVertical.center,
-              onTap: () {
-                // Future.delayed(const Duration(milliseconds: 400), () {
-                //   scrollController.animToBottom();
-                // });
-              },
+              onTap: () {},
               decoration: InputDecoration(
                 labelText: 'Kata sandi',
-                hintText: 'Masukkan kata sandi',
+                hintText: '*********',
                 hintStyle: CustomTextStyle.bodyLarge
                     .copyWith(color: CustomColor.neutral300),
                 contentPadding:
@@ -96,43 +126,107 @@ class _AddUserSheetWidget extends HookWidget {
             );
           },
         ),
+        user != null
+            ? HStack([
+                12.widthBox,
+                const Icon(
+                  Boxicons.bx_info_circle,
+                  size: 14,
+                  color: CustomColor.neutral900,
+                ),
+                4.widthBox,
+                'Kosongkan untuk tetap menggunakan kata sandi lama'
+                    .text
+                    .textStyle(CustomTextStyle.bodySmall)
+                    .make()
+              ]).pOnly(top: 4)
+            : Container(),
         24.heightBox,
-        DropdownButtonFormField(
-          value: role,
-          items: <String>['Pengguna', 'Admin'].map((String value) {
-            return DropdownMenuItem<String>(
-              value: value,
-              child: Text(value),
+        BlocBuilder<AddUserCubit, AddUserState>(
+          builder: (context, state) {
+            return DropdownButtonFormField(
+              value: (state.role.id == -1) ? null : state.role,
+              items: roles.map((Role role) {
+                return DropdownMenuItem<Role>(
+                  value: role,
+                  child: Text(role.displayName),
+                );
+              }).toList(),
+              decoration: InputDecoration(
+                labelText: 'Role',
+                hintText: 'Pilih role',
+                hintStyle: CustomTextStyle.bodyLarge
+                    .copyWith(color: CustomColor.neutral300),
+                contentPadding:
+                    const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: const BorderSide(
+                        color: CustomColor.neutral100, width: 1)),
+                enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: const BorderSide(
+                        color: CustomColor.neutral100, width: 1)),
+                focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide:
+                        const BorderSide(color: CustomColor.primary, width: 1)),
+              ),
+              onChanged: (value) {
+                if (value != null) {
+                  uCubit.addRole(role: value);
+                }
+              },
             );
-          }).toList(),
-          decoration: InputDecoration(
-            labelText: 'Role',
-            hintText: 'Pilih role',
-            hintStyle: CustomTextStyle.bodyLarge
-                .copyWith(color: CustomColor.neutral300),
-            contentPadding:
-                const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-            border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide:
-                    const BorderSide(color: CustomColor.neutral100, width: 1)),
-            enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide:
-                    const BorderSide(color: CustomColor.neutral100, width: 1)),
-            focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide:
-                    const BorderSide(color: CustomColor.primary, width: 1)),
-          ),
-          onChanged: (value) {},
+          },
         ),
         24.heightBox,
-        ButtonWidget(
-          text: 'Tambah user',
-          onPressed: () {
-            CustomToast.showToastSuccess('Pengguna baru berhasil ditambahkan');
-            GoRouter.of(context).pop();
+        BlocConsumer<AddUserCubit, AddUserState>(
+          listener: (context, state) {
+            if (state.status.isSuccess) {
+              if (user != null) {
+                CustomToast.showToastSuccess('Berhasil mengubah data user');
+                GoRouter.of(context).pop(true);
+              } else {
+                CustomToast.showToastSuccess(
+                    'Pengguna baru berhasil ditambahkan');
+                GoRouter.of(context).pop(true);
+              }
+            }
+          },
+          builder: (context, state) {
+            switch (state.status) {
+              case AddUserStatus.failed || AddUserStatus.initial:
+                if (state.name.isEmptyOrNull ||
+                    state.email.isEmptyOrNull ||
+                    state.role.id == -1) {
+                  return ButtonDisabledWidget(
+                      text: user != null ? 'Edit user' : 'Tambah user');
+                } else {}
+                return ButtonWidget(
+                  text: user != null ? 'Edit user' : 'Tambah user',
+                  onPressed: () {
+                    if (user != null) {
+                      uCubit.editUser(
+                          uuid: user!.uuid,
+                          name: nameController.text,
+                          email: emailController.text,
+                          password: passwordController.text.isEmptyOrNull
+                              ? null
+                              : state.password);
+                    } else {
+                      uCubit.addUser(
+                          name: nameController.text,
+                          email: emailController.text,
+                          password: passwordController.text);
+                    }
+                  },
+                );
+              case AddUserStatus.loading:
+                return const ButtonLoadingWidget();
+              default:
+                return Container();
+            }
           },
         ),
       ],
