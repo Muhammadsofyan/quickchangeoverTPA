@@ -12,6 +12,7 @@ class Task {
   int moldId = -1;
   int itemId = -1;
   int machineId = -1;
+  bool isSnoozed = false;
   String category = '';
   String item = '';
   String machine = '';
@@ -35,6 +36,7 @@ class Task {
       this.moldId = -1,
       this.itemId = -1,
       this.machineId = -1,
+      this.isSnoozed = false,
       this.category = '',
       this.item = '',
       this.machine = '',
@@ -58,6 +60,7 @@ class Task {
     moldId = json['mold_id'] ?? -1;
     itemId = json['item_id'] ?? -1;
     machineId = json['machine_id'] ?? -1;
+    isSnoozed = json['is_snoozed'] ?? false;
     category = json['category_name'] ?? '';
     item = json['item_name'] ?? '';
     machine = json['machine_name'] ?? '';
@@ -87,6 +90,7 @@ class Task {
     data['task_role_id'] = taskRoleId;
     data['standard_time'] = standardTime;
     data['is_paralel'] = isParalel;
+    data['is_snoozed'] = isSnoozed;
     data['category_name'] = category;
     data['item_name'] = item;
     data['machine_name'] = machine;

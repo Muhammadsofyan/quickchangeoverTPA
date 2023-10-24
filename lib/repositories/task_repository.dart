@@ -111,6 +111,20 @@ class TaskRepository extends BaseRepository {
     return response;
   }
 
+  Future<BaseResponse> editSnoozedR(
+      {required bool isSnoozed, required String uuid}) async {
+    final response = await put('$kApiTask/$uuid',
+        queryParameters: {'is_snoozed': isSnoozed});
+
+    if (response.statusCode == 200) {
+      return BaseResponse(
+        statusCode: response.statusCode,
+      );
+    }
+
+    return response;
+  }
+
   Future<BaseResponse> cancelTask({required String uuid}) async {
     final response =
         await post(kApiCancelTask, queryParameters: {'uuid': uuid});

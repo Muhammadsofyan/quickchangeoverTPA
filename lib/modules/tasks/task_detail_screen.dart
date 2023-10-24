@@ -5,6 +5,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:quick_change_over/models/task.dart';
+import 'package:quick_change_over/utils/custom_toast.dart';
 import 'package:quick_change_over/widgets/button_widget.dart';
 import 'package:velocity_x/velocity_x.dart';
 
@@ -78,7 +79,16 @@ class _TaskDetailScreen extends HookWidget {
                   .make()
                   .expand(),
             ]),
-            BlocBuilder<TaskDetailCubit, TaskDetailState>(
+            BlocConsumer<TaskDetailCubit, TaskDetailState>(
+              listenWhen: (previous, current) {
+                return previous.editStatus.isLoading;
+              },
+              listener: (context, state) {
+                if (state.editStatus.isSuccess) {
+                  CustomToast.showToastSuccess(
+                      'Berhasil ${(state.isSnoozed ? 'mengaktifkan' : 'menonaktifkan')} snoozed');
+                }
+              },
               builder: (context, state) {
                 switch (state.status) {
                   case TaskDetailStatus.initial:
@@ -101,11 +111,12 @@ class _TaskDetailScreen extends HookWidget {
                             Switch(
                               materialTapTargetSize:
                                   MaterialTapTargetSize.shrinkWrap,
-                              value: true,
+                              value: tCubit.state.isSnoozed,
                               activeColor: CustomColor.blue400,
                               activeTrackColor: CustomColor.blue50,
                               onChanged: (value) {
-                                //TODO isSnoozed
+                                tCubit.changeSnoozed(
+                                    taskUuid: taskUuid, isSnoozed: value);
                               },
                             ),
                           ]),
