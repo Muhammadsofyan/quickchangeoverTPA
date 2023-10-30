@@ -4,6 +4,7 @@ import 'package:flutter_boxicons/flutter_boxicons.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:quick_change_over/modules/settings/cubit/category_cubit.dart';
 import 'package:quick_change_over/modules/tasks/add_task/cubit/add_task_cubit.dart';
 import 'package:quick_change_over/widgets/button_widget.dart';
 import 'package:quick_change_over/widgets/text_field_widget.dart';
@@ -12,7 +13,6 @@ import 'package:velocity_x/velocity_x.dart';
 import '../../../models/setting.dart';
 import '../../../utils/colors.dart';
 import '../../../utils/custom_text_style.dart';
-import '../../settings/cubit/setting_cubit.dart';
 import '../history/calendar_dialog_widget.dart';
 import 'task_setting_list_widget.dart';
 
@@ -28,7 +28,7 @@ class AddTaskScreen extends StatelessWidget {
           create: (context) => AddTaskCubit(),
         ),
         BlocProvider(
-          create: (context) => SettingCubit(),
+          create: (context) => CategoryCubit(),
         ),
       ],
       child: _AddTaskScreen(
@@ -45,7 +45,7 @@ class _AddTaskScreen extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<AddTaskCubit>();
-    final sCubit = context.read<SettingCubit>();
+    final sCubit = context.read<CategoryCubit>();
 
     final now = DateTime.now();
     late DateTime dateTime;
@@ -64,7 +64,6 @@ class _AddTaskScreen extends HookWidget {
     dateC.text = DateFormat('EEEE, dd MMM yyyy', 'id').format(dateTime);
 
     useEffect(() {
-      sCubit.setSettingType(SettingType.category);
       sCubit.initialLoad();
       cubit.addDate(DateFormat('yyyy-MM-dd').format(dateTime), dateTime);
       return;
@@ -254,22 +253,21 @@ class _AddTaskScreen extends HookWidget {
               ),
               16.heightBox,
               'Kategory'.text.textStyle(CustomTextStyle.titleMedium).make(),
-              BlocBuilder<SettingCubit, SettingState>(
+              BlocBuilder<CategoryCubit, CategoryState>(
                 builder: (context, state) {
                   switch (state.status) {
-                    case SettingStatus.success:
+                    case CategoryStatus.success:
                       return ListView.builder(
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
-                          itemCount: state.settingList.length,
+                          itemCount: state.categoryList.length,
                           itemBuilder: (context, index) {
-                            final settingList = state.settingList[index];
-
+                            final categoryList = state.categoryList[index];
                             return BlocBuilder<AddTaskCubit, AddTaskState>(
                               builder: (context, state) {
                                 bool isActive =
-                                    settingList.id == cubit.state.category;
-                                return settingList.name.text
+                                    categoryList.id == cubit.state.category;
+                                return categoryList.name.text
                                     .textStyle(CustomTextStyle.labelLarge)
                                     .make()
                                     .box
@@ -284,7 +282,7 @@ class _AddTaskScreen extends HookWidget {
                                     .p16
                                     .make()
                                     .onTap(() {
-                                  cubit.changeCategory(settingList.id);
+                                  cubit.changeCategory(categoryList.id);
                                 }).pOnly(top: 16);
                               },
                             );
@@ -329,6 +327,7 @@ class _AddTaskScreen extends HookWidget {
                 label: 'Pilih mesin',
                 hint: 'Pilih mesin',
               ),
+              16.heightBox,
             ]).scrollVertical().expand(),
             BlocBuilder<AddTaskCubit, AddTaskState>(
               builder: (context, state) {

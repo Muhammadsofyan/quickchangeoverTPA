@@ -6,7 +6,7 @@ class UserSubTask {
   int taskId = -1;
   int subTaskId = -1;
   int roleId = -1;
-  int index = -1;
+  int? index;
   String name = '';
   String note = '';
   bool isPreparation = false;
@@ -27,7 +27,7 @@ class UserSubTask {
       this.taskId = -1,
       this.subTaskId = -1,
       this.roleId = -1,
-      this.index = -1,
+      this.index,
       this.name = '',
       this.note = '',
       this.isPreparation = false,
@@ -48,7 +48,7 @@ class UserSubTask {
     taskId = json['task_id'] ?? -1;
     subTaskId = json['sub_task_id'] ?? -1;
     roleId = json['role_id'] ?? -1;
-    index = json['index'] ?? -1;
+    index = json['index'];
     name = json['name'] ?? '';
     note = json['note'] ?? '';
     isPreparation = json['is_preparation'] ?? false;

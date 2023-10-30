@@ -202,8 +202,52 @@ class _ButtonTaskWidget extends StatelessWidget {
                     isTimeToStart = true;
                     break;
                   default:
-                    subBefore = subtasks[i - 1];
-                    isTimeToStart = subBefore.endedAt.isNotEmptyAndNotNull;
+                    if (subtask.index != null) {
+                      for (var j = i - 1; j >= 0; j--) {
+                        if (subtasks[j].index != subtask.index) {
+                          subBefore = subtasks[j];
+                          break;
+                        }
+                      }
+                      if (subBefore == null) {
+                        isTimeToStart = true;
+                      } else {
+                        // isTimeToStart = subBefore.endedAt.isNotEmptyAndNotNull;
+                        if (subBefore.index == null) {
+                          isTimeToStart =
+                              subBefore.endedAt.isNotEmptyAndNotNull;
+                        } else {
+                          final subLastParalel = subtasks
+                              .where((element) =>
+                                  element.index == subBefore!.index)
+                              .toList();
+                          isTimeToStart = true;
+                          for (var i = 0; i < subLastParalel.length; i++) {
+                            if (subLastParalel[i].endedAt.isEmptyOrNull) {
+                              isTimeToStart = false;
+                              break;
+                            }
+                          }
+                        }
+                      }
+                    } else {
+                      subBefore = subtasks[i - 1];
+                      if (subBefore.index == null) {
+                        isTimeToStart = subBefore.endedAt.isNotEmptyAndNotNull;
+                      } else {
+                        final subLastParalel = subtasks
+                            .where(
+                                (element) => element.index == subBefore!.index)
+                            .toList();
+                        isTimeToStart = true;
+                        for (var i = 0; i < subLastParalel.length; i++) {
+                          if (subLastParalel[i].endedAt.isEmptyOrNull) {
+                            isTimeToStart = false;
+                            break;
+                          }
+                        }
+                      }
+                    }
                 }
 
                 if (subtask.id == -1) {
