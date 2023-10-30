@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 import 'package:quick_change_over/repositories/task_repository.dart';
 
 import '../../../models/task.dart';
+import '../../../utils/custom_toast.dart';
 
 part 'task_detail_state.dart';
 
@@ -20,14 +21,11 @@ class TaskDetailCubit extends Cubit<TaskDetailState> {
 
       if (response.statusCode == 200) {
         final data = response.data as Task;
-        print('data.isSnoozed');
-        print(data.isSnoozed);
 
         emit(state.copyWith(
             status: TaskDetailStatus.success,
             task: data,
             isSnoozed: data.isSnoozed));
-        print(state.isSnoozed);
       } else {
         emit(state.copyWith(status: TaskDetailStatus.failed));
       }
@@ -46,9 +44,35 @@ class TaskDetailCubit extends Cubit<TaskDetailState> {
 
       if (response.statusCode == 200) {
         emit(state.copyWith(editStatus: TaskEditStatus.success));
+        CustomToast.showToastSuccess(
+            'Berhasil ${(state.isSnoozed ? 'mengaktifkan' : 'menonaktifkan')} snoozed');
       } else {
         emit(state.copyWith(
             editStatus: TaskEditStatus.failed, isSnoozed: !isSnoozed));
+      }
+    } catch (e) {
+      emit(state.copyWith(editStatus: TaskEditStatus.failed));
+    }
+  }
+
+  Future<void> addNote(
+      {required String taskUuid,
+      required String subTaskUuid,
+      required String note,
+      required int roleId}) async {
+    emit(state.copyWith(editStatus: TaskEditStatus.loading));
+    try {
+      final response = await _repo.editNoteR(
+          taskUuid: taskUuid,
+          subtaskUuid: subTaskUuid,
+          roleId: roleId,
+          note: note);
+
+      if (response.statusCode == 200) {
+        emit(state.copyWith(editStatus: TaskEditStatus.success));
+        CustomToast.showToastSuccess('Berhasil menambah catatan');
+      } else {
+        emit(state.copyWith(editStatus: TaskEditStatus.failed));
       }
     } catch (e) {
       emit(state.copyWith(editStatus: TaskEditStatus.failed));

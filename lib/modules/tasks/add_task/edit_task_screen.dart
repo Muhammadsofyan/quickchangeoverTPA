@@ -20,8 +20,10 @@ import '../history/calendar_dialog_widget.dart';
 import 'task_setting_list_widget.dart';
 
 class EditTaskScreen extends StatelessWidget {
-  const EditTaskScreen({super.key, required this.taskId});
+  const EditTaskScreen(
+      {super.key, required this.taskId, required this.isFromDetail});
   final String taskId;
+  final bool isFromDetail;
 
   @override
   Widget build(BuildContext context) {
@@ -39,14 +41,18 @@ class EditTaskScreen extends StatelessWidget {
       ],
       child: _EditTaskScreen(
         taskId: taskId,
+        isFromDetail: isFromDetail,
       ),
     );
   }
 }
 
 class _EditTaskScreen extends HookWidget {
-  const _EditTaskScreen({Key? key, required this.taskId}) : super(key: key);
+  const _EditTaskScreen(
+      {Key? key, required this.taskId, required this.isFromDetail})
+      : super(key: key);
   final String taskId;
+  final bool isFromDetail;
 
   @override
   Widget build(BuildContext context) {
@@ -129,8 +135,13 @@ class _EditTaskScreen extends HookWidget {
                     if (state.status.isSuccess) {
                       final isAfter = cubit.state.dateTime
                           .isAfter(DateTime(now.year, now.month, now.day + 1));
-                      GoRouter.of(context).goNamed('home',
-                          queryParameters: {'initPage': (isAfter ? '1' : '0')});
+                      if (isFromDetail) {
+                        GoRouter.of(context).pop();
+                      } else {
+                        GoRouter.of(context).goNamed('home', queryParameters: {
+                          'initPage': (isAfter ? '1' : '0')
+                        });
+                      }
                     }
                   },
                   child: VStack([

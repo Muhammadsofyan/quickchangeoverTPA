@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:quick_change_over/modules/settings/cubit/user_cubit.dart';
 import 'package:quick_change_over/modules/tasks/add_task/cubit/cancel_task_cubit.dart';
 import 'package:quick_change_over/modules/tasks/cubit/task_cubit.dart';
+import 'package:quick_change_over/widgets/on_error_widget.dart';
 import 'package:table_calendar/table_calendar.dart';
 import 'package:velocity_x/velocity_x.dart';
 
@@ -13,6 +14,7 @@ import '../../../helpers/hooks/scroll_controller_hook.dart';
 import '../../../utils/colors.dart';
 import '../../../utils/custom_text_style.dart';
 import '../../../widgets/custom_loading_widget.dart';
+import '../../../widgets/on_empty_widget.dart';
 import '../widgets/task_tile_widget.dart';
 import 'calendar_dialog_widget.dart';
 import 'calendar_tiles_widget.dart';
@@ -262,7 +264,10 @@ class _HistoryScreen extends HookWidget {
                                     .make()
                               ]),
                               8.heightBox,
-                              state.taskSummary.totalTime.text
+                              (state.taskSummary.totalTime != ''
+                                      ? state.taskSummary.totalTime
+                                      : '0 Menit')
+                                  .text
                                   .textStyle(CustomTextStyle.titleMedium)
                                   .make(),
                             ])
@@ -299,10 +304,17 @@ class _HistoryScreen extends HookWidget {
                               case TaskStatus.initial:
                                 return Container();
                               case TaskStatus.failed:
-                                return Container();
+                                return const OnErrorWidget();
                               case TaskStatus.loading:
                                 return const CustomLoadingWidget().centered();
                               default:
+                                if (state.taskList.isEmpty) {
+                                  return const OnEmptyWidget(
+                                    title: 'Tidak ada task untuk hari ini',
+                                    message:
+                                        'Admin tidak menambahkan task untuk tanggal tersebut',
+                                  );
+                                }
                                 return ListView.builder(
                                     // shrinkWrap: true,
                                     // physics: const NeverScrollableScrollPhysics(),
@@ -312,6 +324,14 @@ class _HistoryScreen extends HookWidget {
                                       return TaskTileWidget(
                                         task: state.taskList[index],
                                         isAdmin: isAdmin,
+                                        onCallback: () {
+                                          cubit.initialDate(
+                                              cubit.state.chosenDate);
+                                          tCubit.initialLoad(
+                                              dateTime: cubit.state.chosenDate);
+                                          sCubit.getTaskSummary(
+                                              date: cubit.state.chosenDate);
+                                        },
                                       ).pOnly(top: index == 0 ? 16 : 0);
                                     }).px16();
                             }

@@ -36,8 +36,8 @@ class AddUserCubit extends Cubit<AddUserState> {
 
   Future<void> editUser({
     required String uuid,
-    required String name,
-    required String email,
+    String? name,
+    String? email,
     String? password,
   }) async {
     emit(state.copyWith(status: AddUserStatus.loading));

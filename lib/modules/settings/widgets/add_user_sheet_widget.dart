@@ -43,8 +43,6 @@ class _AddUserSheetWidget extends HookWidget {
       if (user != null) {
         nameController.text = user!.name;
         emailController.text = user!.email;
-        uCubit.addName(user!.name);
-        uCubit.addEmail(user!.email);
         uCubit.addRole(
           role: roles.firstWhere((element) => element.id == user!.roleId),
         );
@@ -197,31 +195,33 @@ class _AddUserSheetWidget extends HookWidget {
           builder: (context, state) {
             switch (state.status) {
               case AddUserStatus.failed || AddUserStatus.initial:
-                if (state.name.isEmptyOrNull ||
-                    state.email.isEmptyOrNull ||
+                if (nameController.text.isEmptyOrNull ||
+                    emailController.text.isEmptyOrNull ||
                     state.role.id == -1) {
                   return ButtonDisabledWidget(
                       text: user != null ? 'Edit user' : 'Tambah user');
-                } else {}
-                return ButtonWidget(
-                  text: user != null ? 'Edit user' : 'Tambah user',
-                  onPressed: () {
-                    if (user != null) {
-                      uCubit.editUser(
-                          uuid: user!.uuid,
-                          name: nameController.text,
-                          email: emailController.text,
-                          password: passwordController.text.isEmptyOrNull
-                              ? null
-                              : state.password);
-                    } else {
-                      uCubit.addUser(
-                          name: nameController.text,
-                          email: emailController.text,
-                          password: passwordController.text);
-                    }
-                  },
-                );
+                } else {
+                  return ButtonWidget(
+                    text: user != null ? 'Edit user' : 'Tambah user',
+                    onPressed: () {
+                      if (user != null) {
+                        uCubit.editUser(
+                            uuid: user!.uuid,
+                            name: state.name,
+                            email: state.email,
+                            password: passwordController.text.isEmptyOrNull
+                                ? null
+                                : state.password);
+                      } else {
+                        uCubit.addUser(
+                            name: nameController.text,
+                            email: emailController.text,
+                            password: passwordController.text);
+                      }
+                    },
+                  );
+                }
+
               case AddUserStatus.loading:
                 return const ButtonLoadingWidget();
               default:

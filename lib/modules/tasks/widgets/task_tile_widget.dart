@@ -12,9 +12,14 @@ import '../../../utils/colors.dart';
 import '../../../utils/custom_text_style.dart';
 
 class TaskTileWidget extends StatelessWidget {
-  const TaskTileWidget({super.key, required this.task, required this.isAdmin});
+  const TaskTileWidget(
+      {super.key,
+      required this.task,
+      required this.isAdmin,
+      required this.onCallback});
   final bool isAdmin;
   final Task task;
+  final VoidCallback onCallback;
 
   @override
   Widget build(BuildContext context) {
@@ -81,7 +86,7 @@ class TaskTileWidget extends StatelessWidget {
     String telahSelesai = '';
     DateTime? endedAt = DateTime.tryParse(task.endedAt);
     if (endedAt != null) {
-      telahDimulai = DateFormat('HH:mm').format(endedAt);
+      telahSelesai = DateFormat('HH:mm').format(endedAt);
     }
 
     return VStack([
@@ -189,9 +194,11 @@ class TaskTileWidget extends StatelessWidget {
         .border(color: isStarted ? CustomColor.blue100 : CustomColor.neutral100)
         .color(isStarted ? CustomColor.blue25 : CustomColor.background)
         .make()
-        .onTap(() {
-      GoRouter.of(context)
-          .goNamed('task_detail', pathParameters: {'uuid': task.uuid});
+        .onTap(() async {
+      GoRouter.of(context).pushNamed('task_detail',
+          pathParameters: {'uuid': task.uuid}).then((value) {
+        onCallback.call();
+      });
     }).pOnly(bottom: 16);
   }
 }

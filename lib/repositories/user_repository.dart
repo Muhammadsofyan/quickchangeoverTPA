@@ -1,5 +1,6 @@
 import 'package:quick_change_over/models/base_response.dart';
 import 'package:quick_change_over/models/role.dart';
+import 'package:velocity_x/velocity_x.dart';
 
 import '../helpers/base_repository.dart';
 import '../models/user.dart';
@@ -41,18 +42,27 @@ class UserRepository extends BaseRepository {
 
   Future<BaseResponse> editUserR(
       {required String uuid,
-      required String name,
-      required String email,
+      String? name,
+      String? email,
       String? password,
-      required int roleId}) async {
+      int? roleId}) async {
     var params = {
       'name': name,
       'email': email,
       'password': password,
       'role_id': roleId
     };
-    if (password == null) {
+    if (name.isEmptyOrNull) {
+      params.remove('name');
+    }
+    if (email.isEmptyOrNull) {
+      params.remove('email');
+    }
+    if (password.isEmptyOrNull) {
       params.remove('password');
+    }
+    if (roleId == null) {
+      params.remove('role_id');
     }
     final response = await put('$kApiUser/$uuid', queryParameters: params);
 

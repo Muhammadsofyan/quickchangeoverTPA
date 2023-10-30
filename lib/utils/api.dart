@@ -6,9 +6,14 @@ const String kApiLogin = '/api/auth/login';
 
 //Task
 const String kApiTask = '/api/tasks';
-const String kApiSubtasks = '/api/sub_tasks';
 const String kApiTaskSummary = '/api/tasks/summary';
 const String kApiCancelTask = '/api/tasks/cancelled';
+
+//Subtask
+const String kApiSubtasks = '/api/sub_tasks';
+const String kApiStartSubtask = '/api/user_sub_tasks/start';
+const String kApiEndSubtask = '/api/user_sub_tasks/end';
+const String kApiUserSubtaskNote = '/api/user_sub_tasks/note';
 
 //Setting
 const String kApiCategory = '/api/task_categories';

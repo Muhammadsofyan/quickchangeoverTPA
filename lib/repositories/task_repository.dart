@@ -137,4 +137,75 @@ class TaskRepository extends BaseRepository {
 
     return response;
   }
+
+  Future<BaseResponse> deleteTask({required String uuid}) async {
+    final response = await post('$kApiTask/$uuid');
+
+    if (response.statusCode == 200) {
+      return BaseResponse(
+        statusCode: response.statusCode,
+      );
+    }
+
+    return response;
+  }
+
+  Future<BaseResponse> editNoteR({
+    required String subtaskUuid,
+    required String taskUuid,
+    required int roleId,
+    required String note,
+  }) async {
+    late BaseResponse response;
+    if (roleId == 1) {
+      response = await put('$kApiTask/$taskUuid', queryParameters: {
+        'note': note,
+      });
+    } else {
+      response =
+          await post('$kApiUserSubtaskNote/$subtaskUuid', queryParameters: {
+        'note': note,
+      });
+    }
+
+    if (response.statusCode == 200) {
+      return BaseResponse(
+        statusCode: response.statusCode,
+      );
+    }
+
+    return response;
+  }
+
+  Future<BaseResponse> startSubtaskR({
+    required String subtaskUuid,
+  }) async {
+    BaseResponse response = await post(kApiStartSubtask, queryParameters: {
+      'uuid': subtaskUuid,
+    });
+
+    if (response.statusCode == 200) {
+      return BaseResponse(
+        statusCode: response.statusCode,
+      );
+    }
+
+    return response;
+  }
+
+  Future<BaseResponse> endSubtaskR({
+    required String subtaskUuid,
+  }) async {
+    BaseResponse response = await post(kApiEndSubtask, queryParameters: {
+      'uuid': subtaskUuid,
+    });
+
+    if (response.statusCode == 200) {
+      return BaseResponse(
+        statusCode: response.statusCode,
+      );
+    }
+
+    return response;
+  }
 }

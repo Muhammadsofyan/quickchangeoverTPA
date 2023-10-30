@@ -1,4 +1,4 @@
-import 'sub_task.dart';
+import 'user_sub_task.dart';
 
 class Task {
   int id = -1;
@@ -12,6 +12,7 @@ class Task {
   int moldId = -1;
   int itemId = -1;
   int machineId = -1;
+  String note = '';
   bool isSnoozed = false;
   String category = '';
   String item = '';
@@ -19,7 +20,7 @@ class Task {
   String status = '';
   String startAt = '';
   String endedAt = '';
-  List<Subtask>? subtasks;
+  List<UserSubTask>? subtasks;
   String startedAt = '';
   String createdAt = '';
   String updatedAt = '';
@@ -36,6 +37,7 @@ class Task {
       this.moldId = -1,
       this.itemId = -1,
       this.machineId = -1,
+      this.note = '',
       this.isSnoozed = false,
       this.category = '',
       this.item = '',
@@ -60,6 +62,7 @@ class Task {
     moldId = json['mold_id'] ?? -1;
     itemId = json['item_id'] ?? -1;
     machineId = json['machine_id'] ?? -1;
+    note = json['note'] ?? '';
     isSnoozed = json['is_snoozed'] ?? false;
     category = json['category_name'] ?? '';
     item = json['item_name'] ?? '';
@@ -68,38 +71,15 @@ class Task {
     startAt = json['start_at'] ?? '';
     endedAt = json['ended_at'] ?? '';
     if (json['user_sub_tasks'] != null) {
-      subtasks = <Subtask>[];
+      subtasks = <UserSubTask>[];
       json['user_sub_tasks'].forEach((v) {
-        subtasks!.add(Subtask.fromJson(v));
+        subtasks!.add(UserSubTask.fromJson(v));
       });
     } else {
-      subtasks = <Subtask>[];
+      subtasks = <UserSubTask>[];
     }
     startedAt = json['started_at'] ?? '';
     createdAt = json['created_at'] ?? '';
     updatedAt = json['updated_at'] ?? '';
-  }
-
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    data['id'] = id;
-    data['uuid'] = uuid;
-    data['category_id'] = categoryId;
-    data['index'] = index;
-    data['mold_name'] = moldName;
-    data['task_role_id'] = taskRoleId;
-    data['standard_time'] = standardTime;
-    data['is_paralel'] = isParalel;
-    data['is_snoozed'] = isSnoozed;
-    data['category_name'] = category;
-    data['item_name'] = item;
-    data['machine_name'] = machine;
-    data['status'] = status;
-    data['start_at'] = startAt;
-    data['ended_at'] = endedAt;
-    data['started_at'] = startedAt;
-    data['created_at'] = createdAt;
-    data['updated_at'] = updatedAt;
-    return data;
   }
 }

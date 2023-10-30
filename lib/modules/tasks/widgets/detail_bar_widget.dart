@@ -9,9 +9,8 @@ class _DetailBarWidget extends StatelessWidget {
     switch (index) {
       case 0:
         return const HStack([
-          _ActiveBar(title: 'Timelline'),
-          _NotActiveBar(index: 1, title: 'Catatan waktu'),
-          _NotActiveBar(index: 2, title: 'Note'),
+          _ActiveBar(title: 'Catatan waktu'),
+          _NotActiveBar(index: 1, title: 'Note'),
         ])
             .px16()
             .box
@@ -20,19 +19,7 @@ class _DetailBarWidget extends StatelessWidget {
             .make();
       case 1:
         return const HStack([
-          _NotActiveBar(index: 0, title: 'Timeline'),
-          _ActiveBar(title: 'Catatan waktu'),
-          _NotActiveBar(index: 2, title: 'Note'),
-        ])
-            .px16()
-            .box
-            .color(CustomColor.background)
-            .width(context.screenWidth)
-            .make();
-      case 2:
-        return const HStack([
-          _NotActiveBar(index: 0, title: 'Timeline'),
-          _NotActiveBar(index: 1, title: 'Catatan waktu'),
+          _NotActiveBar(index: 0, title: 'Catatan waktu'),
           _ActiveBar(title: 'Note'),
         ])
             .px16()

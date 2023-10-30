@@ -8,6 +8,7 @@ import 'package:quick_change_over/modules/settings/mold_setting_screen.dart';
 import 'package:quick_change_over/modules/settings/user_setting_screen.dart';
 import 'package:quick_change_over/modules/tasks/add_task/add_task_screen.dart';
 import 'package:quick_change_over/modules/tasks/task_detail_screen.dart';
+import 'package:velocity_x/velocity_x.dart';
 
 import 'modules/root/bottom_navigator_page.dart';
 import 'modules/settings/category_setting_screen.dart';
@@ -95,10 +96,16 @@ List<RouteBase> configureRoutes() {
       path: '/edit_task/:uuid',
       name: 'edit_task',
       pageBuilder: (context, state) {
+        bool fromDetail = false;
+        final isFromDetail = state.uri.queryParameters['isFromDetail'];
+        if (isFromDetail.isNotEmptyAndNotNull) {
+          fromDetail = true;
+        }
         return CustomTransitionPage(
           key: state.pageKey,
           child: EditTaskScreen(
             taskId: state.pathParameters['uuid'] ?? '',
+            isFromDetail: fromDetail,
           ),
           transitionDuration: const Duration(milliseconds: 150),
           reverseTransitionDuration: const Duration(milliseconds: 250),

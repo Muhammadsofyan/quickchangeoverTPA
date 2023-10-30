@@ -1,7 +1,7 @@
 import 'package:quick_change_over/models/base_response.dart';
 
 import '../helpers/base_repository.dart';
-import '../models/setting.dart';
+import '../models/category.dart';
 import '../utils/api.dart';
 
 class CategoryRepository extends BaseRepository {
@@ -11,8 +11,8 @@ class CategoryRepository extends BaseRepository {
         queryParameters: {'search': search, 'page': page, 'per_page': 50});
 
     if (response.statusCode == 200) {
-      final List<Setting> data =
-          List.from(response.data).map((e) => Setting.fromJson(e)).toList();
+      final List<Category> data =
+          List.from(response.data).map((e) => Category.fromJson(e)).toList();
 
       return BaseResponse(
         statusCode: response.statusCode,
@@ -27,12 +27,53 @@ class CategoryRepository extends BaseRepository {
     final response = await fetch(kApiSubtasks);
 
     if (response.statusCode == 200) {
-      final List<Setting> data =
-          List.from(response.data).map((e) => Setting.fromJson(e)).toList();
+      final List<Category> data =
+          List.from(response.data).map((e) => Category.fromJson(e)).toList();
 
       return BaseResponse(
         statusCode: response.statusCode,
         data: data,
+      );
+    }
+
+    return response;
+  }
+
+  Future<BaseResponse> getCategoryDetailR({required String uuid}) async {
+    final response = await fetch('$kApiCategory/$uuid');
+
+    if (response.statusCode == 200) {
+      final Category data = Category.fromJson(response.data);
+
+      return BaseResponse(
+        statusCode: response.statusCode,
+        data: data,
+      );
+    }
+
+    return response;
+  }
+
+  Future<BaseResponse> deleteCategoryR({required String uuid}) async {
+    final response = await delete('$kApiCategory/$uuid');
+
+    if (response.statusCode == 200) {
+      return BaseResponse(
+        statusCode: response.statusCode,
+      );
+    }
+
+    return response;
+  }
+
+  Future<BaseResponse> editCategoryNameR(
+      {required String uuid, required String name}) async {
+    final response =
+        await put('$kApiCategory/$uuid', queryParameters: {'name': name});
+
+    if (response.statusCode == 200) {
+      return BaseResponse(
+        statusCode: response.statusCode,
       );
     }
 

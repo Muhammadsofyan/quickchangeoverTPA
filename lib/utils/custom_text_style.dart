@@ -57,19 +57,19 @@ class CustomTextStyle {
     fontSize: 14,
     fontWeight: FontWeight.w500,
     color: CustomColor.text,
-    height: 1.42,
+    height: 1.32,
   );
   static TextStyle labelMedium = const TextStyle(
     fontSize: 12,
     fontWeight: FontWeight.w500,
     color: CustomColor.text,
-    height: 1.33,
+    height: 1.32,
   );
   static TextStyle labelSmall = const TextStyle(
     fontSize: 10,
     fontWeight: FontWeight.w500,
     color: CustomColor.text,
-    height: 1.6,
+    height: 1.44,
   );
 
   static TextStyle bodyLarge = const TextStyle(

@@ -67,7 +67,7 @@ class _DetailHeadWidget extends StatelessWidget {
     String telahSelesai = '';
     DateTime? endedAt = DateTime.tryParse(task.endedAt);
     if (endedAt != null) {
-      telahDimulai = DateFormat('HH:mm').format(endedAt);
+      telahSelesai = DateFormat('HH:mm').format(endedAt);
     }
 
     return VStack([

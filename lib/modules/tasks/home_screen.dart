@@ -9,6 +9,8 @@ import 'package:quick_change_over/modules/tasks/add_task/cubit/cancel_task_cubit
 import 'package:quick_change_over/utils/colors.dart';
 import 'package:quick_change_over/utils/custom_text_style.dart';
 import 'package:quick_change_over/widgets/custom_loading_widget.dart';
+import 'package:quick_change_over/widgets/on_empty_widget.dart';
+import 'package:quick_change_over/widgets/on_error_widget.dart';
 import 'package:velocity_x/velocity_x.dart';
 
 import '../../widgets/logout_widget.dart';
@@ -94,10 +96,17 @@ class _HomeScreen extends HookWidget {
                   .color(CustomColor.neutral600)
                   .make(),
               4.heightBox,
-              'Alexander Graham Blurr'
-                  .text
-                  .textStyle(CustomTextStyle.titleMedium)
-                  .make(),
+              BlocBuilder<UserCubit, UserState>(
+                builder: (context, state) {
+                  if (state.user != null) {
+                    return state.user!.name.text
+                        .textStyle(CustomTextStyle.titleMedium)
+                        .make();
+                  } else {
+                    return Container();
+                  }
+                },
+              ),
             ]).expand(),
             const LogoutWidget(),
           ]).p16(),
@@ -134,16 +143,72 @@ class _HomeScreen extends HookWidget {
                         case TaskStatus.initial:
                           return Container();
                         case TaskStatus.failed:
-                          return Container();
+                          return const OnErrorWidget();
                         case TaskStatus.loading:
                           return const CustomLoadingWidget().centered();
                         default:
+                          if (state.taskList.isEmpty) {
+                            if (!isAdmin) {
+                              return const OnEmptyWidget(
+                                title: 'Belum terdapat task di hari ini',
+                                message:
+                                    'Admin belum menambahkan task untuk hari ini',
+                              );
+                            } else {
+                              return VStack(
+                                [
+                                  const OnEmptyWidget(
+                                    title: 'Belum terdapat task di hari ini',
+                                    message:
+                                        'Anda dapat memulai menambahkan task untuk hari ini',
+                                  ),
+                                  HStack(
+                                    [
+                                      const Icon(
+                                        Boxicons.bx_plus,
+                                        size: 18,
+                                        color: CustomColor.primary,
+                                      ),
+                                      8.widthBox,
+                                      'Buat task baru'
+                                          .text
+                                          .color(CustomColor.primary)
+                                          .textStyle(CustomTextStyle.labelLarge)
+                                          .make(),
+                                    ],
+                                    crossAlignment: CrossAxisAlignment.center,
+                                  )
+                                      .pSymmetric(v: 12, h: 24)
+                                      .box
+                                      .withRounded(value: 50)
+                                      .color(CustomColor.blue50)
+                                      .make()
+                                      .onTap(() {
+                                    final date = DateFormat('yyyy-MM-dd')
+                                        .format(DateTime.now());
+                                    GoRouter.of(context).pushNamed('add_task',
+                                        pathParameters: {
+                                          'date': date
+                                        }).then((value) {
+                                      cubit.initialLoad(
+                                          dateTime: DateTime.now());
+                                    });
+                                  })
+                                ],
+                                crossAlignment: CrossAxisAlignment.center,
+                                alignment: MainAxisAlignment.center,
+                              );
+                            }
+                          }
                           return ListView.builder(
                               itemCount: state.taskList.length,
                               itemBuilder: (context, index) {
                                 return TaskTileWidget(
                                   isAdmin: isAdmin,
                                   task: state.taskList[index],
+                                  onCallback: () {
+                                    cubit.initialLoad(dateTime: DateTime.now());
+                                  },
                                 ).pOnly(top: index == 0 ? 16 : 0);
                               }).px16();
                       }

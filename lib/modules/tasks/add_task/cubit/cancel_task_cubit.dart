@@ -27,7 +27,7 @@ class CancelTaskCubit extends Cubit<CancelTaskState> {
   Future<void> deleteTask(String uuid) async {
     emit(state.copyWith(status: CancelTaskStatus.loading));
     try {
-      final response = await _repo.cancelTask(uuid: uuid); //TODO; delete
+      final response = await _repo.deleteTask(uuid: uuid);
 
       if (response.statusCode == 200) {
         emit(state.copyWith(status: CancelTaskStatus.success));
