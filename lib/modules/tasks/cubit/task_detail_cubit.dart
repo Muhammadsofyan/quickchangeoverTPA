@@ -1,5 +1,6 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:quick_change_over/models/user_sub_task.dart';
 import 'package:quick_change_over/repositories/task_repository.dart';
 
 import '../../../models/task.dart';
@@ -35,23 +36,24 @@ class TaskDetailCubit extends Cubit<TaskDetailState> {
   }
 
   Future<void> changeSnoozed(
-      {required String taskUuid, required bool isSnoozed}) async {
+      {required List<UserSubTask> subtasks, required bool isSnoozed}) async {
     emit(state.copyWith(
         editStatus: TaskEditStatus.loading, isSnoozed: isSnoozed));
     try {
-      final response =
-          await _repo.editSnoozedR(uuid: taskUuid, isSnoozed: isSnoozed);
+      for (var i = 0; i < subtasks.length; i++) {
+        final response = await _repo.editSnoozedR(uuid: subtasks[i].uuid);
 
-      if (response.statusCode == 200) {
-        emit(state.copyWith(editStatus: TaskEditStatus.success));
-        CustomToast.showToastSuccess(
-            'Berhasil ${(state.isSnoozed ? 'mengaktifkan' : 'menonaktifkan')} snoozed');
-      } else {
-        emit(state.copyWith(
-            editStatus: TaskEditStatus.failed, isSnoozed: !isSnoozed));
+        if (response.statusCode != 200) {
+          emit(state.copyWith(
+              editStatus: TaskEditStatus.failed, isSnoozed: !isSnoozed));
+        }
       }
+      emit(state.copyWith(editStatus: TaskEditStatus.success));
+      CustomToast.showToastSuccess(
+          'Berhasil ${(state.isSnoozed ? 'mengaktifkan' : 'menonaktifkan')} snoozed');
     } catch (e) {
-      emit(state.copyWith(editStatus: TaskEditStatus.failed));
+      emit(state.copyWith(
+          editStatus: TaskEditStatus.failed, isSnoozed: !isSnoozed));
     }
   }
 

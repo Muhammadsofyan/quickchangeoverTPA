@@ -95,112 +95,118 @@ class _TaskDetailScreen extends HookWidget {
                 .make()
                 .expand(),
           ]),
-          BlocConsumer<TaskDetailCubit, TaskDetailState>(
-            listenWhen: (previous, current) {
-              return previous.editStatus.isLoading;
+          RefreshIndicator(
+            onRefresh: () async {
+              tCubit.getTaskDetail(taskUuid: taskUuid);
             },
-            listener: (context, state) {
-              if (state.editStatus.isSuccess) {
-                tCubit.getTaskDetail(taskUuid: taskUuid);
-              }
-            },
-            builder: (context, state) {
-              switch (state.status) {
-                case TaskDetailStatus.initial:
-                  return Container();
-                case TaskDetailStatus.failed:
-                  return Container();
-                case TaskDetailStatus.loading:
-                  return const CustomLoadingWidget().centered();
-                case TaskDetailStatus.success:
-                  return VStack([
-                    VStack([
-                      // 16.heightBox,
-                      // VStack([
-                      //   HStack([
-                      //     'Snoozed Alert'
-                      //         .text
-                      //         .textStyle(CustomTextStyle.labelLarge)
-                      //         .make()
-                      //         .expand(),
-                      //     Switch(
-                      //       materialTapTargetSize:
-                      //           MaterialTapTargetSize.shrinkWrap,
-                      //       value: tCubit.state.isSnoozed,
-                      //       activeColor: CustomColor.blue400,
-                      //       activeTrackColor: CustomColor.blue50,
-                      //       onChanged: (value) {
-                      //         tCubit.changeSnoozed(
-                      //             taskUuid: taskUuid, isSnoozed: value);
-                      //       },
-                      //     ),
-                      //   ]),
-                      //   'Dengan menghidupkan snoozed alert, anda dapat menunda munculnya notifikasi'
-                      //       .text
-                      //       .textStyle(CustomTextStyle.bodyMedium)
-                      //       .color(CustomColor.neutral500)
-                      //       .make()
-                      // ])
-                      //     .pOnly(top: 0, left: 12, right: 12, bottom: 12)
-                      //     .box
-                      //     .withRounded(value: 16)
-                      //     .border(color: CustomColor.neutral100)
-                      //     .color(CustomColor.background)
-                      //     .make()
-                      //     .px16(),
-                      16.heightBox,
-                      _DetailHeadWidget(task: state.task).px16(),
-                      BlocBuilder<ScreenIndexCubit, ScreenIndexState>(
-                        builder: (context, state) {
-                          return _DetailBarWidget(index: cubit.state.index!);
-                        },
-                      ),
+            child: BlocConsumer<TaskDetailCubit, TaskDetailState>(
+              listenWhen: (previous, current) {
+                return previous.editStatus.isLoading;
+              },
+              listener: (context, state) {
+                if (state.editStatus.isSuccess) {
+                  tCubit.getTaskDetail(taskUuid: taskUuid);
+                }
+              },
+              builder: (context, state) {
+                switch (state.status) {
+                  case TaskDetailStatus.initial:
+                    return Container();
+                  case TaskDetailStatus.failed:
+                    return Container();
+                  case TaskDetailStatus.loading:
+                    return const CustomLoadingWidget().centered();
+                  case TaskDetailStatus.success:
+                    final task = state.task;
+                    return VStack([
+                      VStack([
+                        // 16.heightBox,
+                        // VStack([
+                        //   HStack([
+                        //     'Snoozed Alert'
+                        //         .text
+                        //         .textStyle(CustomTextStyle.labelLarge)
+                        //         .make()
+                        //         .expand(),
+                        //     Switch(
+                        //       materialTapTargetSize:
+                        //           MaterialTapTargetSize.shrinkWrap,
+                        //       value: tCubit.state.isSnoozed,
+                        //       activeColor: CustomColor.blue400,
+                        //       activeTrackColor: CustomColor.blue50,
+                        //       onChanged: (value) {
+                        //         tCubit.changeSnoozed(
+                        //             taskUuid: taskUuid, isSnoozed: value);
+                        //       },
+                        //     ),
+                        //   ]),
+                        //   'Dengan menghidupkan snoozed alert, anda dapat menunda munculnya notifikasi'
+                        //       .text
+                        //       .textStyle(CustomTextStyle.bodyMedium)
+                        //       .color(CustomColor.neutral500)
+                        //       .make()
+                        // ])
+                        //     .pOnly(top: 0, left: 12, right: 12, bottom: 12)
+                        //     .box
+                        //     .withRounded(value: 16)
+                        //     .border(color: CustomColor.neutral100)
+                        //     .color(CustomColor.background)
+                        //     .make()
+                        //     .px16(),
+                        16.heightBox,
+                        _DetailHeadWidget(task: task).px16(),
+                        BlocBuilder<ScreenIndexCubit, ScreenIndexState>(
+                          builder: (context, state) {
+                            return _DetailBarWidget(index: cubit.state.index!);
+                          },
+                        ),
+                        BlocBuilder<ScreenIndexCubit, ScreenIndexState>(
+                          builder: (context, state) {
+                            switch (cubit.state.index) {
+                              case 0:
+                                return _SubtasksWidget(
+                                  subtasks: tCubit.state.task.subtasks!,
+                                  startAt: DateTime.tryParse(
+                                      tCubit.state.task.startAt),
+                                ).pSymmetric(v: 8, h: 12);
+                              case 1:
+                                return _NotesWidget(
+                                  subtasks: tCubit.state.task.subtasks!,
+                                  taskNotes: tCubit.state.task.note,
+                                );
+                              default:
+                                return Container();
+                            }
+                          },
+                        ),
+                      ]).scrollVertical().expand(),
                       BlocBuilder<ScreenIndexCubit, ScreenIndexState>(
                         builder: (context, state) {
                           switch (cubit.state.index) {
                             case 0:
-                              return _SubtasksWidget(
+                              return _ButtonTaskWidget(
                                 subtasks: tCubit.state.task.subtasks!,
-                                startAt: DateTime.tryParse(
-                                    tCubit.state.task.startAt),
-                              ).pSymmetric(v: 8, h: 12);
+                                taskUuid: taskUuid,
+                                taskName: tCubit.state.task.moldName,
+                              );
                             case 1:
-                              return _NotesWidget(
+                              return _ButtonNotesWidget(
                                 subtasks: tCubit.state.task.subtasks!,
-                                taskNotes: tCubit.state.task.note,
+                                taskUuid: taskUuid,
+                                taskName: tCubit.state.task.moldName,
+                                taskNote: tCubit.state.task.note,
                               );
                             default:
                               return Container();
                           }
                         },
                       ),
-                    ]).scrollVertical().expand(),
-                    BlocBuilder<ScreenIndexCubit, ScreenIndexState>(
-                      builder: (context, state) {
-                        switch (cubit.state.index) {
-                          case 0:
-                            return _ButtonTaskWidget(
-                              subtasks: tCubit.state.task.subtasks!,
-                              taskUuid: taskUuid,
-                              taskName: tCubit.state.task.moldName,
-                            );
-                          case 1:
-                            return _ButtonNotesWidget(
-                              subtasks: tCubit.state.task.subtasks!,
-                              taskUuid: taskUuid,
-                              taskName: tCubit.state.task.moldName,
-                              taskNote: tCubit.state.task.note,
-                            );
-                          default:
-                            return Container();
-                        }
-                      },
-                    ),
-                  ]);
-                default:
-                  return Container();
-              }
-            },
+                    ]);
+                  default:
+                    return Container();
+                }
+              },
+            ),
           )
               .box
               .width(context.screenWidth)

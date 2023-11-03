@@ -6,6 +6,7 @@ class _DetailHeadWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tCubit = context.read<TaskDetailCubit>();
     late Color textColor;
     late Color backgroundColor;
 
@@ -70,34 +71,92 @@ class _DetailHeadWidget extends StatelessWidget {
       telahSelesai = DateFormat('HH:mm').format(endedAt);
     }
 
+    bool isSnoozed = false;
+
     return VStack([
       HStack(
         [
-          task.category
-              .toUpperCase()
-              .text
-              .color(textColor)
-              .textStyle(CustomTextStyle.labelSmall)
-              .make()
-              .pOnly(bottom: 3, top: 1, left: 8, right: 8)
-              .box
-              .color(backgroundColor)
-              .withRounded(value: 50)
-              .make(),
-          const VerticalDivider(
-            width: 1,
-            thickness: 1,
-            color: CustomColor.neutral100,
-          ).h(14).px12(),
-          status.text
-              .color(statusColor)
-              .textStyle(CustomTextStyle.bodySmall)
-              .make(),
+          VStack([
+            HStack(
+              [
+                task.category
+                    .toUpperCase()
+                    .text
+                    .color(textColor)
+                    .textStyle(CustomTextStyle.labelSmall)
+                    .make()
+                    .pOnly(bottom: 3, top: 1, left: 8, right: 8)
+                    .box
+                    .color(backgroundColor)
+                    .withRounded(value: 50)
+                    .make(),
+                const VerticalDivider(
+                  width: 1,
+                  thickness: 1,
+                  color: CustomColor.neutral100,
+                ).h(14).px12(),
+                status.text
+                    .color(statusColor)
+                    .textStyle(CustomTextStyle.bodySmall)
+                    .make(),
+              ],
+              crossAlignment: CrossAxisAlignment.center,
+            ),
+            8.heightBox,
+            task.moldName.text.textStyle(CustomTextStyle.titleMedium).make(),
+          ]).expand(),
+          BlocBuilder<UserCubit, UserState>(
+            builder: (context, state) {
+              if (state.userStatus.isSuccess) {
+                if (state.user!.roleId != 1) {
+                  final subtaskList = task.subtasks!.where((element) {
+                    return element.roleId == state.user!.roleId;
+                  }).toList();
+
+                  if (subtaskList.isNotEmpty) {
+                    isSnoozed = subtaskList.first.isSnoozed;
+                    if (isSnoozed) {
+                      return const Icon(
+                        Boxicons.bxs_bell_off,
+                        size: 18,
+                        color: CustomColor.neutral200,
+                      )
+                          .box
+                          .withRounded(value: 50)
+                          .color(CustomColor.background)
+                          .border(color: CustomColor.neutral100)
+                          .p12
+                          .make()
+                          .onTap(() {
+                        tCubit.changeSnoozed(
+                            subtasks: subtaskList, isSnoozed: true);
+                      });
+                    } else {
+                      return const Icon(
+                        Boxicons.bxs_bell_ring,
+                        size: 18,
+                        color: CustomColor.primary,
+                      )
+                          .box
+                          .withRounded(value: 50)
+                          .color(CustomColor.background)
+                          .border(color: CustomColor.neutral100)
+                          .p12
+                          .make()
+                          .onTap(() {
+                        tCubit.changeSnoozed(
+                            subtasks: subtaskList, isSnoozed: false);
+                      });
+                    }
+                  }
+                }
+              }
+              return Container();
+            },
+          ),
         ],
-        crossAlignment: CrossAxisAlignment.center,
+        crossAlignment: CrossAxisAlignment.start,
       ),
-      8.heightBox,
-      task.moldName.text.textStyle(CustomTextStyle.titleMedium).make(),
       4.heightBox,
       task.item.text
           .textStyle(CustomTextStyle.bodySmall)

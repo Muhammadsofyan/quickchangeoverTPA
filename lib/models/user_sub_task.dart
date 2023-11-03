@@ -13,6 +13,7 @@ class UserSubTask {
   bool isParallel = false;
   int standardTime = 0;
   bool isNotif = true;
+  bool isSnoozed = false;
   String? notifAt;
   String? startAt;
   String? startedAt;
@@ -34,6 +35,7 @@ class UserSubTask {
       this.isParallel = false,
       this.standardTime = 0,
       this.isNotif = true,
+      this.isSnoozed = false,
       this.notifAt,
       this.startAt,
       this.startedAt,
@@ -55,6 +57,7 @@ class UserSubTask {
     isParallel = json['is_parallel'] ?? false;
     standardTime = json['standard_time'] ?? 0;
     isNotif = json['is_notif'] ?? true;
+    isSnoozed = json['is_snoozed'] ?? false;
     notifAt = json['notif_at'];
     startAt = json['start_at'];
     startedAt = json['started_at'];
@@ -78,6 +81,7 @@ class UserSubTask {
     data['is_parallel'] = isParallel;
     data['standard_time'] = standardTime;
     data['is_notif'] = isNotif;
+    data['is_snoozed'] = isSnoozed;
     data['notif_at'] = notifAt;
     data['start_at'] = startAt;
     data['started_at'] = startedAt;
