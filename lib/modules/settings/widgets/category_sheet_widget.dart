@@ -78,7 +78,6 @@ class _CategorySheet extends HookWidget {
             ButtonWidget(
               text: 'Tambah kategori',
               onPressed: () {
-                // GoRouter.of(context).pushNamed('add_category');
                 cubit.addCategory(name: nameController.text);
               },
             ),

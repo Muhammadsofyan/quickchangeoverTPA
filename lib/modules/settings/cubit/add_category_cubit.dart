@@ -37,7 +37,9 @@ class AddCategoryCubit extends Cubit<AddCategoryState> {
       final BaseResponse response = await _repo.addCategoryR(name: name);
 
       if (response.statusCode == 200) {
-        emit(state.copyWith(categoryUpdate: CategoryUpdate.updated));
+        emit(state.copyWith(
+            categoryUpdate: CategoryUpdate.updated,
+            category: response.data as Category));
       } else {
         emit(state.copyWith(categoryUpdate: CategoryUpdate.failed));
       }

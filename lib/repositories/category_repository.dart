@@ -84,8 +84,10 @@ class CategoryRepository extends BaseRepository {
     final response = await post(kApiCategory, queryParameters: {'name': name});
 
     if (response.statusCode == 200) {
+      final data = Category.fromJson(response.data);
       return BaseResponse(
         statusCode: response.statusCode,
+        data: data,
       );
     }
 
