@@ -49,7 +49,6 @@ class _CategorySheet extends HookWidget {
             break;
           case CategoryUpdate.updated:
             GoRouter.of(context).pop();
-            GoRouter.of(context).pop();
             GoRouter.of(context).pushNamed('add_category',
                 pathParameters: {'uuid': state.category.uuid},
                 queryParameters: {'isEdit': 'false'});

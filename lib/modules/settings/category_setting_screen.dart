@@ -65,10 +65,7 @@ class _CategorySettingScreen extends HookWidget {
                   child: const CategorySheet(),
                 );
               }).then((value) {
-            if (value != null) {
-              searchC.text = value;
-              cubit.initialLoad(search: value);
-            }
+            cubit.initialLoad(search: value);
           });
         },
         child: const Icon(
