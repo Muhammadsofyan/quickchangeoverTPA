@@ -4,7 +4,9 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:quick_change_over/modules/auth/cubit/fcm_cubit.dart';
 import 'package:quick_change_over/modules/auth/cubit/login_cubit.dart';
+import 'package:quick_change_over/modules/auth/cubit/remote_config_cubit.dart';
 import 'package:quick_change_over/modules/root/cubit/init_cubit.dart';
+import 'package:quick_change_over/widgets/on_error_widget.dart';
 
 class SplashScreen extends StatelessWidget {
   const SplashScreen({Key? key}) : super(key: key);
@@ -43,6 +45,9 @@ class _SplashBody extends HookWidget {
                 BlocProvider(
                   create: (context) => LoginCubit(),
                 ),
+                BlocProvider(
+                  create: (context) => RemoteConfigCubit(),
+                ),
               ],
               child: const _Splash2Body(),
             );
@@ -63,9 +68,10 @@ class _Splash2Body extends HookWidget {
   Widget build(BuildContext context) {
     final fCubit = context.read<FcmCubit>();
     final lCubit = context.read<LoginCubit>();
+    final rCubit = context.read<RemoteConfigCubit>();
 
     useEffect(() {
-      lCubit.checkLogin();
+      rCubit.setRemoteConfig();
       return;
     }, [lCubit]);
 
@@ -73,6 +79,14 @@ class _Splash2Body extends HookWidget {
       backgroundColor: Colors.white,
       body: MultiBlocListener(
         listeners: [
+          BlocListener<RemoteConfigCubit, RemoteConfigState>(
+            listener: (context, state) {
+              if (state.pStatus.isSuccess) {
+                lCubit.checkLogin();
+              }
+              if (state.pStatus.isFailed) {}
+            },
+          ),
           BlocListener<FcmCubit, FcmState>(
             listener: (context, state) {
               if (state.fcmStatus.isSuccess) {
@@ -97,8 +111,15 @@ class _Splash2Body extends HookWidget {
             },
           ),
         ],
-        child: const Center(
-          child: CircularProgressIndicator(),
+        child: BlocBuilder<RemoteConfigCubit, RemoteConfigState>(
+          builder: (context, state) {
+            if (state.pStatus.isFailed) {
+              return const OnErrorWidget();
+            }
+            return const Center(
+              child: CircularProgressIndicator(),
+            );
+          },
         ),
       ),
     );

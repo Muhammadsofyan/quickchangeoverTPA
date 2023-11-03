@@ -1,19 +1,81 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_boxicons/flutter_boxicons.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:velocity_x/velocity_x.dart';
 
 import '../../utils/colors.dart';
 import '../../utils/custom_text_style.dart';
-import 'widgets/edit_setting_tile_widget.dart';
+import '../../utils/custom_toast.dart';
+import '../../widgets/basic_dialog.dart';
+import '../../widgets/custom_loading_widget.dart';
+import '../../widgets/search_field.dart';
+import 'cubit/category_cubit.dart';
+import 'widgets/category_sheet_widget.dart';
+import 'widgets/category_tile_widget.dart';
 
 class CategorySettingScreen extends StatelessWidget {
   const CategorySettingScreen({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (context) => CategoryCubit(),
+      child: const _CategorySettingScreen(),
+    );
+  }
+}
+
+class _CategorySettingScreen extends HookWidget {
+  const _CategorySettingScreen({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.read<CategoryCubit>();
+
+    final TextEditingController searchC = useTextEditingController();
+
+    // final isLoadMore = useState(false);
+    // ScrollController scrollC = useScrollControllerLoadMore(
+    //     isLoadMore: isLoadMore,
+    //     callback: () async => await cubit.loadMore(
+    //           search: searchC.text,
+    //         ));
+
+    useEffect(() {
+      cubit.initialLoad();
+      return;
+    }, [cubit]);
+
     return Scaffold(
       backgroundColor: CustomColor.blue50,
+      floatingActionButton: FloatingActionButton(
+        backgroundColor: CustomColor.primary,
+        onPressed: () async {
+          showModalBottomSheet(
+              isScrollControlled: true,
+              backgroundColor: Colors.transparent,
+              useSafeArea: true,
+              context: context,
+              builder: (context) {
+                return Padding(
+                  padding: EdgeInsets.only(
+                      bottom: MediaQuery.of(context).viewInsets.bottom),
+                  child: const CategorySheet(),
+                );
+              }).then((value) {
+            if (value != null) {
+              searchC.text = value;
+              cubit.initialLoad(search: value);
+            }
+          });
+        },
+        child: const Icon(
+          Boxicons.bx_plus,
+          color: CustomColor.background,
+        ),
+      ),
       body: SafeArea(
         child: VStack([
           HStack([
@@ -24,7 +86,7 @@ class CategorySettingScreen extends StatelessWidget {
             ).p16().color(CustomColor.blue50).onTap(() {
               GoRouter.of(context).pop();
             }),
-            'Pengaturan kategori'
+            'Pengaturan category'
                 .text
                 .textStyle(CustomTextStyle.titleMedium)
                 .color(CustomColor.text)
@@ -35,50 +97,104 @@ class CategorySettingScreen extends StatelessWidget {
           ]),
           VStack([
             24.heightBox,
-            TextField(
-              // controller: vCubit.searchC,
-              keyboardType: TextInputType.name,
-              onChanged: (value) {},
-              style: CustomTextStyle.bodyLarge,
-              textAlignVertical: TextAlignVertical.center,
-              onTap: () {
-                // Future.delayed(const Duration(milliseconds: 400), () {
-                //   scrollController.animToBottom();
-                // });
+            SearchField(
+              controller: searchC,
+              onChanged: (value) {
+                cubit.onSearchChanged(value);
               },
-              decoration: InputDecoration(
-                prefixIcon: const Icon(Boxicons.bx_search).pOnly(left: 8),
-                prefixIconColor: CustomColor.neutral900,
-                hintText: 'Cari',
-                hintStyle: CustomTextStyle.bodyLarge
-                    .copyWith(color: CustomColor.neutral300),
-                contentPadding:
-                    const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-                border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(50),
-                    borderSide: const BorderSide(
-                        color: CustomColor.neutral100, width: 1)),
-                enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(50),
-                    borderSide: const BorderSide(
-                        color: CustomColor.neutral100, width: 1)),
-                focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(50),
-                    borderSide:
-                        const BorderSide(color: CustomColor.primary, width: 1)),
-              ),
+              onComplete: () {
+                cubit.onSearchChanged(searchC.text);
+              },
             ),
             16.heightBox,
-            ListView.builder(
-              itemCount: 3,
-              itemBuilder: (context, index) {
-                return EditSettingTile(
-                  title: 'Nama Kategori $index',
-                  onEditTap: () {},
-                  onDeleteTap: () {},
-                ).pOnly(bottom: 16);
-              },
-            ).expand(),
+            ZStack([
+              Positioned.fill(
+                  child: BlocConsumer<CategoryCubit, CategoryState>(
+                listener: (context, state) {
+                  switch (state.categoryUpdate) {
+                    case CategoryUpdate.loading:
+                      showDialog(
+                          context: context,
+                          builder: (context) {
+                            return const CustomLoadingWidget();
+                          });
+                      break;
+                    case CategoryUpdate.failed:
+                      GoRouter.of(context).pop();
+                      CustomToast.showToastError(
+                          'Terjadi kesalahan, mohon coba beberapa saat lagi');
+                      break;
+                    case CategoryUpdate.updated:
+                      GoRouter.of(context).pop();
+                      CustomToast.showToastSuccess(
+                          'Berhasil menghapus category');
+                      searchC.text = '';
+                      cubit.initialLoad();
+                      break;
+                    default:
+                  }
+                },
+                builder: (context, state) {
+                  switch (state.status) {
+                    case CategoryStatus.initial:
+                      return Container();
+                    case CategoryStatus.failed:
+                      return Container();
+                    case CategoryStatus.loading:
+                      return const CustomLoadingWidget().centered();
+                    default:
+                      return ListView.builder(
+                        itemCount: state.categoryList.length,
+                        // controller: scrollC,
+                        itemBuilder: (context, index) {
+                          return CategoryTile(
+                            category: state.categoryList[index],
+                            onEditTap: () async {
+                              GoRouter.of(context)
+                                  .pushNamed('add_category', pathParameters: {
+                                'uuid': state.categoryList[index].uuid,
+                              }, queryParameters: {
+                                'isEdit': 'true'
+                              }).then((value) => cubit.initialLoad());
+                            },
+                            onDeleteTap: () async {
+                              showDialog(
+                                  context: context,
+                                  builder: (context) {
+                                    return BasicDialog(
+                                      title: 'Hapus kategori',
+                                      desc:
+                                          'Apakah anda yakin akan menghapus kategori ${state.categoryList[index].name} dari daftar kategori?',
+                                      onOk: () {
+                                        cubit.deleteCategory(
+                                            uuid:
+                                                state.categoryList[index].uuid);
+                                        GoRouter.of(context).pop();
+                                      },
+                                      okButtonText: 'Hapus',
+                                    );
+                                  });
+                            },
+                          ).pOnly(bottom: 16);
+                        },
+                      );
+                  }
+                },
+              )),
+              Positioned(
+                bottom: 16,
+                child: BlocBuilder<CategoryCubit, CategoryState>(
+                  builder: (context, state) {
+                    if (state.paginationStatus.isLoading) {
+                      return const CustomLoadingPaginationWidget()
+                          .centered()
+                          .w(context.screenWidth);
+                    }
+                    return Container();
+                  },
+                ),
+              ),
+            ]).expand(),
           ])
               .box
               .px16

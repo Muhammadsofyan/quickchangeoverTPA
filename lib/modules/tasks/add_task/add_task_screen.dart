@@ -227,12 +227,19 @@ class _AddTaskScreen extends HookWidget {
                 onTap: () {
                   showTimePicker(
                           context: context,
-                          initialTime: const TimeOfDay(hour: 07, minute: 0))
+                          builder: (context, child) {
+                            return MediaQuery(
+                              data: MediaQuery.of(context)
+                                  .copyWith(alwaysUse24HourFormat: true),
+                              child: child ?? Container(),
+                            );
+                          },
+                          initialTime: const TimeOfDay(hour: 08, minute: 0))
                       .then((value) {
                     if (value != null) {
                       //"2023-10-19 22:39:00"
-                      final a = value.format(context);
-                      final dateA = DateFormat('HH:mm a').parse(a);
+                      final dateA =
+                          DateTime(1970, 1, 1, value.hour, value.minute);
                       timeC.text = DateFormat('HH:mm').format(dateA);
 
                       cubit.addTime(timeC.text);

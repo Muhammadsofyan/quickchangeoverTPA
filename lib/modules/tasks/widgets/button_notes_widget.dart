@@ -5,11 +5,13 @@ class _ButtonNotesWidget extends HookWidget {
       {Key? key,
       required this.subtasks,
       required this.taskUuid,
-      required this.taskName})
+      required this.taskName,
+      required this.taskNote})
       : super(key: key);
   final List<UserSubTask> subtasks;
   final String taskUuid;
   final String taskName;
+  final String taskNote;
 
   @override
   Widget build(BuildContext context) {
@@ -40,14 +42,17 @@ class _ButtonNotesWidget extends HookWidget {
               }
             }
 
-            final isEdit = subtask.note.isNotEmptyAndNotNull;
+            bool isEdit = subtask.note.isNotEmptyAndNotNull;
+            if (user!.roleId == 1) {
+              isEdit = taskNote.isNotEmptyAndNotNull;
+            }
 
             return BlocBuilder<TaskDetailCubit, TaskDetailState>(
               builder: (context, state) {
                 if (state.editStatus.isLoading) {
                   return const ButtonLoadingWidget();
                 }
-                if (subtask.id == -1 && user!.roleId != 1) {
+                if (subtask.id == -1 && user.roleId != 1) {
                   return Container();
                 } else {
                   return ButtonWidget(
@@ -59,9 +64,10 @@ class _ButtonNotesWidget extends HookWidget {
                           isScrollControlled: true,
                           builder: (context) {
                             return _NoteFieldWidget(
-                              roleId: user!.roleId,
+                              roleId: user.roleId,
                               isEdit: isEdit,
                               subtask: subtask,
+                              taskNote: taskNote,
                             );
                           }).then((value) {
                         if (value != null) {
@@ -69,7 +75,7 @@ class _ButtonNotesWidget extends HookWidget {
                               taskUuid: taskUuid,
                               subTaskUuid: subtask.uuid,
                               note: value,
-                              roleId: user!.roleId);
+                              roleId: user.roleId);
                         }
                       });
                     },
@@ -91,24 +97,30 @@ class _NoteFieldWidget extends HookWidget {
       {Key? key,
       required this.isEdit,
       required this.subtask,
-      required this.roleId})
+      required this.roleId,
+      required this.taskNote})
       : super(key: key);
   final bool isEdit;
   final UserSubTask subtask;
   final int roleId;
+  final String taskNote;
 
   @override
   Widget build(BuildContext context) {
     final TextEditingController noteC = useTextEditingController();
-    if (isEdit) {
-      noteC.text = subtask.note;
-    }
+
     String displayName = '';
     if (roleId == 1) {
-      displayName = 'Sebagai admin';
+      displayName = 'Admin';
+      if (isEdit) {
+        noteC.text = taskNote;
+      }
     } else {
       if (subtask.role != null) {
-        displayName = 'untuk ${subtask.name}';
+        displayName = subtask.name;
+      }
+      if (isEdit) {
+        noteC.text = subtask.note;
       }
     }
 
@@ -116,10 +128,19 @@ class _NoteFieldWidget extends HookWidget {
       padding:
           EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: VStack([
-        'Tambah Catatan'.text.textStyle(CustomTextStyle.titleMedium).make(),
+        '${isEdit ? 'Edit' : 'Tambah'} Catatan'
+            .text
+            .textStyle(CustomTextStyle.titleMedium)
+            .make(),
+        8.heightBox,
         displayName.text
-            .textStyle(CustomTextStyle.bodyMedium)
-            .color(CustomColor.neutral500)
+            .textStyle(CustomTextStyle.labelMedium)
+            .color(CustomColor.warning400)
+            .make()
+            .pSymmetric(v: 6, h: 12)
+            .box
+            .withRounded(value: 50)
+            .color(CustomColor.warning50)
             .make(),
         24.heightBox,
         TextField(
@@ -154,7 +175,7 @@ class _NoteFieldWidget extends HookWidget {
                 GoRouter.of(context).pop(noteC.text);
               }
             },
-            text: 'Tambah catatan')
+            text: '${isEdit ? 'Edit' : 'Tambah'} catatan')
       ]).box.p16.topRounded(value: 16).color(CustomColor.background).make(),
     );
   }

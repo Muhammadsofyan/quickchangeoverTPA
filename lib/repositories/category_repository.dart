@@ -79,4 +79,52 @@ class CategoryRepository extends BaseRepository {
 
     return response;
   }
+
+  Future<BaseResponse> addCategoryR({required String name}) async {
+    final response = await post(kApiCategory, queryParameters: {'name': name});
+
+    if (response.statusCode == 200) {
+      return BaseResponse(
+        statusCode: response.statusCode,
+      );
+    }
+
+    return response;
+  }
+
+  Future<BaseResponse> editSubtaskCategoryR({
+    required String uuid,
+    required String name,
+    required int standartTime,
+    required int roleId,
+    required bool isPreparation,
+  }) async {
+    final response = await put('$kApiSubtasks/$uuid', data: {
+      'name': name,
+      'standard_time': standartTime,
+      'role_id': roleId,
+      'is_preparation': isPreparation
+    });
+
+    if (response.statusCode == 200) {
+      return BaseResponse(
+        statusCode: response.statusCode,
+      );
+    }
+
+    return response;
+  }
+
+  Future<BaseResponse> addSubtaskCategoryR(
+      {required List<Map<String, dynamic>> subtasks}) async {
+    final response = await post(kApiSubtasks, data: subtasks);
+
+    if (response.statusCode == 200) {
+      return BaseResponse(
+        statusCode: response.statusCode,
+      );
+    }
+
+    return response;
+  }
 }

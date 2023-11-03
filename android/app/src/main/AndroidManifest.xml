@@ -2,7 +2,7 @@
     <application
         android:label="quick_change_over"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/quick_change_over">
         <activity
             android:name=".MainActivity"
             android:exported="true"

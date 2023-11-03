@@ -48,7 +48,7 @@ class BaseRepository {
 
   Future<BaseResponse> post(String api,
       {Map<String, dynamic>? queryParameters,
-      Map<String, dynamic>? data,
+      Object? data,
       Map<String, dynamic>? headers,
       bool activateToast = true}) async {
     try {
@@ -83,6 +83,7 @@ class BaseRepository {
 
   Future<BaseResponse> put(String api,
       {Map<String, dynamic>? queryParameters,
+      Map<String, dynamic>? data,
       Map<String, dynamic>? headers,
       bool activateToast = true}) async {
     try {
@@ -97,6 +98,7 @@ class BaseRepository {
         () => dio.put(
           api,
           queryParameters: queryParameters,
+          data: data,
           options: Options(
             responseType: ResponseType.json,
             headers: headers,

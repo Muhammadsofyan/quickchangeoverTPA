@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:quick_change_over/modules/auth/login_screen.dart';
 import 'package:quick_change_over/modules/root/splash_screen.dart';
+import 'package:quick_change_over/modules/settings/add_category_screen.dart';
 import 'package:quick_change_over/modules/settings/item_setting_screen.dart';
 import 'package:quick_change_over/modules/settings/machine_setting_screen.dart';
 import 'package:quick_change_over/modules/settings/mold_setting_screen.dart';
@@ -213,6 +214,46 @@ List<RouteBase> configureRoutes() {
     GoRoute(
       path: '/setting/category',
       name: 'category_setting',
+      routes: [
+        GoRoute(
+          path: 'add/:uuid',
+          name: 'add_category',
+          pageBuilder: (context, state) {
+            bool isEdit = false;
+            final isEditC = state.uri.queryParameters['isEdit'];
+            switch (isEditC) {
+              case 'false':
+                isEdit = false;
+                break;
+              case 'true':
+                isEdit = true;
+                break;
+              default:
+            }
+
+            return CustomTransitionPage(
+              key: state.pageKey,
+              child: AddCategoryScreen(
+                categoryUuid: state.pathParameters['uuid'] ?? '',
+                isEdit: isEdit,
+              ),
+              transitionDuration: const Duration(milliseconds: 150),
+              reverseTransitionDuration: const Duration(milliseconds: 250),
+              transitionsBuilder:
+                  (context, animation, secondaryAnimation, child) {
+                const begin = Offset(1.0, 0.0);
+                const end = Offset.zero;
+                final tween = Tween(begin: begin, end: end);
+                final offsetAnimation = animation.drive(tween);
+                return SlideTransition(
+                  position: offsetAnimation,
+                  child: child,
+                );
+              },
+            );
+          },
+        ),
+      ],
       pageBuilder: (context, state) {
         return CustomTransitionPage(
           key: state.pageKey,

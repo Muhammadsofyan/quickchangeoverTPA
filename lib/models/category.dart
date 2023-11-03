@@ -5,7 +5,7 @@ class Category {
   String createdAt = '';
   String updatedAt = '';
   String totalTime = '';
-  List<SubTasks>? subTasks;
+  List<SubTask>? subTasks;
 
   Category(
       {this.id = -1,
@@ -24,12 +24,12 @@ class Category {
     updatedAt = json['updated_at'] ?? '';
     totalTime = json['total_time'] ?? '';
     if (json['sub_tasks'] != null) {
-      subTasks = <SubTasks>[];
+      subTasks = <SubTask>[];
       json['sub_tasks'].forEach((v) {
-        subTasks!.add(SubTasks.fromJson(v));
+        subTasks!.add(SubTask.fromJson(v));
       });
     } else {
-      subTasks = <SubTasks>[];
+      subTasks = <SubTask>[];
     }
   }
 
@@ -48,7 +48,7 @@ class Category {
   }
 }
 
-class SubTasks {
+class SubTask {
   int id = -1;
   String uuid = '';
   int categoryId = -1;
@@ -59,7 +59,7 @@ class SubTasks {
   bool isParallel = false;
   bool isPreparation = false;
 
-  SubTasks(
+  SubTask(
       {this.id = -1,
       this.uuid = '',
       this.categoryId = -1,
@@ -70,7 +70,7 @@ class SubTasks {
       this.isParallel = false,
       this.isPreparation = false});
 
-  SubTasks.fromJson(Map<String, dynamic> json) {
+  SubTask.fromJson(Map<String, dynamic> json) {
     id = json['id'] ?? -1;
     uuid = json['uuid'] ?? '';
     categoryId = json['category_id'] ?? -1;
@@ -84,8 +84,6 @@ class SubTasks {
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = <String, dynamic>{};
-    data['id'] = id;
-    data['uuid'] = uuid;
     data['category_id'] = categoryId;
     data['role_id'] = roleId;
     data['index'] = index;

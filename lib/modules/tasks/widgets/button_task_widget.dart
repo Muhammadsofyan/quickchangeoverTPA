@@ -74,7 +74,7 @@ class _ButtonTaskWidget extends StatelessWidget {
                       'Edit'.text.textStyle(CustomTextStyle.bodyMedium).make(),
                     ],
                     alignment: MainAxisAlignment.center,
-                  ).expand().py12().color(CustomColor.background).onTap(() {
+                  ).py12().color(CustomColor.background).onTap(() {
                     GoRouter.of(context).pushNamed('edit_task',
                         pathParameters: {
                           'uuid': taskUuid
@@ -103,7 +103,7 @@ class _ButtonTaskWidget extends StatelessWidget {
                           .make(),
                     ],
                     alignment: MainAxisAlignment.center,
-                  ).expand().py12().color(CustomColor.background).onTap(() {
+                  ).py12().color(CustomColor.background).onTap(() {
                     showDialog(
                         context: context,
                         builder: (context) {
@@ -137,7 +137,7 @@ class _ButtonTaskWidget extends StatelessWidget {
                           .make(),
                     ],
                     alignment: MainAxisAlignment.center,
-                  ).expand().py12().color(CustomColor.background).onTap(() {
+                  ).py12().color(CustomColor.background).onTap(() {
                     showDialog(
                         context: context,
                         builder: (context) {

@@ -129,7 +129,6 @@ class _LoginScreen extends HookWidget {
             50.heightBox,
             BlocConsumer<LoginCubit, LoginState>(
               listener: (context, state) {
-                // TODO: implement listener
                 if (state.loginStatus.isSuccess) {
                   GoRouter.of(context).goNamed('home');
                 }
@@ -152,7 +151,15 @@ class _LoginScreen extends HookWidget {
           ],
           alignment: MainAxisAlignment.center,
         ).expand(),
-      ]).px32().h(context.screenHeight).scrollVertical(),
+      ])
+          .box
+          .px32
+          .height(context.screenHeight)
+          .bgImage(const DecorationImage(
+              image: AssetImage('assets/images/background_login.jpg'),
+              fit: BoxFit.fill))
+          .make()
+          .scrollVertical(),
     );
   }
 }

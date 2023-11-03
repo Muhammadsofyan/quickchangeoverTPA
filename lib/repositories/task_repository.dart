@@ -139,7 +139,7 @@ class TaskRepository extends BaseRepository {
   }
 
   Future<BaseResponse> deleteTask({required String uuid}) async {
-    final response = await post('$kApiTask/$uuid');
+    final response = await delete('$kApiTask/$uuid');
 
     if (response.statusCode == 200) {
       return BaseResponse(

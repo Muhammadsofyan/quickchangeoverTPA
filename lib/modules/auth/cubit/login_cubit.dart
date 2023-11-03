@@ -34,9 +34,10 @@ class LoginCubit extends Cubit<LoginState> {
     final box = await Hive.openLazyBox(boxUser);
 
     final token = await box.get(kToken);
+    final user = await box.get(kUserData);
 
     if (token != null) {
-      emit(state.copyWith(loginStatus: LoginStatus.success));
+      emit(state.copyWith(loginStatus: LoginStatus.success, user: user));
     } else {
       emit(state.copyWith(loginStatus: LoginStatus.failed));
     }

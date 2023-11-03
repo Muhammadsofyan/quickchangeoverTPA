@@ -115,39 +115,39 @@ class _TaskDetailScreen extends HookWidget {
                 case TaskDetailStatus.success:
                   return VStack([
                     VStack([
-                      16.heightBox,
-                      VStack([
-                        HStack([
-                          'Snoozed Alert'
-                              .text
-                              .textStyle(CustomTextStyle.labelLarge)
-                              .make()
-                              .expand(),
-                          Switch(
-                            materialTapTargetSize:
-                                MaterialTapTargetSize.shrinkWrap,
-                            value: tCubit.state.isSnoozed,
-                            activeColor: CustomColor.blue400,
-                            activeTrackColor: CustomColor.blue50,
-                            onChanged: (value) {
-                              tCubit.changeSnoozed(
-                                  taskUuid: taskUuid, isSnoozed: value);
-                            },
-                          ),
-                        ]),
-                        'Dengan menghidupkan snoozed alert, anda dapat menunda munculnya notifikasi'
-                            .text
-                            .textStyle(CustomTextStyle.bodyMedium)
-                            .color(CustomColor.neutral500)
-                            .make()
-                      ])
-                          .pOnly(top: 0, left: 12, right: 12, bottom: 12)
-                          .box
-                          .withRounded(value: 16)
-                          .border(color: CustomColor.neutral100)
-                          .color(CustomColor.background)
-                          .make()
-                          .px16(),
+                      // 16.heightBox,
+                      // VStack([
+                      //   HStack([
+                      //     'Snoozed Alert'
+                      //         .text
+                      //         .textStyle(CustomTextStyle.labelLarge)
+                      //         .make()
+                      //         .expand(),
+                      //     Switch(
+                      //       materialTapTargetSize:
+                      //           MaterialTapTargetSize.shrinkWrap,
+                      //       value: tCubit.state.isSnoozed,
+                      //       activeColor: CustomColor.blue400,
+                      //       activeTrackColor: CustomColor.blue50,
+                      //       onChanged: (value) {
+                      //         tCubit.changeSnoozed(
+                      //             taskUuid: taskUuid, isSnoozed: value);
+                      //       },
+                      //     ),
+                      //   ]),
+                      //   'Dengan menghidupkan snoozed alert, anda dapat menunda munculnya notifikasi'
+                      //       .text
+                      //       .textStyle(CustomTextStyle.bodyMedium)
+                      //       .color(CustomColor.neutral500)
+                      //       .make()
+                      // ])
+                      //     .pOnly(top: 0, left: 12, right: 12, bottom: 12)
+                      //     .box
+                      //     .withRounded(value: 16)
+                      //     .border(color: CustomColor.neutral100)
+                      //     .color(CustomColor.background)
+                      //     .make()
+                      //     .px16(),
                       16.heightBox,
                       _DetailHeadWidget(task: state.task).px16(),
                       BlocBuilder<ScreenIndexCubit, ScreenIndexState>(
@@ -189,6 +189,7 @@ class _TaskDetailScreen extends HookWidget {
                               subtasks: tCubit.state.task.subtasks!,
                               taskUuid: taskUuid,
                               taskName: tCubit.state.task.moldName,
+                              taskNote: tCubit.state.task.note,
                             );
                           default:
                             return Container();
