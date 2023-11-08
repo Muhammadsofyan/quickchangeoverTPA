@@ -28,6 +28,7 @@ part 'widgets/notes_widget.dart';
 part 'widgets/subtasks_widget.dart';
 part 'widgets/button_notes_widget.dart';
 part 'widgets/button_task_widget.dart';
+part 'widgets/preparation_dialog_widget.dart';
 
 class TaskDetailScreen extends StatelessWidget {
   const TaskDetailScreen({Key? key, required this.taskUuid}) : super(key: key);

@@ -6,7 +6,7 @@ class _DetailHeadWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tCubit = context.read<TaskDetailCubit>();
+    // final tCubit = context.read<TaskDetailCubit>();
     late Color textColor;
     late Color backgroundColor;
 
@@ -71,7 +71,7 @@ class _DetailHeadWidget extends StatelessWidget {
       telahSelesai = DateFormat('HH:mm').format(endedAt);
     }
 
-    bool isSnoozed = false;
+    // bool isSnoozed = false;
 
     return VStack([
       HStack(
@@ -105,55 +105,55 @@ class _DetailHeadWidget extends StatelessWidget {
             8.heightBox,
             task.moldName.text.textStyle(CustomTextStyle.titleMedium).make(),
           ]).expand(),
-          BlocBuilder<UserCubit, UserState>(
-            builder: (context, state) {
-              if (state.userStatus.isSuccess) {
-                if (state.user!.roleId != 1) {
-                  final subtaskList = task.subtasks!.where((element) {
-                    return element.roleId == state.user!.roleId;
-                  }).toList();
+          // BlocBuilder<UserCubit, UserState>(
+          //   builder: (context, state) {
+          //     if (state.userStatus.isSuccess) {
+          //       if (state.user!.roleId != 1) {
+          //         final subtaskList = task.subtasks!.where((element) {
+          //           return element.roleId == state.user!.roleId;
+          //         }).toList();
 
-                  if (subtaskList.isNotEmpty) {
-                    isSnoozed = subtaskList.first.isSnoozed;
-                    if (isSnoozed) {
-                      return const Icon(
-                        Boxicons.bxs_bell_off,
-                        size: 18,
-                        color: CustomColor.neutral200,
-                      )
-                          .box
-                          .withRounded(value: 50)
-                          .color(CustomColor.background)
-                          .border(color: CustomColor.neutral100)
-                          .p12
-                          .make()
-                          .onTap(() {
-                        tCubit.changeSnoozed(
-                            subtasks: subtaskList, isSnoozed: true);
-                      });
-                    } else {
-                      return const Icon(
-                        Boxicons.bxs_bell_ring,
-                        size: 18,
-                        color: CustomColor.primary,
-                      )
-                          .box
-                          .withRounded(value: 50)
-                          .color(CustomColor.background)
-                          .border(color: CustomColor.neutral100)
-                          .p12
-                          .make()
-                          .onTap(() {
-                        tCubit.changeSnoozed(
-                            subtasks: subtaskList, isSnoozed: false);
-                      });
-                    }
-                  }
-                }
-              }
-              return Container();
-            },
-          ),
+          //         if (subtaskList.isNotEmpty) {
+          //           isSnoozed = subtaskList.first.isSnoozed;
+          //           if (isSnoozed) {
+          //             return const Icon(
+          //               Boxicons.bxs_bell_off,
+          //               size: 18,
+          //               color: CustomColor.neutral200,
+          //             )
+          //                 .box
+          //                 .withRounded(value: 50)
+          //                 .color(CustomColor.background)
+          //                 .border(color: CustomColor.neutral100)
+          //                 .p12
+          //                 .make()
+          //                 .onTap(() {
+          //               tCubit.changeSnoozed(
+          //                   subtasks: subtaskList, isSnoozed: true);
+          //             });
+          //           } else {
+          //             return const Icon(
+          //               Boxicons.bxs_bell_ring,
+          //               size: 18,
+          //               color: CustomColor.primary,
+          //             )
+          //                 .box
+          //                 .withRounded(value: 50)
+          //                 .color(CustomColor.background)
+          //                 .border(color: CustomColor.neutral100)
+          //                 .p12
+          //                 .make()
+          //                 .onTap(() {
+          //               tCubit.changeSnoozed(
+          //                   subtasks: subtaskList, isSnoozed: false);
+          //             });
+          //           }
+          //         }
+          //       }
+          //     }
+          //     return Container();
+          //   },
+          // ),
         ],
         crossAlignment: CrossAxisAlignment.start,
       ),

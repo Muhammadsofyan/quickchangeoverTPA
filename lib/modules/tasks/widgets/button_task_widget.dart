@@ -257,158 +257,20 @@ class _ButtonTaskWidget extends StatelessWidget {
                     if (isTimeToStart) {
                       if (isStarted) {
                         if (isEnded) {
-                          return Container();
+                          return const ButtonDisabledWidget(
+                            text: 'Subtask anda telah selesai',
+                          ).p12();
                         } else {
-                          return ButtonWidget(
+                          return ButtonRedWidget(
                             onPressed: () {
                               showDialog(
                                 context: context,
                                 builder: (context) {
                                   return Dialog(
                                     backgroundColor: Colors.transparent,
-                                    child: BlocProvider(
-                                      create: (context) => PrepSubtaskCubit(),
-                                      child: BlocBuilder<PrepSubtaskCubit,
-                                              PrepSubtaskState>(
-                                        builder: (context, state) {
-                                          return VStack([
-                                            'Akhiri ${subtask.name}'
-                                                .text
-                                                .textStyle(CustomTextStyle
-                                                    .headlineSmall)
-                                                .make(),
-                                            16.heightBox,
-                                            'Apakah anda yakin sudah menyelesaikan subtask ini?'
-                                                .text
-                                                .textStyle(
-                                                    CustomTextStyle.bodyMedium)
-                                                .color(CustomColor.neutral500)
-                                                .maxLines(2)
-                                                .make(),
-                                            10.heightBox,
-                                            HStack([
-                                              Icon(
-                                                state.cleaning
-                                                    ? Boxicons
-                                                        .bxs_checkbox_checked
-                                                    : Boxicons.bx_checkbox,
-                                                size: 24,
-                                                color: state.cleaning
-                                                    ? CustomColor.primary
-                                                    : CustomColor.neutral500,
-                                              ),
-                                              8.widthBox,
-                                              'Cleaning Molding'
-                                                  .text
-                                                  .textStyle(CustomTextStyle
-                                                      .labelLarge)
-                                                  .make(),
-                                            ])
-                                                .py(6)
-                                                .color(CustomColor.background)
-                                                .onTap(() {
-                                              context
-                                                  .read<PrepSubtaskCubit>()
-                                                  .changeCleaning(
-                                                      !state.cleaning);
-                                            }),
-                                            4.heightBox,
-                                            HStack([
-                                              Icon(
-                                                state.checkA
-                                                    ? Boxicons
-                                                        .bxs_checkbox_checked
-                                                    : Boxicons.bx_checkbox,
-                                                size: 24,
-                                                color: state.checkA
-                                                    ? CustomColor.primary
-                                                    : CustomColor.neutral500,
-                                              ),
-                                              8.widthBox,
-                                              'Cek Aksesoris'
-                                                  .text
-                                                  .textStyle(CustomTextStyle
-                                                      .labelLarge)
-                                                  .make(),
-                                            ])
-                                                .py(6)
-                                                .color(CustomColor.background)
-                                                .onTap(() {
-                                              context
-                                                  .read<PrepSubtaskCubit>()
-                                                  .changeCheckA(!state.checkA);
-                                            }),
-                                            4.heightBox,
-                                            HStack([
-                                              Icon(
-                                                state.checkB
-                                                    ? Boxicons
-                                                        .bxs_checkbox_checked
-                                                    : Boxicons.bx_checkbox,
-                                                size: 24,
-                                                color: state.checkB
-                                                    ? CustomColor.primary
-                                                    : CustomColor.neutral500,
-                                              ),
-                                              8.widthBox,
-                                              'Cek Kebocoran Cooling'
-                                                  .text
-                                                  .textStyle(CustomTextStyle
-                                                      .labelLarge)
-                                                  .make(),
-                                            ])
-                                                .py(6)
-                                                .color(CustomColor.background)
-                                                .onTap(() {
-                                              context
-                                                  .read<PrepSubtaskCubit>()
-                                                  .changeCheckB(!state.checkB);
-                                            }),
-                                            18.heightBox,
-                                            HStack([
-                                              const SizedBox().expand(),
-                                              'Batal'
-                                                  .text
-                                                  .textStyle(CustomTextStyle
-                                                      .labelLarge)
-                                                  .color(CustomColor.primary)
-                                                  .make()
-                                                  .pSymmetric(v: 10, h: 12)
-                                                  .color(CustomColor.background)
-                                                  .onTap(() {
-                                                GoRouter.of(context).pop();
-                                              }),
-                                              8.widthBox,
-                                              'Akhiri subtask'
-                                                  .text
-                                                  .textStyle(CustomTextStyle
-                                                      .labelLarge)
-                                                  .color((state.checkB &&
-                                                          state.checkA &&
-                                                          state.cleaning)
-                                                      ? CustomColor.primary
-                                                      : CustomColor.neutral500)
-                                                  .make()
-                                                  .pSymmetric(v: 10, h: 12)
-                                                  .color(CustomColor.background)
-                                                  .onTap(() {
-                                                if (state.checkB &&
-                                                    state.checkA &&
-                                                    state.cleaning) {
-                                                  GoRouter.of(context)
-                                                      .pop(true);
-                                                }
-                                              }),
-                                            ]),
-                                          ]);
-                                        },
-                                      )
-                                          .p24()
-                                          .box
-                                          .withRounded(value: 28)
-                                          .color(CustomColor.background)
-                                          .make(),
-                                    ),
+                                    child: _PreparationDialog(
+                                        name: subtask.name,
+                                        roleName: subtask.role!.name),
                                   );
                                 },
                               ).then((value) {
@@ -435,30 +297,30 @@ class _ButtonTaskWidget extends StatelessWidget {
                   } else {
                     if (!isEnded) {
                       if (isTimeToStart) {
-                        return ButtonWidget(
-                          onPressed: () {
-                            if (!isStarted) {
-                              if (isTimeToStart) {
-                                print('isTimE to start');
-                                sCubit.startSubtask(subtaskUuid: subtask.uuid);
-                              }
-
-                              //start
-                            } else {
+                        if (!isStarted) {
+                          return ButtonWidget(
+                            onPressed: () {
+                              sCubit.startSubtask(subtaskUuid: subtask.uuid);
+                            },
+                            text: 'Mulai ${subtask.name}',
+                          ).p12();
+                        } else {
+                          return ButtonRedWidget(
+                            onPressed: () {
                               sCubit.endSubtask(subtaskUuid: subtask.uuid);
-                              //end
-                            }
-                          },
-                          text:
-                              '${!isStarted ? 'Mulai' : 'Akhiri'} ${subtask.name}',
-                        ).p12();
+                            },
+                            text: 'Akhiri ${subtask.name}',
+                          ).p12();
+                        }
                       } else {
                         return ButtonDisabledWidget(
                                 text: 'Mulai ${subtask.name}')
                             .p12();
                       }
                     } else {
-                      return Container();
+                      return const ButtonDisabledWidget(
+                        text: 'Subtask anda telah selesai',
+                      ).p12();
                     }
                   }
                 }

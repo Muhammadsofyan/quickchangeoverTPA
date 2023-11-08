@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:quick_change_over/utils/custom_toast.dart';
 
 import '../../../models/base_response.dart';
 import '../../../models/category.dart';
@@ -190,22 +191,27 @@ class AddCategoryCubit extends Cubit<AddCategoryState> {
 
   Future<void> postAllSubtask() async {
     emit(state.copyWith(categoryStatus: CategoryStatus.loading));
-    try {
-      List<Map<String, dynamic>> allSubtaks = [];
-      for (var i = 0; i < state.listSubtasks.length; i++) {
-        for (var j = 0; j < state.listSubtasks[i].length; j++) {
-          allSubtaks.add(state.listSubtasks[i][j].toJson());
+    if (state.listSubtasks.isNotEmpty) {
+      try {
+        List<Map<String, dynamic>> allSubtaks = [];
+        for (var i = 0; i < state.listSubtasks.length; i++) {
+          for (var j = 0; j < state.listSubtasks[i].length; j++) {
+            allSubtaks.add(state.listSubtasks[i][j].toJson());
+          }
         }
-      }
-      final BaseResponse response =
-          await _repo.addSubtaskCategoryR(subtasks: allSubtaks);
+        final BaseResponse response =
+            await _repo.addSubtaskCategoryR(subtasks: allSubtaks);
 
-      if (response.statusCode == 200) {
-        emit(state.copyWith(categoryStatus: CategoryStatus.updated));
-      } else {
+        if (response.statusCode == 200) {
+          emit(state.copyWith(categoryStatus: CategoryStatus.updated));
+        } else {
+          emit(state.copyWith(categoryStatus: CategoryStatus.failed));
+        }
+      } catch (e) {
         emit(state.copyWith(categoryStatus: CategoryStatus.failed));
       }
-    } catch (e) {
+    } else {
+      CustomToast.showToastError('Subtask tidak boleh kosong');
       emit(state.copyWith(categoryStatus: CategoryStatus.failed));
     }
   }

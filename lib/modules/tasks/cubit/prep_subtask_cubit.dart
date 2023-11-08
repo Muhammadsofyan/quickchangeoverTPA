@@ -6,15 +6,22 @@ part 'prep_subtask_state.dart';
 class PrepSubtaskCubit extends Cubit<PrepSubtaskState> {
   PrepSubtaskCubit() : super(PrepSubtaskState());
 
-  void changeCleaning(bool value) async {
-    emit(state.copyWith(cleaning: value));
+  void initiate({required List<String> checkNames}) async {
+    List<bool> checks = [];
+
+    for (var i = 0; i < checkNames.length; i++) {
+      checks.add(false);
+    }
+    emit(state.copyWith(
+        check: checks,
+        checkNames: checkNames,
+        status: PrepSubtaskStatus.initiated));
   }
 
-  void changeCheckA(bool value) async {
-    emit(state.copyWith(checkA: value));
-  }
-
-  void changeCheckB(bool value) async {
-    emit(state.copyWith(checkB: value));
+  void changeCheck(bool value, int index) async {
+    emit(state.copyWith(status: PrepSubtaskStatus.loading));
+    List<bool> checks = state.check;
+    checks[index] = value;
+    emit(state.copyWith(check: checks, status: PrepSubtaskStatus.initiated));
   }
 }

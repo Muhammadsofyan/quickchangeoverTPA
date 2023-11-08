@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
-        android:label="quick_change_over"
+        android:label="Quick Change Over"
         android:name="${applicationName}"
         android:icon="@mipmap/quick_change_over">
         <activity

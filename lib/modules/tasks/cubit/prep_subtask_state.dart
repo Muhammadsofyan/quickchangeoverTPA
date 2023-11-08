@@ -1,25 +1,35 @@
 part of 'prep_subtask_cubit.dart';
 
+enum PrepSubtaskStatus { initial, initiated, loading }
+
+extension PrepSubtaskStatusX on PrepSubtaskStatus {
+  bool get isInitial => this == PrepSubtaskStatus.initial;
+  bool get isInitiated => this == PrepSubtaskStatus.initiated;
+  bool get isLoading => this == PrepSubtaskStatus.loading;
+}
+
 final class PrepSubtaskState extends Equatable {
   PrepSubtaskState({
-    bool? cleaning,
-    bool? checkA,
-    bool? checkB,
-  })  : cleaning = cleaning ?? false,
-        checkA = checkA ?? false,
-        checkB = checkB ?? false;
+    this.status = PrepSubtaskStatus.initial,
+    List<bool>? check,
+    List<String>? checkNames,
+  })  : check = check ?? [],
+        checkNames = checkNames ?? [];
 
-  final bool cleaning;
-  final bool checkA;
-  final bool checkB;
+  final List<bool> check;
+  final List<String> checkNames;
+  final PrepSubtaskStatus status;
 
-  PrepSubtaskState copyWith({bool? cleaning, bool? checkA, bool? checkB}) {
+  PrepSubtaskState copyWith(
+      {List<bool>? check,
+      List<String>? checkNames,
+      PrepSubtaskStatus? status}) {
     return PrepSubtaskState(
-        cleaning: cleaning ?? this.cleaning,
-        checkA: checkA ?? this.checkA,
-        checkB: checkB ?? this.checkB);
+        check: check ?? this.check,
+        status: status ?? this.status,
+        checkNames: checkNames ?? this.checkNames);
   }
 
   @override
-  List<Object> get props => [cleaning, checkA, checkB];
+  List<Object> get props => [check, status, checkNames];
 }

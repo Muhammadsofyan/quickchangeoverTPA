@@ -22,6 +22,9 @@ class _SubtasksWidget extends StatelessWidget {
           DateTime? endedAt;
           int dif = 0;
 
+          String startedText = '';
+          String endedText = '';
+
           final isStarted = subtasks[index].startedAt.isNotEmptyAndNotNull;
           final isEnded = subtasks[index].endedAt.isNotEmptyAndNotNull;
 
@@ -33,6 +36,8 @@ class _SubtasksWidget extends StatelessWidget {
             if (subAt != null && startAt != null) {
               final day = subAt.difference(startAt!).inDays;
               textTimer = 'h$day';
+              // startedText =
+              //     '${DateFormat('EEEE, dd MMM - HH:mm', 'id').format(subAt)} WIB';
             } else {
               textTimer = 'h-';
             }
@@ -44,8 +49,10 @@ class _SubtasksWidget extends StatelessWidget {
 
           if (isStarted) {
             startedAt = DateTime.parse(subtasks[index].startedAt!);
+            startedText = '${DateFormat('HH:mm').format(startedAt)} WIB';
             if (isEnded) {
               endedAt = DateTime.parse(subtasks[index].endedAt!);
+              endedText = '${DateFormat('HH:mm').format(endedAt)} WIB';
             } else {
               endedAt = DateTime.now();
             }
@@ -125,6 +132,16 @@ class _SubtasksWidget extends StatelessWidget {
                 alignment: Alignment.centerLeft,
               ).w(context.screenWidth),
               8.heightBox,
+              isEnded
+                  ? HStack([
+                      const SizedBox().expand(),
+                      'Telah selesai'
+                          .text
+                          .textStyle(CustomTextStyle.bodySmall)
+                          .color(CustomColor.blue500)
+                          .make()
+                    ]).pOnly(bottom: 8)
+                  : Container(),
             ])
                 .box
                 .withRounded(value: 8)
@@ -225,6 +242,35 @@ class _SubtasksWidget extends StatelessWidget {
                 alignment: Alignment.centerLeft,
               ).w(context.screenWidth),
               8.heightBox,
+              HStack([
+                isStarted
+                    ? HStack([
+                        'Dimulai pukul:'
+                            .text
+                            .textStyle(CustomTextStyle.bodySmall)
+                            .make(),
+                        4.widthBox,
+                        startedText.text
+                            .textStyle(CustomTextStyle.bodySmall)
+                            .color(CustomColor.blue500)
+                            .make(),
+                      ]).pOnly(bottom: 8)
+                    : Container(),
+                const SizedBox().expand(),
+                isEnded
+                    ? HStack([
+                        'Selesai pukul:'
+                            .text
+                            .textStyle(CustomTextStyle.bodySmall)
+                            .make(),
+                        4.widthBox,
+                        endedText.text
+                            .textStyle(CustomTextStyle.bodySmall)
+                            .color(CustomColor.blue500)
+                            .make(),
+                      ]).pOnly(bottom: 8)
+                    : Container(),
+              ]),
             ])
                 .box
                 .withRounded(value: 8)

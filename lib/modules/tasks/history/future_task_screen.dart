@@ -215,6 +215,14 @@ class _FutureTaskScreen extends HookWidget {
                           focusedDay: focusedDay,
                         );
                       },
+                      outsideBuilder: (context, date, focusedDay) {
+                        return CalendarTilesWidget(
+                          date: date,
+                          focusedDay: focusedDay,
+                          isFocused: false,
+                          isToday: false,
+                        );
+                      },
                       todayBuilder: (context, date, focusedDay) {
                         return CalendarTilesWidget(
                           date: date,

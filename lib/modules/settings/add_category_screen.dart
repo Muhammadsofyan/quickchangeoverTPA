@@ -79,7 +79,6 @@ class _AddCategoryScreen extends HookWidget {
               color: CustomColor.neutral500,
             ).p16().color(CustomColor.blue50).onTap(() {
               GoRouter.of(context).pop();
-              GoRouter.of(context).pop();
             }),
             '${isEdit ? 'Edit' : 'Tambah'} subtask'
                 .text
@@ -147,6 +146,14 @@ class _AddCategoryScreen extends HookWidget {
                                 return const CustomLoadingWidget().centered();
                               case CategoryUpdate.updated:
                                 final roles = rCubit.state.roles;
+                                if (cubit.state.listSubtasks.isEmpty &&
+                                    isEdit) {
+                                  return const OnErrorWidget(
+                                    message:
+                                        'Mohon buat kategori baru dengan subtask',
+                                    title: 'Tidak ada subtask disini',
+                                  );
+                                }
                                 return ListView.builder(
                                     physics:
                                         const NeverScrollableScrollPhysics(),
