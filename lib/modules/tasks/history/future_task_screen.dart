@@ -143,8 +143,7 @@ class _FutureTaskScreen extends HookWidget {
                     daysOfWeekVisible: false,
                     focusedDay: state.chosenDate,
                     currentDay: state.chosenDate,
-                    firstDay: DateTime(now.year, now.month,
-                        now.day + 1), //TODO: from first data exist
+                    firstDay: DateTime(now.year, now.month, now.day + 1),
                     lastDay: DateTime(now.year + 2, now.month, now.day),
                     calendarFormat: CalendarFormat.week,
                     availableCalendarFormats: const {

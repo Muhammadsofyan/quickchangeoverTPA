@@ -119,7 +119,7 @@ class CategoryRepository extends BaseRepository {
 
   Future<BaseResponse> addSubtaskCategoryR(
       {required List<Map<String, dynamic>> subtasks}) async {
-    final response = await post(kApiSubtasks, data: subtasks);
+    final response = await post(kApiSubtasksBulk, data: subtasks);
 
     if (response.statusCode == 200) {
       return BaseResponse(

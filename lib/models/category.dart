@@ -84,13 +84,13 @@ class SubTask {
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = <String, dynamic>{};
-    data['category_id'] = categoryId;
-    data['role_id'] = roleId;
     data['index'] = index;
+    data['category_id'] = categoryId;
     data['name'] = name;
     data['standard_time'] = standardTime;
-    data['is_parallel'] = isParallel;
+    data['role_id'] = roleId;
     data['is_preparation'] = isPreparation;
+    data['is_parallel'] = isParallel;
     return data;
   }
 }

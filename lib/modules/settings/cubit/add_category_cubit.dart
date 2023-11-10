@@ -92,6 +92,44 @@ class AddCategoryCubit extends Cubit<AddCategoryState> {
     }
   }
 
+  Future<void> copyFromCategory({required Category category}) async {
+    emit(state.copyWith(categoryUpdate: CategoryUpdate.loading));
+    try {
+      final usedCategoryId = state.category.id;
+      List<List<SubTask>> listSubtasks = [];
+
+      for (var i = 0; i < category.subTasks!.length; i++) {
+        if (category.subTasks![i].isParallel) {
+          List<SubTask> subtasks = [];
+          emit(state.copyWith(lastParallelIndex: state.lastParallelIndex + 1));
+          for (var j = i; j < category.subTasks!.length - i; j++) {
+            if (category.subTasks![j].isParallel) {
+              SubTask sub = category.subTasks![j];
+              sub.categoryId = usedCategoryId;
+              subtasks.add(sub);
+            } else {
+              listSubtasks.add(subtasks);
+              i = j;
+              break;
+            }
+            if (j == (category.subTasks!.length - 1)) {
+              listSubtasks.add(subtasks);
+            }
+          }
+        } else {
+          SubTask sub = category.subTasks![i];
+          sub.categoryId = usedCategoryId;
+          listSubtasks.add([sub]);
+        }
+      }
+
+      emit(state.copyWith(
+          categoryUpdate: CategoryUpdate.updated, listSubtasks: listSubtasks));
+    } catch (e) {
+      emit(state.copyWith(categoryUpdate: CategoryUpdate.failed));
+    }
+  }
+
   void addSubtasks({required List<SubTask> subtask}) async {
     emit(state.copyWith(categoryUpdate: CategoryUpdate.loading));
     final list = state.listSubtasks;
@@ -190,7 +228,7 @@ class AddCategoryCubit extends Cubit<AddCategoryState> {
   }
 
   Future<void> postAllSubtask() async {
-    emit(state.copyWith(categoryStatus: CategoryStatus.loading));
+    emit(state.copyWith(categoryStatus: CategoryUpdateStatus.loading));
     if (state.listSubtasks.isNotEmpty) {
       try {
         List<Map<String, dynamic>> allSubtaks = [];
@@ -199,20 +237,21 @@ class AddCategoryCubit extends Cubit<AddCategoryState> {
             allSubtaks.add(state.listSubtasks[i][j].toJson());
           }
         }
+        print(allSubtaks);
         final BaseResponse response =
             await _repo.addSubtaskCategoryR(subtasks: allSubtaks);
 
         if (response.statusCode == 200) {
-          emit(state.copyWith(categoryStatus: CategoryStatus.updated));
+          emit(state.copyWith(categoryStatus: CategoryUpdateStatus.updated));
         } else {
-          emit(state.copyWith(categoryStatus: CategoryStatus.failed));
+          emit(state.copyWith(categoryStatus: CategoryUpdateStatus.failed));
         }
       } catch (e) {
-        emit(state.copyWith(categoryStatus: CategoryStatus.failed));
+        emit(state.copyWith(categoryStatus: CategoryUpdateStatus.failed));
       }
     } else {
       CustomToast.showToastError('Subtask tidak boleh kosong');
-      emit(state.copyWith(categoryStatus: CategoryStatus.failed));
+      emit(state.copyWith(categoryStatus: CategoryUpdateStatus.failed));
     }
   }
 }

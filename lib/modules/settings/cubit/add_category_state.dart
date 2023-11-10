@@ -2,7 +2,7 @@ part of 'add_category_cubit.dart';
 
 enum CategoryUpdate { initial, loading, updated, failed }
 
-enum CategoryStatus { initial, loading, updated, failed }
+enum CategoryUpdateStatus { initial, loading, updated, failed }
 
 extension CategoryUpdateX on CategoryUpdate {
   bool get isInitial => this == CategoryUpdate.initial;
@@ -11,17 +11,17 @@ extension CategoryUpdateX on CategoryUpdate {
   bool get isFailed => this == CategoryUpdate.failed;
 }
 
-extension CategoryStatusX on CategoryStatus {
-  bool get isInitial => this == CategoryStatus.initial;
-  bool get isUpdated => this == CategoryStatus.updated;
-  bool get isLoading => this == CategoryStatus.loading;
-  bool get isFailed => this == CategoryStatus.failed;
+extension CategoryUpdateStatusX on CategoryUpdateStatus {
+  bool get isInitial => this == CategoryUpdateStatus.initial;
+  bool get isUpdated => this == CategoryUpdateStatus.updated;
+  bool get isLoading => this == CategoryUpdateStatus.loading;
+  bool get isFailed => this == CategoryUpdateStatus.failed;
 }
 
 final class AddCategoryState extends Equatable {
   AddCategoryState({
     this.categoryUpdate = CategoryUpdate.initial,
-    this.categoryStatus = CategoryStatus.initial,
+    this.categoryStatus = CategoryUpdateStatus.initial,
     Category? category,
     List<List<SubTask>>? listSubtasks,
     int? lastParallelIndex,
@@ -31,13 +31,13 @@ final class AddCategoryState extends Equatable {
 
   final Category category;
   final CategoryUpdate categoryUpdate;
-  final CategoryStatus categoryStatus;
+  final CategoryUpdateStatus categoryStatus;
   final List<List<SubTask>> listSubtasks;
   final int lastParallelIndex;
 
   AddCategoryState copyWith({
     CategoryUpdate? categoryUpdate,
-    CategoryStatus? categoryStatus,
+    CategoryUpdateStatus? categoryStatus,
     Category? category,
     List<List<SubTask>>? listSubtasks,
     int? lastParallelIndex,

@@ -4,6 +4,8 @@ import 'package:flutter_boxicons/flutter_boxicons.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:quick_change_over/modules/settings/cubit/add_category_cubit.dart';
+import 'package:quick_change_over/modules/settings/cubit/category_cubit.dart'
+    hide CategoryUpdate;
 import 'package:quick_change_over/modules/settings/cubit/role_cubit.dart';
 import 'package:quick_change_over/modules/settings/widgets/category_setting_tile_widget.dart';
 import 'package:quick_change_over/widgets/button_widget.dart';
@@ -31,6 +33,9 @@ class AddCategoryScreen extends StatelessWidget {
           create: (context) => AddCategoryCubit(),
         ),
         BlocProvider(
+          create: (context) => CategoryCubit(),
+        ),
+        BlocProvider(
           create: (context) => RoleCubit(),
         ),
       ],
@@ -51,17 +56,19 @@ class _AddCategoryScreen extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<AddCategoryCubit>();
+    final cCubit = context.read<CategoryCubit>();
     final rCubit = context.read<RoleCubit>();
 
     final TextEditingController nameC = useTextEditingController();
 
     useEffect(() {
       rCubit.getRoles();
+      cCubit.initialLoad();
       // if (!isEdit) {
       //   showDialog(context: context, builder: (context) {});
       // }
       return;
-    }, [rCubit]);
+    }, [rCubit, cCubit, cubit, uuid]);
 
     return Scaffold(
       backgroundColor: CustomColor.blue50,
@@ -146,13 +153,16 @@ class _AddCategoryScreen extends HookWidget {
                                 return const CustomLoadingWidget().centered();
                               case CategoryUpdate.updated:
                                 final roles = rCubit.state.roles;
-                                if (cubit.state.listSubtasks.isEmpty &&
-                                    isEdit) {
-                                  return const OnErrorWidget(
-                                    message:
-                                        'Mohon buat kategori baru dengan subtask',
-                                    title: 'Tidak ada subtask disini',
-                                  );
+                                if (cubit.state.listSubtasks.isEmpty) {
+                                  if (isEdit) {
+                                    return const OnErrorWidget(
+                                      message:
+                                          'Mohon buat kategori baru dengan subtask',
+                                      title: 'Tidak ada subtask disini',
+                                    );
+                                  } else {
+                                    return _CopySubtasksWidget();
+                                  }
                                 }
                                 return ListView.builder(
                                     physics:
@@ -354,7 +364,7 @@ class _AddCategoryScreen extends HookWidget {
             BlocBuilder<AddCategoryCubit, AddCategoryState>(
               builder: (context, state) {
                 switch (state.categoryStatus) {
-                  case CategoryStatus.loading:
+                  case CategoryUpdateStatus.loading:
                     return const ButtonLoadingWidget();
                   default:
                     return ButtonWidget(
@@ -376,6 +386,40 @@ class _AddCategoryScreen extends HookWidget {
               .expand(),
         ]).h(context.screenHeight),
       )),
+    );
+  }
+}
+
+class _CopySubtasksWidget extends StatelessWidget {
+  const _CopySubtasksWidget({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.read<AddCategoryCubit>();
+    return BlocBuilder<CategoryCubit, CategoryState>(
+      builder: (context, state) {
+        return VStack([
+          'Salin dari kategori yang sudah ada?'
+              .text
+              .textStyle(CustomTextStyle.bodyMedium)
+              .make(),
+          8.heightBox,
+          ListView.builder(
+              scrollDirection: Axis.horizontal,
+              itemCount: state.categoryList.length,
+              itemBuilder: (context, index) {
+                return ButtonRedWidget(
+                        onPressed: () {
+                          cubit.copyFromCategory(
+                            category: state.categoryList[index],
+                          );
+                        },
+                        text: state.categoryList[index].name)
+                    .pOnly(right: 8);
+              }).w(context.screenWidth).h(40),
+          8.heightBox,
+        ]);
+      },
     );
   }
 }

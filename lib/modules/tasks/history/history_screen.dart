@@ -116,7 +116,7 @@ class _HistoryScreen extends HookWidget {
                   return TableCalendar(
                     daysOfWeekVisible: false,
                     focusedDay: state.chosenDate,
-                    firstDay: DateTime(2023, 8), //TODO: from first data exist
+                    firstDay: DateTime(2023, 8),
                     lastDay: DateTime(now.year, now.month, now.day),
                     calendarFormat: CalendarFormat.week,
                     availableCalendarFormats: const {
