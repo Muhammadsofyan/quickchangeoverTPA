@@ -94,6 +94,7 @@ class _HistoryScreen extends HookWidget {
                   listener: (context, state) {
                     if (state.status.isChanged) {
                       tCubit.initialLoad(dateTime: state.chosenDate);
+                      sCubit.getTaskSummary(date: state.chosenDate);
                     }
                   },
                 ),
