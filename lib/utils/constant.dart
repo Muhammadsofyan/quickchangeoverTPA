@@ -5,3 +5,4 @@ const String kUserData = 'qco-user-data';
 
 //================Hive-Boxes======================
 const String boxUser = 'qco-user';
+const String boxNotif = 'qco-notif';

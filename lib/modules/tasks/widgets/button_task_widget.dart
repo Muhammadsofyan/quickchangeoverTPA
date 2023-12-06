@@ -258,7 +258,7 @@ class _ButtonTaskWidget extends StatelessWidget {
                       if (isStarted) {
                         if (isEnded) {
                           return const ButtonDisabledWidget(
-                            text: 'Subtask anda telah selesai',
+                            text: 'Tugas anda telah selesai',
                           ).p12();
                         } else {
                           return ButtonRedWidget(
@@ -291,8 +291,8 @@ class _ButtonTaskWidget extends StatelessWidget {
                         ).p12();
                       }
                     } else {
-                      return ButtonDisabledWidget(
-                          text: 'Mulai ${subtask.name}');
+                      return ButtonDisabledWidget(text: 'Mulai ${subtask.name}')
+                          .p12();
                     }
                   } else {
                     if (!isEnded) {
@@ -319,7 +319,7 @@ class _ButtonTaskWidget extends StatelessWidget {
                       }
                     } else {
                       return const ButtonDisabledWidget(
-                        text: 'Subtask anda telah selesai',
+                        text: 'Tugas anda telah selesai',
                       ).p12();
                     }
                   }

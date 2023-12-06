@@ -9,13 +9,6 @@ class _NotesWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    bool isEmpty = true;
-    for (var i = 0; i < subtasks.length; i++) {
-      if (subtasks[i].note != '') {
-        isEmpty = false;
-        break;
-      }
-    }
     return VStack([
       taskNotes.isEmptyOrNull
           ? Container()
@@ -38,54 +31,90 @@ class _NotesWidget extends StatelessWidget {
               .width(context.screenWidth)
               .make()
               .pOnly(bottom: 12),
-      VStack([
-        12.heightBox,
-        'Notes'
-            .text
-            .textStyle(CustomTextStyle.titleMedium)
-            .color(CustomColor.warning400)
-            .make(),
-        12.heightBox,
-        isEmpty
-            ? 'Belum ada catatan'
-                .text
-                .textStyle(CustomTextStyle.bodyMedium)
-                .color(CustomColor.neutral600)
-                .make()
-            : ListView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: subtasks.length,
-                itemBuilder: (context, index) {
-                  if (subtasks[index].note != '') {
-                    return VStack([
-                      subtasks[index]
-                          .name
-                          .text
-                          .textStyle(CustomTextStyle.labelLarge)
-                          .color(CustomColor.neutral600)
-                          .make(),
-                      4.heightBox,
-                      subtasks[index]
-                          .note
-                          .text
-                          .textStyle(CustomTextStyle.bodyMedium)
-                          .color(CustomColor.neutral600)
-                          .make(),
-                      12.heightBox,
-                    ]);
+      BlocBuilder<UserCubit, UserState>(
+        builder: (context, state) {
+          switch (state.userStatus) {
+            case UserStatus.success:
+              if (state.userStatus.isSuccess) {
+                if (state.user != null) {
+                  late List<UserSubTask> sub;
+                  if (state.user!.roleId == 1) {
+                    sub = subtasks;
                   } else {
-                    return Container();
+                    sub = subtasks
+                        .where(
+                            (element) => element.roleId == state.user!.roleId)
+                        .toList();
                   }
-                }),
-        8.heightBox,
-      ])
-          .box
-          .color(CustomColor.warning50)
-          .withRounded(value: 8)
-          .px12
-          .width(context.screenWidth)
-          .make(),
+                  bool isEmpty = true;
+                  for (var i = 0; i < sub.length; i++) {
+                    if (sub[i].note != '') {
+                      isEmpty = false;
+                      break;
+                    }
+                  }
+                  return VStack([
+                    12.heightBox,
+                    'Notes'
+                        .text
+                        .textStyle(CustomTextStyle.titleMedium)
+                        .color(CustomColor.warning400)
+                        .make(),
+                    12.heightBox,
+                    isEmpty
+                        ? 'Belum ada catatan'
+                            .text
+                            .textStyle(CustomTextStyle.bodyMedium)
+                            .color(CustomColor.neutral600)
+                            .make()
+                        : ListView.builder(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemCount: sub.length,
+                            itemBuilder: (context, index) {
+                              if (sub[index].note != '') {
+                                return VStack([
+                                  sub[index]
+                                      .name
+                                      .text
+                                      .textStyle(CustomTextStyle.labelLarge)
+                                      .color(CustomColor.neutral600)
+                                      .make(),
+                                  4.heightBox,
+                                  sub[index]
+                                      .note
+                                      .text
+                                      .textStyle(CustomTextStyle.bodyMedium)
+                                      .color(CustomColor.neutral600)
+                                      .make(),
+                                  12.heightBox,
+                                ]);
+                              } else {
+                                return Container();
+                              }
+                            }),
+                    8.heightBox,
+                  ])
+                      .box
+                      .color(CustomColor.warning50)
+                      .withRounded(value: 8)
+                      .px12
+                      .width(context.screenWidth)
+                      .make();
+                } else {
+                  //user not found
+                  return const OnErrorWidget();
+                }
+              } else {
+                return const OnErrorWidget();
+              }
+            case UserStatus.loading:
+              return const CustomLoadingWidget();
+            default:
+              return const OnErrorWidget();
+          }
+        },
+      ),
     ]).p12();
   }
 }

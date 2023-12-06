@@ -16,6 +16,8 @@ const String kApiStartSubtask = '/api/user_sub_tasks/start';
 const String kApiEndSubtask = '/api/user_sub_tasks/end';
 const String kApiUserSubtaskNote = '/api/user_sub_tasks/note';
 const String kApiSnoozedSubtask = '/api/user_sub_tasks/snoozed';
+const String kApiStoreNotif = '/api/tasks/notify';
+const String kApiUpdateAdditionalTime = '/api/user_sub_tasks/additional_time';
 
 //Setting
 const String kApiCategory = '/api/task_categories';

@@ -206,4 +206,44 @@ class TaskRepository extends BaseRepository {
 
     return response;
   }
+
+  Future<BaseResponse> updateAdditionalTime({
+    required String subtaskUuid,
+    required int time,
+  }) async {
+    BaseResponse response =
+        await post('$kApiUpdateAdditionalTime/$subtaskUuid', queryParameters: {
+      'additional_time': time,
+    });
+
+    if (response.statusCode == 200) {
+      return BaseResponse(
+        statusCode: response.statusCode,
+      );
+    }
+
+    return response;
+  }
+
+  Future<BaseResponse> storeNotif({
+    required int notifType,
+    required int roleId,
+    required int taskId,
+    required String notifyAt,
+  }) async {
+    BaseResponse response = await post(kApiStoreNotif, queryParameters: {
+      'notif_type': notifType,
+      'role_id': roleId,
+      'task_id': taskId,
+      'notify_at': notifyAt,
+    });
+
+    if (response.statusCode == 200) {
+      return BaseResponse(
+        statusCode: response.statusCode,
+      );
+    }
+
+    return response;
+  }
 }

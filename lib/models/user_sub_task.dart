@@ -12,6 +12,7 @@ class UserSubTask {
   bool isPreparation = false;
   bool isParallel = false;
   int standardTime = 0;
+  int additionalTime = 0;
   bool isNotif = true;
   bool isSnoozed = false;
   String? notifAt;
@@ -34,6 +35,7 @@ class UserSubTask {
       this.isPreparation = false,
       this.isParallel = false,
       this.standardTime = 0,
+      this.additionalTime = 0,
       this.isNotif = true,
       this.isSnoozed = false,
       this.notifAt,
@@ -56,6 +58,7 @@ class UserSubTask {
     isPreparation = json['is_preparation'] ?? false;
     isParallel = json['is_parallel'] ?? false;
     standardTime = json['standard_time'] ?? 0;
+    additionalTime = json['additional_time'] ?? 0;
     isNotif = json['is_notif'] ?? true;
     isSnoozed = json['is_snoozed'] ?? false;
     notifAt = json['notif_at'];
@@ -80,6 +83,7 @@ class UserSubTask {
     data['is_preparation'] = isPreparation;
     data['is_parallel'] = isParallel;
     data['standard_time'] = standardTime;
+    data['additional_time'] = additionalTime;
     data['is_notif'] = isNotif;
     data['is_snoozed'] = isSnoozed;
     data['notif_at'] = notifAt;
