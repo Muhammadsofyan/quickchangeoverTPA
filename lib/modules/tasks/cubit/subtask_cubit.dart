@@ -1,5 +1,6 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:intl/intl.dart';
 import 'package:quick_change_over/repositories/task_repository.dart';
 import 'package:quick_change_over/utils/custom_toast.dart';
 
@@ -12,14 +13,32 @@ class SubtaskCubit extends Cubit<SubtaskState> {
 
   Future<void> startSubtask({
     required String subtaskUuid,
+    required bool isPreparation,
+    required int roleId,
+    required int taskId,
+    required int timeNotif,
+    required int additionalTime,
   }) async {
     emit(state.copyWith(status: SubtaskStatus.loading));
     try {
       final response = await _repo.startSubtaskR(subtaskUuid: subtaskUuid);
 
       if (response.statusCode == 200) {
-        emit(state.copyWith(status: SubtaskStatus.success));
-        emit(state.copyWith(status: SubtaskStatus.initial));
+        if (isPreparation) {
+          emit(state.copyWith(status: SubtaskStatus.success));
+          emit(state.copyWith(status: SubtaskStatus.initial));
+        } else {
+          final date = DateTime.now().add(Duration(minutes: timeNotif));
+          var dateC = DateFormat('yyyy-MM-dd HH:mm:ss').format(date);
+
+          storeNotif(
+            notifType: 1,
+            roleId: roleId,
+            taskId: taskId,
+            notifyAt: dateC,
+            additionalTime: additionalTime,
+          );
+        }
       } else {
         emit(state.copyWith(status: SubtaskStatus.failed));
         emit(state.copyWith(status: SubtaskStatus.initial));
@@ -32,14 +51,40 @@ class SubtaskCubit extends Cubit<SubtaskState> {
 
   Future<void> endSubtask({
     required String subtaskUuid,
+    required bool isPreparation,
+    required int roleId,
+    required int taskId,
+    required int timeNotif,
+    required String startTime,
+    required int additionalTime,
   }) async {
     emit(state.copyWith(status: SubtaskStatus.loading));
     try {
       final response = await _repo.endSubtaskR(subtaskUuid: subtaskUuid);
 
       if (response.statusCode == 200) {
-        emit(state.copyWith(status: SubtaskStatus.success));
-        emit(state.copyWith(status: SubtaskStatus.initial));
+        if (isPreparation) {
+          emit(state.copyWith(status: SubtaskStatus.success));
+          emit(state.copyWith(status: SubtaskStatus.initial));
+        } else {
+          final date =
+              DateTime.parse(startTime).add(Duration(minutes: timeNotif));
+          //if date < total time + additional time
+          if (DateTime.now().isBefore(date)) {
+            final now1min = DateTime.now().add(const Duration(minutes: 1));
+            var dateC = DateFormat('yyyy-MM-dd HH:mm:ss').format(now1min);
+            storeNotif(
+              notifType: 0,
+              roleId: roleId,
+              taskId: taskId,
+              notifyAt: dateC,
+              additionalTime: additionalTime,
+            );
+          }
+
+          emit(state.copyWith(status: SubtaskStatus.success));
+          emit(state.copyWith(status: SubtaskStatus.initial));
+        }
       } else {
         emit(state.copyWith(status: SubtaskStatus.failed));
         emit(state.copyWith(status: SubtaskStatus.initial));
@@ -68,14 +113,17 @@ class SubtaskCubit extends Cubit<SubtaskState> {
     required int roleId,
     required int taskId,
     required String notifyAt,
+    required int additionalTime,
   }) async {
     emit(state.copyWith(status: SubtaskStatus.loading));
     try {
       final response = await _repo.storeNotif(
-          notifType: notifType,
-          roleId: roleId,
-          taskId: taskId,
-          notifyAt: notifyAt);
+        notifType: notifType,
+        roleId: roleId,
+        taskId: taskId,
+        notifyAt: notifyAt,
+        additionalTime: additionalTime,
+      );
 
       if (response.statusCode == 200) {
         emit(state.copyWith(status: SubtaskStatus.success));

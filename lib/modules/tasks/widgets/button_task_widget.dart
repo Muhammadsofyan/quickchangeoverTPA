@@ -275,7 +275,29 @@ class _ButtonTaskWidget extends StatelessWidget {
                                 },
                               ).then((value) {
                                 if (value == true) {
-                                  sCubit.endSubtask(subtaskUuid: subtask.uuid);
+                                  var additionalTime = 15;
+                                  switch (subtask.standardTime) {
+                                    case <= 10:
+                                      additionalTime = 5;
+                                      break;
+                                    case <= 15:
+                                      additionalTime = 10;
+                                      break;
+                                    default:
+                                      additionalTime = 15;
+                                  }
+
+                                  sCubit.endSubtask(
+                                    subtaskUuid: subtask.uuid,
+                                    roleId: subtask.roleId,
+                                    taskId: subtask.taskId,
+                                    isPreparation: subtask.isPreparation,
+                                    timeNotif: subtask.standardTime +
+                                        subtask.additionalTime -
+                                        additionalTime,
+                                    startTime: subtask.startedAt!,
+                                    additionalTime: additionalTime,
+                                  );
                                 } else {}
                               });
                             },
@@ -285,7 +307,29 @@ class _ButtonTaskWidget extends StatelessWidget {
                       } else {
                         return ButtonWidget(
                           onPressed: () {
-                            sCubit.startSubtask(subtaskUuid: subtask.uuid);
+                            var additionalTime = 15;
+                            switch (subtask.standardTime) {
+                              case <= 10:
+                                additionalTime = 5;
+                                break;
+                              case <= 15:
+                                additionalTime = 10;
+                                break;
+                              default:
+                                additionalTime = 15;
+                            }
+
+                            sCubit.startSubtask(
+                              subtaskUuid: subtask.uuid,
+                              roleId: subtask.roleId,
+                              taskId: subtask.taskId,
+                              timeNotif: subtask.standardTime +
+                                  subtask.additionalTime -
+                                  additionalTime,
+                              isPreparation: subtask.isPreparation,
+                              additionalTime: additionalTime,
+                              //15minute before ending set notif
+                            );
                           },
                           text: 'Mulai ${subtask.name}',
                         ).p12();
@@ -300,14 +344,61 @@ class _ButtonTaskWidget extends StatelessWidget {
                         if (!isStarted) {
                           return ButtonWidget(
                             onPressed: () {
-                              sCubit.startSubtask(subtaskUuid: subtask.uuid);
+                              var additionalTime = 15;
+                              switch (subtask.standardTime) {
+                                case <= 10:
+                                  additionalTime = 5;
+                                  break;
+                                case <= 15:
+                                  additionalTime = 10;
+                                  break;
+                                default:
+                                  additionalTime = 15;
+                              }
+
+                              sCubit.startSubtask(
+                                subtaskUuid: subtask.uuid,
+                                roleId: subtask.roleId,
+                                taskId: subtask.taskId,
+                                isPreparation: subtask.isPreparation,
+                                timeNotif: subtask.standardTime +
+                                    subtask.additionalTime -
+                                    additionalTime,
+                                additionalTime: additionalTime,
+                                //15minute before ending set notif
+                              );
                             },
                             text: 'Mulai ${subtask.name}',
                           ).p12();
                         } else {
                           return ButtonRedWidget(
                             onPressed: () {
-                              sCubit.endSubtask(subtaskUuid: subtask.uuid);
+                              var additionalTime = 15;
+                              switch (subtask.standardTime) {
+                                case <= 10:
+                                  additionalTime = 5;
+                                  break;
+                                case <= 15:
+                                  additionalTime = 10;
+                                  break;
+                                default:
+                                  additionalTime = 15;
+                              }
+
+                              sCubit.endSubtask(
+                                subtaskUuid: subtask.uuid,
+                                roleId: subtask.roleId,
+                                taskId: subtask.taskId,
+                                isPreparation: subtask.isPreparation,
+                                timeNotif: subtask.standardTime +
+                                    subtask.additionalTime -
+                                    additionalTime,
+                                startTime: subtask.startedAt!,
+                                additionalTime: additionalTime,
+                              );
+
+                              Hive.openBox('${boxNotif}isOpen')
+                                  .then((value) => value.delete(subtask.id));
                             },
                             text: 'Akhiri ${subtask.name}',
                           ).p12();

@@ -85,7 +85,7 @@ class MainRepository {
 
   Future _setupLocalNotification() async {
     const AndroidInitializationSettings initializationSettingsAndroid =
-        AndroidInitializationSettings('@mipmap/ic_launcher');
+        AndroidInitializationSettings('@mipmap/quick_change_over');
     final DarwinInitializationSettings initializationSettingsIOS =
         DarwinInitializationSettings();
 

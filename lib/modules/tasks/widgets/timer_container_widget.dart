@@ -93,19 +93,28 @@ class _TimerContainerWidget extends HookWidget {
     }
 
     useEffect(() {
-      if (dif > subtask.standardTime + subtask.additionalTime) {
-        bloc.add(TimerBackwards(
-            seconds:
-                difSec - ((subtask.standardTime + subtask.additionalTime) * 60),
-            minutes: (dif - subtask.standardTime + subtask.additionalTime)));
+      if (isEnded) {
+        bloc.close();
       } else {
-        bloc.add(TimerStarted(
-            seconds:
-                ((subtask.standardTime + subtask.additionalTime) * 60) - difSec,
-            minutes: subtask.standardTime + subtask.additionalTime - dif));
+        if (isStarted) {
+          if (dif > subtask.standardTime + subtask.additionalTime) {
+            bloc.add(TimerBackwards(
+                seconds: difSec -
+                    ((subtask.standardTime + subtask.additionalTime) * 60),
+                minutes:
+                    (dif - subtask.standardTime + subtask.additionalTime)));
+          } else {
+            bloc.add(TimerStarted(
+                seconds:
+                    ((subtask.standardTime + subtask.additionalTime) * 60) -
+                        difSec,
+                minutes: subtask.standardTime + subtask.additionalTime - dif));
+          }
+        }
       }
+
       return;
-    }, [bloc]);
+    }, [cubit]);
 
     return BlocListener<TimerBloc, TimerState>(
       listenWhen: (prev, state) => prev.minute != state.minute,
@@ -118,45 +127,48 @@ class _TimerContainerWidget extends HookWidget {
         if ((additionalAdded is int) && !isOpen) {
           var additionalTime = 15;
           switch (subtask.standardTime) {
-            case < 10:
+            case <= 10:
               additionalTime = 5;
               break;
-            case < 15:
+            case <= 15:
               additionalTime = 10;
               break;
             default:
-              additionalTime = 10;
+              additionalTime = 15;
           }
           if (subtask.standardTime + subtask.additionalTime - dif <
                   additionalTime &&
               subtask.additionalTime == additionalTime * additionalAdded) {
             //popup
 
-            isOpenBox.put(subtask.id, true);
             // ignore: use_build_context_synchronously
             await showDialog(
               context: context,
+              barrierDismissible: false,
               builder: (context) {
+                isOpenBox.put(subtask.id, true);
                 return BasicDialog(
                   title: 'Pengingat tugas',
                   desc:
                       'Apakah anda dapat menyelesaikan ${subtask.name} ini dalam $additionalTime menit?',
                   onOk: () {
                     //yes? notify 10 min later for next person, box remove
-                    final date = DateTime.now()
-                        .add(Duration(minutes: additionalTime - 5));
+                    final date = DateTime.now().add(Duration(
+                        minutes:
+                            (additionalTime == 5) ? 2 : additionalTime - 5));
                     var dateC = DateFormat('yyyy-MM-dd HH:mm:ss').format(date);
 
                     cubit.storeNotif(
-                        notifType: 0,
-                        roleId: subtask.roleId,
-                        taskId: subtask.taskId,
-                        notifyAt: dateC);
+                      notifType: 0,
+                      roleId: subtask.roleId,
+                      taskId: subtask.taskId,
+                      notifyAt: dateC,
+                      additionalTime: additionalTime,
+                    );
 
                     box.delete(subtask.id);
 
-                    isOpenBox.put(subtask.id, false);
-                    isOpenBox.delete(subtask.id);
+                    isOpenBox.put(subtask.id, true);
                     GoRouter.of(context).pop();
                   },
                   okButtonText: 'Ya',
@@ -174,6 +186,7 @@ class _TimerContainerWidget extends HookWidget {
                         notifType: 1,
                         roleId: subtask.roleId,
                         taskId: subtask.taskId,
+                        additionalTime: additionalTime,
                         notifyAt: dateC);
 
                     box.put(subtask.id, additionalAdded + 1);

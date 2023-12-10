@@ -230,12 +230,14 @@ class TaskRepository extends BaseRepository {
     required int roleId,
     required int taskId,
     required String notifyAt,
+    required int additionalTime,
   }) async {
     BaseResponse response = await post(kApiStoreNotif, queryParameters: {
       'notif_type': notifType,
       'role_id': roleId,
       'task_id': taskId,
       'notify_at': notifyAt,
+      'additional_time': additionalTime,
     });
 
     if (response.statusCode == 200) {
