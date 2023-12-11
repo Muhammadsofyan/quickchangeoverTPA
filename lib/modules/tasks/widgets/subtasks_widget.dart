@@ -172,8 +172,17 @@ class _SubtasksWidget extends StatelessWidget {
                             .make()
                             .py8();
                       } else {
+                        late UserSubTask? nextSubtask;
+                        var currentSub = subtasks.indexOf(sub[index]);
+                        if (currentSub + 1 < subtasks.length) {
+                          nextSubtask = subtasks[currentSub + 1];
+                        } else {
+                          nextSubtask = null;
+                        }
+
                         return TimerContainerWidget(
                             subtask: sub[index],
+                            nextSubtask: nextSubtask,
                             cubit: context.read<SubtaskCubit>(),
                             startAt: startAt);
                       }

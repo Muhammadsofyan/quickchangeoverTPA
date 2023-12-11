@@ -19,9 +19,11 @@ class TimerContainerWidget extends HookWidget {
   const TimerContainerWidget(
       {super.key,
       required this.subtask,
+      required this.nextSubtask,
       required this.cubit,
       required this.startAt});
   final UserSubTask subtask;
+  final UserSubTask? nextSubtask;
   final SubtaskCubit cubit;
   final DateTime? startAt;
 
@@ -34,6 +36,7 @@ class TimerContainerWidget extends HookWidget {
           duration: subtask.additionalTime + subtask.standardTime),
       child: _TimerContainerWidget(
         subtask: subtask,
+        nextSubtask: nextSubtask,
         cubit: cubit,
         startAt: startAt,
       ),
@@ -45,10 +48,12 @@ class _TimerContainerWidget extends HookWidget {
   const _TimerContainerWidget(
       {Key? key,
       required this.subtask,
+      required this.nextSubtask,
       required this.cubit,
       required this.startAt})
       : super(key: key);
   final UserSubTask subtask;
+  final UserSubTask? nextSubtask;
   final SubtaskCubit cubit;
   final DateTime? startAt;
 
@@ -124,6 +129,9 @@ class _TimerContainerWidget extends HookWidget {
         var additionalAdded = box.get(subtask.id, defaultValue: 0);
         var isOpen = isOpenBox.get(subtask.id, defaultValue: false);
 
+        print(isOpen);
+        print('open');
+
         if ((additionalAdded is int) && !isOpen) {
           var additionalTime = 15;
           switch (subtask.standardTime) {
@@ -158,13 +166,15 @@ class _TimerContainerWidget extends HookWidget {
                             (additionalTime == 5) ? 2 : additionalTime - 5));
                     var dateC = DateFormat('yyyy-MM-dd HH:mm:ss').format(date);
 
-                    cubit.storeNotif(
-                      notifType: 0,
-                      roleId: subtask.roleId,
-                      taskId: subtask.taskId,
-                      notifyAt: dateC,
-                      additionalTime: additionalTime,
-                    );
+                    if (nextSubtask != null) {
+                      cubit.storeNotif(
+                        notifType: 0,
+                        roleId: nextSubtask!.roleId,
+                        taskId: nextSubtask!.taskId,
+                        notifyAt: dateC,
+                        additionalTime: additionalTime,
+                      );
+                    }
 
                     box.delete(subtask.id);
 

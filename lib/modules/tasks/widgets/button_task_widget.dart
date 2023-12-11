@@ -191,6 +191,14 @@ class _ButtonTaskWidget extends StatelessWidget {
                 }
 
                 final i = subtasks.indexOf(subtask);
+
+                late UserSubTask? nextSubtask;
+                if (i + 1 < subtasks.length) {
+                  nextSubtask = subtasks[i + 1];
+                } else {
+                  nextSubtask = null;
+                }
+
                 bool isTimeToStart = false;
                 UserSubTask? subBefore;
                 switch (i) {
@@ -290,6 +298,7 @@ class _ButtonTaskWidget extends StatelessWidget {
                                   sCubit.endSubtask(
                                     subtaskUuid: subtask.uuid,
                                     roleId: subtask.roleId,
+                                    nextSubtask: nextSubtask?.roleId,
                                     taskId: subtask.taskId,
                                     isPreparation: subtask.isPreparation,
                                     timeNotif: subtask.standardTime +
@@ -388,6 +397,7 @@ class _ButtonTaskWidget extends StatelessWidget {
                               sCubit.endSubtask(
                                 subtaskUuid: subtask.uuid,
                                 roleId: subtask.roleId,
+                                nextSubtask: nextSubtask?.roleId,
                                 taskId: subtask.taskId,
                                 isPreparation: subtask.isPreparation,
                                 timeNotif: subtask.standardTime +
