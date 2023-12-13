@@ -23,7 +23,7 @@ class TimerContainerWidget extends HookWidget {
       required this.cubit,
       required this.startAt});
   final UserSubTask subtask;
-  final UserSubTask? nextSubtask;
+  final List<UserSubTask> nextSubtask;
   final SubtaskCubit cubit;
   final DateTime? startAt;
 
@@ -53,7 +53,7 @@ class _TimerContainerWidget extends HookWidget {
       required this.startAt})
       : super(key: key);
   final UserSubTask subtask;
-  final UserSubTask? nextSubtask;
+  final List<UserSubTask> nextSubtask;
   final SubtaskCubit cubit;
   final DateTime? startAt;
 
@@ -166,14 +166,16 @@ class _TimerContainerWidget extends HookWidget {
                             (additionalTime == 5) ? 2 : additionalTime - 5));
                     var dateC = DateFormat('yyyy-MM-dd HH:mm:ss').format(date);
 
-                    if (nextSubtask != null) {
-                      cubit.storeNotif(
-                        notifType: 0,
-                        roleId: nextSubtask!.roleId,
-                        taskId: nextSubtask!.taskId,
-                        notifyAt: dateC,
-                        additionalTime: additionalTime,
-                      );
+                    if (nextSubtask.isNotEmpty) {
+                      for (var next in nextSubtask) {
+                        cubit.storeNotif(
+                          notifType: 0,
+                          roleId: next.roleId,
+                          taskId: next.taskId,
+                          notifyAt: dateC,
+                          additionalTime: additionalTime,
+                        );
+                      }
                     }
 
                     box.delete(subtask.id);

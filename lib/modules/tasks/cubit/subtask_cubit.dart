@@ -53,7 +53,7 @@ class SubtaskCubit extends Cubit<SubtaskState> {
     required String subtaskUuid,
     required bool isPreparation,
     required int roleId,
-    required int? nextSubtask,
+    required List<int> nextSubtask,
     required int taskId,
     required int timeNotif,
     required String startTime,
@@ -68,20 +68,23 @@ class SubtaskCubit extends Cubit<SubtaskState> {
           emit(state.copyWith(status: SubtaskStatus.success));
           emit(state.copyWith(status: SubtaskStatus.initial));
         } else {
-          if (nextSubtask != null) {
+          if (nextSubtask.isNotEmpty) {
             final date =
                 DateTime.parse(startTime).add(Duration(minutes: timeNotif));
             //if date < total time + additional time
             if (DateTime.now().isBefore(date)) {
               final now1min = DateTime.now().add(const Duration(minutes: 1));
               var dateC = DateFormat('yyyy-MM-dd HH:mm:ss').format(now1min);
-              storeNotif(
-                notifType: 0,
-                roleId: nextSubtask,
-                taskId: taskId,
-                notifyAt: dateC,
-                additionalTime: additionalTime,
-              );
+              for (var next in nextSubtask) {
+                //if more than 1 means paralel
+                storeNotif(
+                  notifType: 0,
+                  roleId: next,
+                  taskId: taskId,
+                  notifyAt: dateC,
+                  additionalTime: additionalTime,
+                );
+              }
             }
           }
 

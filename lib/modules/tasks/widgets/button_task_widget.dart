@@ -192,11 +192,19 @@ class _ButtonTaskWidget extends StatelessWidget {
 
                 final i = subtasks.indexOf(subtask);
 
-                late UserSubTask? nextSubtask;
+                List<int> nextSubtaskId = [];
                 if (i + 1 < subtasks.length) {
-                  nextSubtask = subtasks[i + 1];
-                } else {
-                  nextSubtask = null;
+                  if (subtasks[i + 1].isParallel) {
+                    var subtaskParalel = subtasks
+                        .where(
+                            (element) => element.index == subtasks[i + 1].index)
+                        .toList();
+                    for (var sub1 in subtaskParalel) {
+                      nextSubtaskId.add(sub1.id);
+                    }
+                  } else {
+                    nextSubtaskId.add(subtasks[i + 1].id);
+                  }
                 }
 
                 bool isTimeToStart = false;
@@ -298,7 +306,7 @@ class _ButtonTaskWidget extends StatelessWidget {
                                   sCubit.endSubtask(
                                     subtaskUuid: subtask.uuid,
                                     roleId: subtask.roleId,
-                                    nextSubtask: nextSubtask?.roleId,
+                                    nextSubtask: nextSubtaskId,
                                     taskId: subtask.taskId,
                                     isPreparation: subtask.isPreparation,
                                     timeNotif: subtask.standardTime +
@@ -397,7 +405,7 @@ class _ButtonTaskWidget extends StatelessWidget {
                               sCubit.endSubtask(
                                 subtaskUuid: subtask.uuid,
                                 roleId: subtask.roleId,
-                                nextSubtask: nextSubtask?.roleId,
+                                nextSubtask: nextSubtaskId,
                                 taskId: subtask.taskId,
                                 isPreparation: subtask.isPreparation,
                                 timeNotif: subtask.standardTime +

@@ -69,18 +69,14 @@ class AddCategoryCubit extends Cubit<AddCategoryState> {
             List<SubTask> subtasks = [];
             emit(
                 state.copyWith(lastParallelIndex: state.lastParallelIndex + 1));
-            for (var j = i; j < sortedList.length - i; j++) {
-              if (sortedList[j].isParallel) {
-                subtasks.add(sortedList[j]);
-              } else {
-                listSubtasks.add(subtasks);
-                i = j;
-                break;
-              }
-              if (j == (sortedList.length - 1)) {
-                listSubtasks.add(subtasks);
-              }
-            }
+            subtasks = sortedList
+                .where((element) => element.index == sortedList[i].index)
+                .toList();
+            sortedList = sortedList
+                .filter((element) => element.index != sortedList[i].index)
+                .toList();
+
+            listSubtasks.add(subtasks);
           } else {
             listSubtasks.add([sortedList[i]]);
           }
@@ -113,20 +109,14 @@ class AddCategoryCubit extends Cubit<AddCategoryState> {
         if (sortedList[i].isParallel) {
           List<SubTask> subtasks = [];
           emit(state.copyWith(lastParallelIndex: state.lastParallelIndex + 1));
-          for (var j = i; j < sortedList.length - i; j++) {
-            if (sortedList[j].isParallel) {
-              SubTask sub = sortedList[j];
-              sub.categoryId = usedCategoryId;
-              subtasks.add(sub);
-            } else {
-              listSubtasks.add(subtasks);
-              i = j;
-              break;
-            }
-            if (j == (sortedList.length - 1)) {
-              listSubtasks.add(subtasks);
-            }
-          }
+          subtasks = sortedList
+              .where((element) => element.index == sortedList[i].index)
+              .toList();
+          sortedList = sortedList
+              .filter((element) => element.index != sortedList[i].index)
+              .toList();
+
+          listSubtasks.add(subtasks);
         } else {
           SubTask sub = sortedList[i];
           sub.categoryId = usedCategoryId;
@@ -248,7 +238,6 @@ class AddCategoryCubit extends Cubit<AddCategoryState> {
             allSubtaks.add(state.listSubtasks[i][j].toJson());
           }
         }
-        print(allSubtaks);
         final BaseResponse response =
             await _repo.addSubtaskCategoryR(subtasks: allSubtaks);
 

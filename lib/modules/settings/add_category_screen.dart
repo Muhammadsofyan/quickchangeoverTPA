@@ -408,6 +408,9 @@ class _CopySubtasksWidget extends StatelessWidget {
               scrollDirection: Axis.horizontal,
               itemCount: state.categoryList.length,
               itemBuilder: (context, index) {
+                if (index == state.categoryList.length - 1) {
+                  return Container();
+                }
                 return ButtonRedWidget(
                         onPressed: () {
                           cubit.copyFromCategory(
