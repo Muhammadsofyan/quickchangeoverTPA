@@ -45,16 +45,24 @@ class CategoryTile extends StatelessWidget {
           itemCount: category.subTasks!.length,
           itemBuilder: (context, index) {
             String textTimer = '';
-            if (category.subTasks![index].isPreparation) {
-              final day = category.subTasks![index].standardTime ~/ (24 * 60);
+
+            var sortedList = category.subTasks!;
+            sortedList = sortedList.sortedBy(
+              (a, b) => (a.id).compareTo(b.id),
+            );
+
+            if (sortedList[index].isPreparation) {
+              final day = sortedList[index].standardTime ~/ (24 * 60);
               textTimer = 'h-$day';
             } else {
-              textTimer = '${category.subTasks![index].standardTime} min';
+              textTimer = '${sortedList[index].standardTime} min';
             }
-            final width = category.subTasks![index].standardTime / 80;
+            final width = sortedList[index].standardTime / 80;
             return VStack([
               8.heightBox,
-              category.subTasks![index].name.text
+              sortedList[index]
+                  .name
+                  .text
                   .textStyle(CustomTextStyle.labelLarge)
                   .make(),
               8.heightBox,

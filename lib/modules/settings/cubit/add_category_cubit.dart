@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:quick_change_over/utils/custom_toast.dart';
+import 'package:velocity_x/velocity_x.dart';
 
 import '../../../models/base_response.dart';
 import '../../../models/category.dart';
@@ -58,25 +59,30 @@ class AddCategoryCubit extends Cubit<AddCategoryState> {
         final category = response.data as Category;
         List<List<SubTask>> listSubtasks = [];
 
-        for (var i = 0; i < category.subTasks!.length; i++) {
-          if (category.subTasks![i].isParallel) {
+        var sortedList = category.subTasks!;
+        sortedList = sortedList.sortedBy(
+          (a, b) => (a.id).compareTo(b.id),
+        );
+
+        for (var i = 0; i < sortedList.length; i++) {
+          if (sortedList[i].isParallel) {
             List<SubTask> subtasks = [];
             emit(
                 state.copyWith(lastParallelIndex: state.lastParallelIndex + 1));
-            for (var j = i; j < category.subTasks!.length - i; j++) {
-              if (category.subTasks![j].isParallel) {
-                subtasks.add(category.subTasks![j]);
+            for (var j = i; j < sortedList.length - i; j++) {
+              if (sortedList[j].isParallel) {
+                subtasks.add(sortedList[j]);
               } else {
                 listSubtasks.add(subtasks);
                 i = j;
                 break;
               }
-              if (j == (category.subTasks!.length - 1)) {
+              if (j == (sortedList.length - 1)) {
                 listSubtasks.add(subtasks);
               }
             }
           } else {
-            listSubtasks.add([category.subTasks![i]]);
+            listSubtasks.add([sortedList[i]]);
           }
         }
 
@@ -98,13 +104,18 @@ class AddCategoryCubit extends Cubit<AddCategoryState> {
       final usedCategoryId = state.category.id;
       List<List<SubTask>> listSubtasks = [];
 
-      for (var i = 0; i < category.subTasks!.length; i++) {
-        if (category.subTasks![i].isParallel) {
+      var sortedList = category.subTasks!;
+      sortedList = sortedList.sortedBy(
+        (a, b) => (a.id).compareTo(b.id),
+      );
+
+      for (var i = 0; i < sortedList.length; i++) {
+        if (sortedList[i].isParallel) {
           List<SubTask> subtasks = [];
           emit(state.copyWith(lastParallelIndex: state.lastParallelIndex + 1));
-          for (var j = i; j < category.subTasks!.length - i; j++) {
-            if (category.subTasks![j].isParallel) {
-              SubTask sub = category.subTasks![j];
+          for (var j = i; j < sortedList.length - i; j++) {
+            if (sortedList[j].isParallel) {
+              SubTask sub = sortedList[j];
               sub.categoryId = usedCategoryId;
               subtasks.add(sub);
             } else {
@@ -112,12 +123,12 @@ class AddCategoryCubit extends Cubit<AddCategoryState> {
               i = j;
               break;
             }
-            if (j == (category.subTasks!.length - 1)) {
+            if (j == (sortedList.length - 1)) {
               listSubtasks.add(subtasks);
             }
           }
         } else {
-          SubTask sub = category.subTasks![i];
+          SubTask sub = sortedList[i];
           sub.categoryId = usedCategoryId;
           listSubtasks.add([sub]);
         }
