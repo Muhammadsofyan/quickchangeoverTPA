@@ -189,6 +189,7 @@ class _SubtasksWidget extends StatelessWidget {
 
                         return TimerContainerWidget(
                             subtask: sub[index],
+                            isUserAdmin: state.user?.roleId == 1,
                             nextSubtask: nextSubtask,
                             cubit: context.read<SubtaskCubit>(),
                             startAt: startAt);

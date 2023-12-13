@@ -20,10 +20,12 @@ class TimerContainerWidget extends HookWidget {
       {super.key,
       required this.subtask,
       required this.nextSubtask,
+      required this.isUserAdmin,
       required this.cubit,
       required this.startAt});
   final UserSubTask subtask;
   final List<UserSubTask> nextSubtask;
+  final bool isUserAdmin;
   final SubtaskCubit cubit;
   final DateTime? startAt;
 
@@ -37,6 +39,7 @@ class TimerContainerWidget extends HookWidget {
       child: _TimerContainerWidget(
         subtask: subtask,
         nextSubtask: nextSubtask,
+        isUserAdmin: isUserAdmin,
         cubit: cubit,
         startAt: startAt,
       ),
@@ -49,11 +52,13 @@ class _TimerContainerWidget extends HookWidget {
       {Key? key,
       required this.subtask,
       required this.nextSubtask,
+      required this.isUserAdmin,
       required this.cubit,
       required this.startAt})
       : super(key: key);
   final UserSubTask subtask;
   final List<UserSubTask> nextSubtask;
+  final bool isUserAdmin;
   final SubtaskCubit cubit;
   final DateTime? startAt;
 
@@ -132,7 +137,7 @@ class _TimerContainerWidget extends HookWidget {
         print(isOpen);
         print('open');
 
-        if ((additionalAdded is int) && !isOpen) {
+        if ((additionalAdded is int) && !isOpen && !isUserAdmin) {
           var additionalTime = 15;
           switch (subtask.standardTime) {
             case <= 10:
