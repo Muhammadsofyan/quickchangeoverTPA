@@ -235,7 +235,7 @@ class TaskRepository extends BaseRepository {
     BaseResponse response = await post(kApiStoreNotif, queryParameters: {
       'notif_type': notifType,
       'role_id': roleId,
-      'sub_task_id': subtaskId,
+      'user_sub_task_id': subtaskId,
       'notify_at': notifyAt,
       'additional_time': additionalTime,
     });

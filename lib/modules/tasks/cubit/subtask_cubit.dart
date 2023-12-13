@@ -95,7 +95,6 @@ class SubtaskCubit extends Cubit<SubtaskState> {
                 } else {
                   isAllEnded = true;
                 }
-                print(isAllEnded);
 
                 if (isAllEnded) {
                   storeNotif(

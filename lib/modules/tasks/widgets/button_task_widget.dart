@@ -373,7 +373,7 @@ class _ButtonTaskWidget extends StatelessWidget {
                               subtaskUuid: subtask.uuid,
                               roleId: subtask.roleId,
 
-                              subtaskId: subtask.subTaskId,
+                              subtaskId: subtask.id,
                               timeNotif: subtask.standardTime +
                                   subtask.additionalTime -
                                   additionalTime,
@@ -410,7 +410,7 @@ class _ButtonTaskWidget extends StatelessWidget {
                               sCubit.startSubtask(
                                 subtaskUuid: subtask.uuid,
                                 roleId: subtask.roleId,
-                                subtaskId: subtask.subTaskId,
+                                subtaskId: subtask.id,
                                 isPreparation: subtask.isPreparation,
                                 timeNotif: subtask.standardTime +
                                     subtask.additionalTime -
