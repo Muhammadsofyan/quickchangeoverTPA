@@ -171,6 +171,7 @@ class _TaskDetailScreen extends HookWidget {
                             switch (cubit.state.index) {
                               case 0:
                                 return _SubtasksWidget(
+                                  taskUuid: tCubit.state.task.uuid,
                                   subtasks: tCubit.state.task.subtasks!,
                                   startAt: DateTime.tryParse(
                                       tCubit.state.task.startAt),

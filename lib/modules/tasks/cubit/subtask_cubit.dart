@@ -1,8 +1,12 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:intl/intl.dart';
+import 'package:quick_change_over/models/user_sub_task.dart';
 import 'package:quick_change_over/repositories/task_repository.dart';
 import 'package:quick_change_over/utils/custom_toast.dart';
+import 'package:velocity_x/velocity_x.dart';
+
+import '../../../models/task.dart';
 
 part 'subtask_state.dart';
 
@@ -15,7 +19,7 @@ class SubtaskCubit extends Cubit<SubtaskState> {
     required String subtaskUuid,
     required bool isPreparation,
     required int roleId,
-    required int taskId,
+    required int subtaskId,
     required int timeNotif,
     required int additionalTime,
   }) async {
@@ -34,7 +38,7 @@ class SubtaskCubit extends Cubit<SubtaskState> {
           storeNotif(
             notifType: 1,
             roleId: roleId,
-            taskId: taskId,
+            subtaskId: subtaskId,
             notifyAt: dateC,
             additionalTime: additionalTime,
           );
@@ -50,11 +54,12 @@ class SubtaskCubit extends Cubit<SubtaskState> {
   }
 
   Future<void> endSubtask({
+    required String taskUuid,
     required String subtaskUuid,
+    required List<UserSubTask> thisSubtaskParallel,
     required bool isPreparation,
-    required int roleId,
-    required List<int> nextSubtask,
-    required int taskId,
+    required List<int> roleId,
+    required List<int> nextSubtaskId,
     required int timeNotif,
     required String startTime,
     required int additionalTime,
@@ -68,22 +73,47 @@ class SubtaskCubit extends Cubit<SubtaskState> {
           emit(state.copyWith(status: SubtaskStatus.success));
           emit(state.copyWith(status: SubtaskStatus.initial));
         } else {
-          if (nextSubtask.isNotEmpty) {
+          if (nextSubtaskId.isNotEmpty) {
             final date =
                 DateTime.parse(startTime).add(Duration(minutes: timeNotif));
             //if date < total time + additional time
             if (DateTime.now().isBefore(date)) {
               final now1min = DateTime.now().add(const Duration(minutes: 1));
               var dateC = DateFormat('yyyy-MM-dd HH:mm:ss').format(now1min);
-              for (var next in nextSubtask) {
+              for (int i = 0; i < nextSubtaskId.length; i++) {
                 //if more than 1 means paralel
-                storeNotif(
-                  notifType: 0,
-                  roleId: next,
-                  taskId: taskId,
-                  notifyAt: dateC,
-                  additionalTime: additionalTime,
-                );
+                bool isAllEnded = true;
+                if (thisSubtaskParallel.isNotEmpty) {
+                  for (var element in thisSubtaskParallel) {
+                    if (element.endedAt.isEmptyOrNull) {
+                      isAllEnded = false;
+                      break;
+                    } else {
+                      isAllEnded = true;
+                    }
+                  }
+                } else {
+                  isAllEnded = true;
+                }
+                print(isAllEnded);
+
+                if (isAllEnded) {
+                  storeNotif(
+                    notifType: 0,
+                    roleId: roleId[i],
+                    subtaskId: nextSubtaskId[i],
+                    notifyAt: dateC,
+                    additionalTime: additionalTime,
+                  );
+                } else {
+                  checkAllSubtaskParallel(
+                      taskUuid: taskUuid,
+                      roleId: roleId[i],
+                      subtaskId: nextSubtaskId[i],
+                      subtaskUuid: subtaskUuid,
+                      notifyAt: dateC,
+                      additionalTime: additionalTime);
+                }
               }
             }
           }
@@ -117,7 +147,7 @@ class SubtaskCubit extends Cubit<SubtaskState> {
   Future<void> storeNotif({
     required int notifType,
     required int roleId,
-    required int taskId,
+    required int subtaskId,
     required String notifyAt,
     required int additionalTime,
   }) async {
@@ -126,7 +156,7 @@ class SubtaskCubit extends Cubit<SubtaskState> {
       final response = await _repo.storeNotif(
         notifType: notifType,
         roleId: roleId,
-        taskId: taskId,
+        subtaskId: subtaskId,
         notifyAt: notifyAt,
         additionalTime: additionalTime,
       );
@@ -141,6 +171,60 @@ class SubtaskCubit extends Cubit<SubtaskState> {
     } catch (e) {
       emit(state.copyWith(status: SubtaskStatus.failed));
       emit(state.copyWith(status: SubtaskStatus.initial));
+    }
+  }
+
+  Future<void> checkAllSubtaskParallel({
+    required String taskUuid,
+    required int roleId,
+    required int subtaskId,
+    required String subtaskUuid,
+    required String notifyAt,
+    required int additionalTime,
+  }) async {
+    emit(state.copyWith(status: SubtaskStatus.loading));
+    final response = await _repo.getTaskDetailR(taskId: taskUuid);
+
+    if (response.statusCode == 200) {
+      final task = response.data as Task;
+      List<UserSubTask> allThisSubtaskParallel = [];
+
+      var currentSub =
+          task.subtasks?.firstWhere((element) => element.uuid == subtaskUuid);
+
+      if (currentSub?.index != null) {
+        allThisSubtaskParallel = task.subtasks!
+            .where((element) =>
+                element.index == currentSub?.index &&
+                element.id != currentSub?.id)
+            .toList();
+      }
+
+      bool isAllEnded = true;
+      if (allThisSubtaskParallel.isNotEmpty) {
+        for (var element in allThisSubtaskParallel) {
+          if (element.endedAt.isEmptyOrNull) {
+            isAllEnded = false;
+            break;
+          } else {
+            isAllEnded = true;
+          }
+        }
+      } else {
+        isAllEnded = true;
+      }
+
+      if (isAllEnded) {
+        storeNotif(
+            notifType: 0,
+            roleId: roleId,
+            subtaskId: subtaskId,
+            notifyAt: notifyAt,
+            additionalTime: additionalTime);
+      } else {
+        emit(state.copyWith(status: SubtaskStatus.success));
+        emit(state.copyWith(status: SubtaskStatus.initial));
+      }
     }
   }
 }

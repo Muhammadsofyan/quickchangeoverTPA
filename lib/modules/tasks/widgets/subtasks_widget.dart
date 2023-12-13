@@ -2,10 +2,14 @@ part of '../task_detail_screen.dart';
 
 class _SubtasksWidget extends StatelessWidget {
   const _SubtasksWidget(
-      {Key? key, required this.subtasks, required this.startAt})
+      {Key? key,
+      required this.subtasks,
+      required this.startAt,
+      required this.taskUuid})
       : super(key: key);
   final List<UserSubTask> subtasks;
   final DateTime? startAt;
+  final String taskUuid;
 
   @override
   Widget build(BuildContext context) {
@@ -172,23 +176,46 @@ class _SubtasksWidget extends StatelessWidget {
                             .make()
                             .py8();
                       } else {
+                        List<UserSubTask> thisSubtaskParallel = [];
                         List<UserSubTask> nextSubtask = [];
 
-                        var currentSub = subtasks.indexOf(sub[index]);
-                        if (currentSub + 1 < subtasks.length) {
-                          if (subtasks[currentSub + 1].isParallel) {
+                        var currentSubIndex = subtasks.indexOf(sub[index]);
+                        var currentSub = subtasks[currentSubIndex];
+                        if (currentSub.index != null) {
+                          thisSubtaskParallel = subtasks.where((element) {
+                            return element.index == currentSub.index &&
+                                element.id != currentSub.id;
+                          }).toList();
+                        }
+
+                        for (var i = currentSubIndex + 1;
+                            i < subtasks.length;
+                            i++) {
+                          if (subtasks[i].index == currentSub.index &&
+                              currentSub.index != null) {
+                            currentSubIndex = currentSubIndex + 1;
+                          } else {
+                            break;
+                          }
+                        }
+
+                        if (currentSubIndex + 1 < subtasks.length) {
+                          if (subtasks[currentSubIndex + 1].isParallel) {
                             nextSubtask = subtasks
                                 .where((element) =>
                                     element.index ==
-                                    subtasks[currentSub + 1].index)
+                                        subtasks[currentSubIndex + 1].index &&
+                                    subtasks[currentSubIndex + 1].index != null)
                                 .toList();
                           } else {
-                            nextSubtask.add(subtasks[currentSub + 1]);
+                            nextSubtask.add(subtasks[currentSubIndex + 1]);
                           }
                         }
 
                         return TimerContainerWidget(
+                            taskUuid: taskUuid,
                             subtask: sub[index],
+                            thisSubtaskParallel: thisSubtaskParallel,
                             isUserAdmin: state.user?.roleId == 1,
                             nextSubtask: nextSubtask,
                             cubit: context.read<SubtaskCubit>(),

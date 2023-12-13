@@ -19,11 +19,15 @@ class TimerContainerWidget extends HookWidget {
   const TimerContainerWidget(
       {super.key,
       required this.subtask,
+      required this.taskUuid,
+      required this.thisSubtaskParallel,
       required this.nextSubtask,
       required this.isUserAdmin,
       required this.cubit,
       required this.startAt});
   final UserSubTask subtask;
+  final String taskUuid;
+  final List<UserSubTask> thisSubtaskParallel;
   final List<UserSubTask> nextSubtask;
   final bool isUserAdmin;
   final SubtaskCubit cubit;
@@ -38,6 +42,8 @@ class TimerContainerWidget extends HookWidget {
           duration: subtask.additionalTime + subtask.standardTime),
       child: _TimerContainerWidget(
         subtask: subtask,
+        taskUuid: taskUuid,
+        thisSubtaskParallel: thisSubtaskParallel,
         nextSubtask: nextSubtask,
         isUserAdmin: isUserAdmin,
         cubit: cubit,
@@ -51,12 +57,16 @@ class _TimerContainerWidget extends HookWidget {
   const _TimerContainerWidget(
       {Key? key,
       required this.subtask,
+      required this.taskUuid,
+      required this.thisSubtaskParallel,
       required this.nextSubtask,
       required this.isUserAdmin,
       required this.cubit,
       required this.startAt})
       : super(key: key);
   final UserSubTask subtask;
+  final String taskUuid;
+  final List<UserSubTask> thisSubtaskParallel;
   final List<UserSubTask> nextSubtask;
   final bool isUserAdmin;
   final SubtaskCubit cubit;
@@ -134,9 +144,6 @@ class _TimerContainerWidget extends HookWidget {
         var additionalAdded = box.get(subtask.id, defaultValue: 0);
         var isOpen = isOpenBox.get(subtask.id, defaultValue: false);
 
-        print(isOpen);
-        print('open');
-
         if ((additionalAdded is int) && !isOpen && !isUserAdmin) {
           var additionalTime = 15;
           switch (subtask.standardTime) {
@@ -173,13 +180,38 @@ class _TimerContainerWidget extends HookWidget {
 
                     if (nextSubtask.isNotEmpty) {
                       for (var next in nextSubtask) {
-                        cubit.storeNotif(
-                          notifType: 0,
-                          roleId: next.roleId,
-                          taskId: next.taskId,
-                          notifyAt: dateC,
-                          additionalTime: additionalTime,
-                        );
+                        bool isAllEnded = true;
+                        if (thisSubtaskParallel.isNotEmpty) {
+                          for (var element in thisSubtaskParallel) {
+                            if (element.endedAt.isEmptyOrNull) {
+                              isAllEnded = false;
+                              break;
+                            } else {
+                              isAllEnded = true;
+                            }
+                          }
+                        } else {
+                          isAllEnded = true;
+                        }
+
+                        if (isAllEnded) {
+                          cubit.storeNotif(
+                            notifType: 0,
+                            roleId: next.roleId,
+                            subtaskId: next.subTaskId,
+                            notifyAt: dateC,
+                            additionalTime: additionalTime,
+                          );
+                        } else {
+                          cubit.checkAllSubtaskParallel(
+                            taskUuid: taskUuid,
+                            subtaskUuid: subtask.uuid,
+                            roleId: next.roleId,
+                            subtaskId: next.subTaskId,
+                            notifyAt: dateC,
+                            additionalTime: additionalTime,
+                          );
+                        }
                       }
                     }
 
@@ -202,7 +234,7 @@ class _TimerContainerWidget extends HookWidget {
                     cubit.storeNotif(
                         notifType: 1,
                         roleId: subtask.roleId,
-                        taskId: subtask.taskId,
+                        subtaskId: subtask.subTaskId,
                         additionalTime: additionalTime,
                         notifyAt: dateC);
 

@@ -77,6 +77,7 @@ class AddCategoryCubit extends Cubit<AddCategoryState> {
                 .toList();
 
             listSubtasks.add(subtasks);
+            i = i - 1;
           } else {
             listSubtasks.add([sortedList[i]]);
           }
@@ -117,6 +118,7 @@ class AddCategoryCubit extends Cubit<AddCategoryState> {
               .toList();
 
           listSubtasks.add(subtasks);
+          i = i - 1;
         } else {
           SubTask sub = sortedList[i];
           sub.categoryId = usedCategoryId;

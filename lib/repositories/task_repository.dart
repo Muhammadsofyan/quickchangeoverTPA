@@ -228,14 +228,14 @@ class TaskRepository extends BaseRepository {
   Future<BaseResponse> storeNotif({
     required int notifType,
     required int roleId,
-    required int taskId,
+    required int subtaskId,
     required String notifyAt,
     required int additionalTime,
   }) async {
     BaseResponse response = await post(kApiStoreNotif, queryParameters: {
       'notif_type': notifType,
       'role_id': roleId,
-      'task_id': taskId,
+      'sub_task_id': subtaskId,
       'notify_at': notifyAt,
       'additional_time': additionalTime,
     });

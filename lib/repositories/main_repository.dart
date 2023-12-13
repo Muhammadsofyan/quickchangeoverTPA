@@ -81,6 +81,7 @@ class MainRepository {
     importance: Importance.high,
     enableVibration: true,
     playSound: true,
+    enableLights: true,
   );
 
   Future _setupLocalNotification() async {

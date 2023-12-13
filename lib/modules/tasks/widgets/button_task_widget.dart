@@ -46,6 +46,7 @@ class _ButtonTaskWidget extends StatelessWidget {
             }
             if (state.status.isFailed) {
               GoRouter.of(context).pop();
+              tCubit.getTaskDetail(taskUuid: taskUuid);
             }
             if (state.status.isLoading) {
               showDialog(
@@ -190,35 +191,32 @@ class _ButtonTaskWidget extends StatelessWidget {
                   }
                 }
 
-                final i = subtasks.indexOf(subtask);
-
+                List<UserSubTask> thisSubtaskParallel = [];
                 List<int> nextSubtaskId = [];
-                if (i + 1 < subtasks.length) {
-                  if (subtasks[i + 1].isParallel) {
-                    var subtaskParalel = subtasks
-                        .where(
-                            (element) => element.index == subtasks[i + 1].index)
-                        .toList();
-                    for (var sub1 in subtaskParalel) {
-                      nextSubtaskId.add(sub1.id);
-                    }
-                  } else {
-                    nextSubtaskId.add(subtasks[i + 1].id);
-                  }
-                }
+                List<int> nextRoleId = [];
+
+                var currentSubIndex = subtasks.indexOf(subtask);
+                int i = currentSubIndex;
 
                 bool isTimeToStart = false;
                 UserSubTask? subBefore;
+
                 switch (i) {
                   case -1:
                     //not found
-                    return Container();
+                    if (subtaskList.isNotEmpty) {
+                      return const ButtonDisabledWidget(
+                        text: 'Tugas anda telah selesai',
+                      ).p12();
+                    } else {
+                      return Container();
+                    }
                   case 0:
                     //is first
                     isTimeToStart = true;
                     break;
                   default:
-                    if (subtask.index != null) {
+                    if (subtask.isParallel) {
                       for (var j = i - 1; j >= 0; j--) {
                         if (subtasks[j].index != subtask.index) {
                           subBefore = subtasks[j];
@@ -266,6 +264,40 @@ class _ButtonTaskWidget extends StatelessWidget {
                     }
                 }
 
+                var currentSub = subtasks[currentSubIndex];
+                if (currentSub.index != null) {
+                  thisSubtaskParallel = subtasks.where((element) {
+                    return element.index == currentSub.index &&
+                        element.id != currentSub.id;
+                  }).toList();
+                }
+
+                for (var j = currentSubIndex + 1; j < subtasks.length; j++) {
+                  if (subtasks[j].index == currentSub.index &&
+                      currentSub.index != null) {
+                    currentSubIndex = currentSubIndex + 1;
+                  } else {
+                    break;
+                  }
+                }
+
+                if (currentSubIndex + 1 < subtasks.length) {
+                  if (subtasks[currentSubIndex + 1].isParallel) {
+                    var subtaskParalel = subtasks
+                        .where((element) =>
+                            element.index ==
+                            subtasks[currentSubIndex + 1].index)
+                        .toList();
+                    for (var sub1 in subtaskParalel) {
+                      nextSubtaskId.add(sub1.id);
+                      nextRoleId.add(sub1.roleId);
+                    }
+                  } else {
+                    nextSubtaskId.add(subtasks[currentSubIndex + 1].id);
+                    nextRoleId.add(subtasks[currentSubIndex + 1].roleId);
+                  }
+                }
+
                 if (subtask.id == -1) {
                   return Container();
                 } else {
@@ -304,10 +336,11 @@ class _ButtonTaskWidget extends StatelessWidget {
                                   }
 
                                   sCubit.endSubtask(
+                                    taskUuid: taskUuid,
                                     subtaskUuid: subtask.uuid,
-                                    roleId: subtask.roleId,
-                                    nextSubtask: nextSubtaskId,
-                                    taskId: subtask.taskId,
+                                    thisSubtaskParallel: thisSubtaskParallel,
+                                    roleId: nextRoleId,
+                                    nextSubtaskId: nextSubtaskId,
                                     isPreparation: subtask.isPreparation,
                                     timeNotif: subtask.standardTime +
                                         subtask.additionalTime -
@@ -339,7 +372,8 @@ class _ButtonTaskWidget extends StatelessWidget {
                             sCubit.startSubtask(
                               subtaskUuid: subtask.uuid,
                               roleId: subtask.roleId,
-                              taskId: subtask.taskId,
+
+                              subtaskId: subtask.subTaskId,
                               timeNotif: subtask.standardTime +
                                   subtask.additionalTime -
                                   additionalTime,
@@ -376,7 +410,7 @@ class _ButtonTaskWidget extends StatelessWidget {
                               sCubit.startSubtask(
                                 subtaskUuid: subtask.uuid,
                                 roleId: subtask.roleId,
-                                taskId: subtask.taskId,
+                                subtaskId: subtask.subTaskId,
                                 isPreparation: subtask.isPreparation,
                                 timeNotif: subtask.standardTime +
                                     subtask.additionalTime -
@@ -403,10 +437,11 @@ class _ButtonTaskWidget extends StatelessWidget {
                               }
 
                               sCubit.endSubtask(
+                                taskUuid: taskUuid,
                                 subtaskUuid: subtask.uuid,
-                                roleId: subtask.roleId,
-                                nextSubtask: nextSubtaskId,
-                                taskId: subtask.taskId,
+                                thisSubtaskParallel: thisSubtaskParallel,
+                                roleId: nextRoleId,
+                                nextSubtaskId: nextSubtaskId,
                                 isPreparation: subtask.isPreparation,
                                 timeNotif: subtask.standardTime +
                                     subtask.additionalTime -
