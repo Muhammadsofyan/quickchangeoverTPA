@@ -186,7 +186,10 @@ class _TaskDetailScreen extends HookWidget {
                             }
                           },
                         ),
-                      ]).scrollVertical().expand(),
+                      ])
+                          .scrollVertical(
+                              physics: const AlwaysScrollableScrollPhysics())
+                          .expand(),
                       BlocBuilder<ScreenIndexCubit, ScreenIndexState>(
                         builder: (context, state) {
                           switch (cubit.state.index) {

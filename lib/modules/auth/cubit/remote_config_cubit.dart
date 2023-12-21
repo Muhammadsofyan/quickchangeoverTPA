@@ -27,8 +27,7 @@ class RemoteConfigCubit extends Cubit<RemoteConfigState> {
         emit(state.copyWith(pStatus: RemoteConfigStatus.failed));
       }
     } catch (e) {
-      emit(state.copyWith(pStatus: RemoteConfigStatus.failed));
+      emit(state.copyWith(pStatus: RemoteConfigStatus.error));
     }
-    emit(state.copyWith());
   }
 }

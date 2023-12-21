@@ -137,7 +137,7 @@ class _TimerContainerWidget extends HookWidget {
     }, [cubit]);
 
     return BlocListener<TimerBloc, TimerState>(
-      listenWhen: (prev, state) => prev.minute != state.minute,
+      listenWhen: (prev, state) => prev.second != state.second,
       listener: (context, state) async {
         var box = await Hive.openBox(boxNotif);
         var isOpenBox = await Hive.openBox('${boxNotif}isOpen');

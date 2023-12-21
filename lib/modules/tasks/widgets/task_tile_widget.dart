@@ -46,29 +46,39 @@ class TaskTileWidget extends StatelessWidget {
 
     late String status;
     late Color statusColor;
-    bool isStarted = false;
+    late Color containerColor;
+    late Color borderColor;
 
     switch (task.status) {
       case 'planned':
         status = 'Belum dimulai';
         statusColor = CustomColor.neutral800;
+        containerColor = CustomColor.background;
+        borderColor = CustomColor.neutral100;
         break;
       case 'started':
         status = 'Sedang berlangsung';
         statusColor = CustomColor.primary;
-        isStarted = true;
+        containerColor = CustomColor.blue25;
+        borderColor = CustomColor.blue100;
         break;
       case 'finished':
         status = 'Telah selesai';
         statusColor = CustomColor.neutral500;
+        containerColor = CustomColor.success50;
+        borderColor = CustomColor.success100;
         break;
       case 'cancelled':
         status = 'Dibatalkan';
         statusColor = CustomColor.error400;
+        containerColor = CustomColor.error50;
+        borderColor = CustomColor.error100;
         break;
       default:
         status = 'Belum dimulai';
         statusColor = CustomColor.neutral800;
+        containerColor = CustomColor.background;
+        borderColor = CustomColor.neutral100;
     }
 
     String dimulai = '';
@@ -191,8 +201,8 @@ class TaskTileWidget extends StatelessWidget {
         .pOnly(left: 12)
         .box
         .withRounded(value: 16)
-        .border(color: isStarted ? CustomColor.blue100 : CustomColor.neutral100)
-        .color(isStarted ? CustomColor.blue25 : CustomColor.background)
+        .border(color: borderColor)
+        .color(containerColor)
         .make()
         .onTap(() async {
       GoRouter.of(context).pushNamed('task_detail',

@@ -294,59 +294,74 @@ class _HistoryScreen extends HookWidget {
                   ),
                   ZStack([
                     Positioned.fill(
-                        child: BlocConsumer<UserCubit, UserState>(
-                      listener: (context, state) {
-                        if (state.userStatus.isSuccess) {
-                          if (state.user != null) {
-                            if (state.user!.roleId == 1) {
-                              isAdmin = true;
-                            } else {
-                              isAdmin = false;
-                            }
-                          } else {}
-                        }
+                        child: RefreshIndicator(
+                      onRefresh: () async {
+                        cubit.initialDate(cubit.state.chosenDate);
+                        tCubit.initialLoad(dateTime: cubit.state.chosenDate);
+                        sCubit.getTaskSummary(date: cubit.state.chosenDate);
                       },
-                      builder: (context, state) {
-                        return BlocBuilder<TaskCubit, TaskState>(
-                          builder: (context, state) {
-                            switch (state.status) {
-                              case TaskStatus.initial:
-                                return Container();
-                              case TaskStatus.failed:
-                                return const OnErrorWidget();
-                              case TaskStatus.loading:
-                                return const CustomLoadingWidget().centered();
-                              default:
-                                if (state.taskList.isEmpty) {
-                                  return const OnEmptyWidget(
-                                    title: 'Tidak ada task untuk hari ini',
-                                    message:
-                                        'Admin tidak menambahkan task untuk tanggal tersebut',
-                                  );
-                                }
-                                return ListView.builder(
-                                    // shrinkWrap: true,
-                                    // physics: const NeverScrollableScrollPhysics(),
-                                    controller: scrollC,
-                                    itemCount: state.taskList.length,
-                                    itemBuilder: (context, index) {
-                                      return TaskTileWidget(
-                                        task: state.taskList[index],
-                                        isAdmin: isAdmin,
-                                        onCallback: () {
-                                          cubit.initialDate(
-                                              cubit.state.chosenDate);
-                                          tCubit.initialLoad(
-                                              dateTime: cubit.state.chosenDate);
-                                          sCubit.getTaskSummary(
-                                              date: cubit.state.chosenDate);
-                                        },
-                                      ).pOnly(top: index == 0 ? 16 : 0);
-                                    }).px16();
-                            }
-                          },
-                        );
-                      },
+                      child: BlocConsumer<UserCubit, UserState>(
+                        listener: (context, state) {
+                          if (state.userStatus.isSuccess) {
+                            if (state.user != null) {
+                              if (state.user!.roleId == 1) {
+                                isAdmin = true;
+                              } else {
+                                isAdmin = false;
+                              }
+                            } else {}
+                          }
+                        },
+                        builder: (context, state) {
+                          return BlocBuilder<TaskCubit, TaskState>(
+                            builder: (context, state) {
+                              switch (state.status) {
+                                case TaskStatus.initial:
+                                  return Container();
+                                case TaskStatus.failed:
+                                  return const OnErrorWidget();
+                                case TaskStatus.loading:
+                                  return const CustomLoadingWidget().centered();
+                                default:
+                                  if (state.taskList.isEmpty) {
+                                    return const OnEmptyWidget(
+                                      title: 'Tidak ada task untuk hari ini',
+                                      message:
+                                          'Admin tidak menambahkan task untuk tanggal tersebut',
+                                    ).onTap(() {
+                                      cubit.initialDate(cubit.state.chosenDate);
+                                      tCubit.initialLoad(
+                                          dateTime: cubit.state.chosenDate);
+                                      sCubit.getTaskSummary(
+                                          date: cubit.state.chosenDate);
+                                    });
+                                  }
+                                  return ListView.builder(
+                                      // shrinkWrap: true,
+                                      physics:
+                                          const AlwaysScrollableScrollPhysics(),
+                                      controller: scrollC,
+                                      itemCount: state.taskList.length,
+                                      itemBuilder: (context, index) {
+                                        return TaskTileWidget(
+                                          task: state.taskList[index],
+                                          isAdmin: isAdmin,
+                                          onCallback: () {
+                                            cubit.initialDate(
+                                                cubit.state.chosenDate);
+                                            tCubit.initialLoad(
+                                                dateTime:
+                                                    cubit.state.chosenDate);
+                                            sCubit.getTaskSummary(
+                                                date: cubit.state.chosenDate);
+                                          },
+                                        ).pOnly(top: index == 0 ? 16 : 0);
+                                      }).px16();
+                              }
+                            },
+                          );
+                        },
+                      ),
                     )),
                     Positioned(
                       bottom: 16,

@@ -78,7 +78,7 @@ class MainRepository {
     'high_importance_channel', // id
     'High Importance Notifications', // title
     // 'This channel is used for important notifications.', // description
-    importance: Importance.high,
+    importance: Importance.max,
     enableVibration: true,
     playSound: true,
     enableLights: true,

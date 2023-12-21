@@ -84,7 +84,9 @@ class _Splash2Body extends HookWidget {
               if (state.pStatus.isSuccess) {
                 lCubit.checkLogin();
               }
-              if (state.pStatus.isFailed) {}
+              if (state.pStatus.isError) {
+                lCubit.checkLogin();
+              }
             },
           ),
           BlocListener<FcmCubit, FcmState>(

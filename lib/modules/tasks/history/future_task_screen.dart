@@ -250,106 +250,123 @@ class _FutureTaskScreen extends HookWidget {
                 //     DateFormat('dd MMMM yyyy').format(cubit.state.chosenDate);
                 return ZStack([
                   Positioned.fill(
-                      child: BlocConsumer<UserCubit, UserState>(
-                    listener: (context, state) {
-                      if (state.userStatus.isSuccess) {
-                        if (state.user != null) {
-                          if (state.user!.roleId == 1) {
-                            isAdmin = true;
-                          } else {
-                            isAdmin = false;
-                          }
-                        } else {}
-                      }
+                      child: RefreshIndicator(
+                    onRefresh: () async {
+                      cubit.initialDate(cubit.state.chosenDate);
+                      tCubit.initialLoad(dateTime: cubit.state.chosenDate);
                     },
-                    builder: (context, state) {
-                      return BlocBuilder<TaskCubit, TaskState>(
-                        builder: (context, state) {
-                          switch (state.status) {
-                            case TaskStatus.initial:
-                              return Container();
-                            case TaskStatus.failed:
-                              return const OnErrorWidget();
-                            case TaskStatus.loading:
-                              return const CustomLoadingWidget().centered();
-                            default:
-                              if (state.taskList.isEmpty) {
-                                if (!isAdmin) {
-                                  return const OnEmptyWidget(
-                                    title:
-                                        'Belum terdapat task di tanggal tersebut',
-                                    message:
-                                        'Admin belum menambahkan task untuk tanggal tersebut',
-                                  );
-                                } else {
-                                  return VStack(
-                                    [
-                                      const OnEmptyWidget(
-                                        title:
-                                            'Belum terdapat task di tanggal tersebut',
-                                        message:
-                                            'Anda dapat memulai menambahkan task untuk tanggal tersebut',
-                                      ),
-                                      HStack(
-                                        [
-                                          const Icon(
-                                            Boxicons.bx_plus,
-                                            size: 18,
-                                            color: CustomColor.primary,
-                                          ),
-                                          8.widthBox,
-                                          'Buat task baru'
-                                              .text
-                                              .color(CustomColor.primary)
-                                              .textStyle(
-                                                  CustomTextStyle.labelLarge)
-                                              .make(),
-                                        ],
-                                        crossAlignment:
-                                            CrossAxisAlignment.center,
-                                      )
-                                          .pSymmetric(v: 12, h: 24)
-                                          .box
-                                          .withRounded(value: 50)
-                                          .color(CustomColor.blue50)
-                                          .make()
-                                          .onTap(() {
-                                        final date = DateFormat('yyyy-MM-dd')
-                                            .format(cubit.state.chosenDate);
-                                        GoRouter.of(context).pushNamed(
-                                            'add_task',
-                                            pathParameters: {
-                                              'date': date
-                                            }).then((value) {
+                    child: BlocConsumer<UserCubit, UserState>(
+                      listener: (context, state) {
+                        if (state.userStatus.isSuccess) {
+                          if (state.user != null) {
+                            if (state.user!.roleId == 1) {
+                              isAdmin = true;
+                            } else {
+                              isAdmin = false;
+                            }
+                          } else {}
+                        }
+                      },
+                      builder: (context, state) {
+                        return BlocBuilder<TaskCubit, TaskState>(
+                          builder: (context, state) {
+                            switch (state.status) {
+                              case TaskStatus.initial:
+                                return Container();
+                              case TaskStatus.failed:
+                                return const OnErrorWidget();
+                              case TaskStatus.loading:
+                                return const CustomLoadingWidget().centered();
+                              default:
+                                if (state.taskList.isEmpty) {
+                                  if (!isAdmin) {
+                                    return const OnEmptyWidget(
+                                      title:
+                                          'Belum terdapat task di tanggal tersebut',
+                                      message:
+                                          'Admin belum menambahkan task untuk tanggal tersebut',
+                                    ).onTap(() {
+                                      cubit.initialDate(cubit.state.chosenDate);
+                                      tCubit.initialLoad(
+                                          dateTime: cubit.state.chosenDate);
+                                    });
+                                  } else {
+                                    return VStack(
+                                      [
+                                        const OnEmptyWidget(
+                                          title:
+                                              'Belum terdapat task di tanggal tersebut',
+                                          message:
+                                              'Anda dapat memulai menambahkan task untuk tanggal tersebut',
+                                        ),
+                                        HStack(
+                                          [
+                                            const Icon(
+                                              Boxicons.bx_plus,
+                                              size: 18,
+                                              color: CustomColor.primary,
+                                            ),
+                                            8.widthBox,
+                                            'Buat task baru'
+                                                .text
+                                                .color(CustomColor.primary)
+                                                .textStyle(
+                                                    CustomTextStyle.labelLarge)
+                                                .make(),
+                                          ],
+                                          crossAlignment:
+                                              CrossAxisAlignment.center,
+                                        )
+                                            .pSymmetric(v: 12, h: 24)
+                                            .box
+                                            .withRounded(value: 50)
+                                            .color(CustomColor.blue50)
+                                            .make()
+                                            .onTap(() {
+                                          final date = DateFormat('yyyy-MM-dd')
+                                              .format(cubit.state.chosenDate);
+                                          GoRouter.of(context).pushNamed(
+                                              'add_task',
+                                              pathParameters: {
+                                                'date': date
+                                              }).then((value) {
+                                            tCubit.initialLoad(
+                                                dateTime:
+                                                    cubit.state.chosenDate);
+                                          });
+                                        })
+                                      ],
+                                      crossAlignment: CrossAxisAlignment.center,
+                                      alignment: MainAxisAlignment.center,
+                                    ).onTap(() {
+                                      cubit.initialDate(cubit.state.chosenDate);
+                                      tCubit.initialLoad(
+                                          dateTime: cubit.state.chosenDate);
+                                    });
+                                  }
+                                }
+                                return ListView.builder(
+                                    controller: scrollC,
+                                    itemCount: state.taskList.length,
+                                    physics:
+                                        const AlwaysScrollableScrollPhysics(),
+                                    itemBuilder: (context, index) {
+                                      return TaskTileWidget(
+                                        task: state.taskList[index],
+                                        isAdmin: isAdmin,
+                                        onCallback: () {
+                                          cubit.initialDate(
+                                              cubit.state.chosenDate);
                                           tCubit.initialLoad(
                                               dateTime: cubit.state.chosenDate);
-                                        });
-                                      })
-                                    ],
-                                    crossAlignment: CrossAxisAlignment.center,
-                                    alignment: MainAxisAlignment.center,
-                                  );
-                                }
-                              }
-                              return ListView.builder(
-                                  controller: scrollC,
-                                  itemCount: state.taskList.length,
-                                  itemBuilder: (context, index) {
-                                    return TaskTileWidget(
-                                      task: state.taskList[index],
-                                      isAdmin: isAdmin,
-                                      onCallback: () {
-                                        cubit.initialDate(
-                                            cubit.state.chosenDate);
-                                        tCubit.initialLoad(
-                                            dateTime: cubit.state.chosenDate);
-                                      },
-                                    ).pOnly(top: index == 0 ? 16 : 0);
-                                  }).px16();
-                          }
-                        },
-                      );
-                    },
+                                        },
+                                      ).pOnly(top: index == 0 ? 16 : 0);
+                                    }).px16();
+                            }
+                          },
+                        );
+                      },
+                    ),
                   )),
                   Positioned(
                     bottom: 16,
