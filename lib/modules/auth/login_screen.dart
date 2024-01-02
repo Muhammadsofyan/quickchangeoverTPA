@@ -4,6 +4,7 @@ import 'package:flutter_boxicons/flutter_boxicons.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:quick_change_over/modules/auth/cubit/login_cubit.dart';
+import 'package:quick_change_over/modules/auth/cubit/mqtt_cubit.dart';
 import 'package:quick_change_over/modules/auth/cubit/password_cubit.dart';
 import 'package:quick_change_over/utils/custom_text_style.dart';
 import 'package:quick_change_over/widgets/text_field_widget.dart';
@@ -25,6 +26,9 @@ class LoginScreen extends StatelessWidget {
         BlocProvider(
           create: (context) => LoginCubit(),
         ),
+        BlocProvider(
+          create: (context) => MqttCubit(),
+        ),
       ],
       child: const _LoginScreen(),
     );
@@ -37,6 +41,7 @@ class _LoginScreen extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<PasswordCubit>();
+    final fCubit = context.read<MqttCubit>();
     final lCubit = context.read<LoginCubit>();
 
     final TextEditingController emailC = useTextEditingController();
@@ -127,26 +132,40 @@ class _LoginScreen extends HookWidget {
               },
             ),
             50.heightBox,
-            BlocConsumer<LoginCubit, LoginState>(
+            BlocListener<MqttCubit, MqttState>(
               listener: (context, state) {
-                if (state.loginStatus.isSuccess) {
-                  GoRouter.of(context).goNamed('home');
+                if (state.mqttStatus.isSuccess) {
+                  print('Success mqtt setup');
+                }
+                if (state.mqttStatus.isFailed) {
+                  print('Failed mqtt setup');
                 }
               },
-              builder: (context, state) {
-                if (state.loginStatus.isLoading) {
-                  return const ButtonLoadingWidget();
-                }
-                return ButtonWidget(
-                  onPressed: () {
-                    lCubit.login(
-                      email: emailC.text.trim(),
-                      password: passwordC.text.trim(),
-                    );
-                  },
-                  text: 'Login',
-                );
-              },
+              child: BlocConsumer<LoginCubit, LoginState>(
+                listener: (context, state) {
+                  if (state.loginStatus.isSuccess) {
+                    if (state.user != null) {
+                      fCubit.setMqtt(
+                          uuid: state.user!.uuid, role: state.user!.roleName);
+                    }
+                    GoRouter.of(context).goNamed('home');
+                  }
+                },
+                builder: (context, state) {
+                  if (state.loginStatus.isLoading) {
+                    return const ButtonLoadingWidget();
+                  }
+                  return ButtonWidget(
+                    onPressed: () {
+                      lCubit.login(
+                        email: emailC.text.trim(),
+                        password: passwordC.text.trim(),
+                      );
+                    },
+                    text: 'Login',
+                  );
+                },
+              ),
             ),
           ],
           alignment: MainAxisAlignment.center,

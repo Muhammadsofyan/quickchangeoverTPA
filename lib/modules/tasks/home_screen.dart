@@ -209,7 +209,7 @@ class _HomeScreen extends HookWidget {
                                   alignment: MainAxisAlignment.center,
                                 ).onTap(() {
                                   cubit.initialLoad(dateTime: DateTime.now());
-                                });
+                                }).centered();
                               }
                             }
                             return ListView.builder(

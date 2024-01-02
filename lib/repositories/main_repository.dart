@@ -1,8 +1,6 @@
 import 'dart:io';
 
 import 'package:dio/io.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_flavor/flutter_flavor.dart';
@@ -35,11 +33,11 @@ class MainRepository {
     DIService.initializeConfig(dio);
 
     await _setupLocalNotification();
-    await FirebaseMessaging.instance.requestPermission();
-    await FirebaseMessaging.instance
-        .setForegroundNotificationPresentationOptions(
-            alert: true, badge: true, sound: true);
-    await _setupFCM();
+    // await FirebaseMessaging.instance.requestPermission();
+    // await FirebaseMessaging.instance
+    //     .setForegroundNotificationPresentationOptions(
+    //         alert: true, badge: true, sound: true);
+    // await _setupFCM();
   }
 
   Future<Dio> _setupDio() async {
@@ -116,30 +114,30 @@ class MainRepository {
     //     .pushReplacementNamed('/notification');
   }
 
-  _setupFCM() {
-    FirebaseMessaging.onBackgroundMessage(myBackgroundMessageHandler);
-    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-      RemoteNotification? notification = message.notification;
-      AndroidNotification? android = message.notification?.android;
+  // _setupFCM() {
+  //   FirebaseMessaging.onBackgroundMessage(myBackgroundMessageHandler);
+  //   FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+  //     RemoteNotification? notification = message.notification;
+  //     AndroidNotification? android = message.notification?.android;
 
-      if (notification != null && android != null) {
-        GetIt.I<FlutterLocalNotificationsPlugin>().show(
-          notification.hashCode,
-          notification.title,
-          notification.body,
-          NotificationDetails(
-            android: AndroidNotificationDetails(
-              androidChannel.id,
-              androidChannel.name,
-              // androidChannel.description,
-            ),
-          ),
-        );
-      }
-    });
-  }
+  //     if (notification != null && android != null) {
+  //       GetIt.I<FlutterLocalNotificationsPlugin>().show(
+  //         notification.hashCode,
+  //         notification.title,
+  //         notification.body,
+  //         NotificationDetails(
+  //           android: AndroidNotificationDetails(
+  //             androidChannel.id,
+  //             androidChannel.name,
+  //             // androidChannel.description,
+  //           ),
+  //         ),
+  //       );
+  //     }
+  //   });
+  // }
 
-  Future<dynamic> myBackgroundMessageHandler(RemoteMessage message) async {
-    await Firebase.initializeApp();
-  }
+  // Future<dynamic> myBackgroundMessageHandler(RemoteMessage message) async {
+  //   await Firebase.initializeApp();
+  // }
 }

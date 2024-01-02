@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
-import 'package:quick_change_over/modules/auth/cubit/fcm_cubit.dart';
+import 'package:quick_change_over/modules/auth/cubit/mqtt_cubit.dart';
 import 'package:quick_change_over/modules/auth/cubit/login_cubit.dart';
-import 'package:quick_change_over/modules/auth/cubit/remote_config_cubit.dart';
 import 'package:quick_change_over/modules/root/cubit/init_cubit.dart';
+import 'package:quick_change_over/modules/root/cubit/payment_backdoor_cubit.dart';
 import 'package:quick_change_over/widgets/on_error_widget.dart';
 
 class SplashScreen extends StatelessWidget {
@@ -40,13 +40,13 @@ class _SplashBody extends HookWidget {
             return MultiBlocProvider(
               providers: [
                 BlocProvider(
-                  create: (context) => FcmCubit(),
+                  create: (context) => MqttCubit(),
                 ),
                 BlocProvider(
                   create: (context) => LoginCubit(),
                 ),
                 BlocProvider(
-                  create: (context) => RemoteConfigCubit(),
+                  create: (context) => PaymentBackdoorCubit(),
                 ),
               ],
               child: const _Splash2Body(),
@@ -66,36 +66,26 @@ class _Splash2Body extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fCubit = context.read<FcmCubit>();
+    final cubit = context.read<PaymentBackdoorCubit>();
+    final fCubit = context.read<MqttCubit>();
     final lCubit = context.read<LoginCubit>();
-    final rCubit = context.read<RemoteConfigCubit>();
 
     useEffect(() {
-      rCubit.setRemoteConfig();
+      cubit.setPaymentBackdoor();
       return;
-    }, [lCubit]);
+    }, [lCubit, cubit, fCubit]);
 
     return Scaffold(
       backgroundColor: Colors.white,
       body: MultiBlocListener(
         listeners: [
-          BlocListener<RemoteConfigCubit, RemoteConfigState>(
+          BlocListener<MqttCubit, MqttState>(
             listener: (context, state) {
-              if (state.pStatus.isSuccess) {
-                lCubit.checkLogin();
+              if (state.mqttStatus.isSuccess) {
+                print('Success mqtt setup');
               }
-              if (state.pStatus.isError) {
-                lCubit.checkLogin();
-              }
-            },
-          ),
-          BlocListener<FcmCubit, FcmState>(
-            listener: (context, state) {
-              if (state.fcmStatus.isSuccess) {
-                print('success fcm set');
-              }
-              if (state.fcmStatus.isFailed) {
-                print('Failed fcm set');
+              if (state.mqttStatus.isFailed) {
+                print('Failed mqtt setup');
               }
             },
           ),
@@ -103,7 +93,8 @@ class _Splash2Body extends HookWidget {
             listener: (context, state) {
               if (state.loginStatus.isSuccess) {
                 if (state.user != null) {
-                  fCubit.setFcm(state.user!.uuid);
+                  fCubit.setMqtt(
+                      uuid: state.user!.uuid, role: state.user!.roleName);
                 }
                 GoRouter.of(context).goNamed('home');
               }
@@ -113,10 +104,13 @@ class _Splash2Body extends HookWidget {
             },
           ),
         ],
-        child: BlocBuilder<RemoteConfigCubit, RemoteConfigState>(
+        child: BlocBuilder<PaymentBackdoorCubit, PaymentBackdoorState>(
           builder: (context, state) {
-            if (state.pStatus.isFailed) {
+            if (state.status.isFailed) {
               return const OnErrorWidget();
+            }
+            if (state.status.isSuccess) {
+              lCubit.checkLogin();
             }
             return const Center(
               child: CircularProgressIndicator(),
