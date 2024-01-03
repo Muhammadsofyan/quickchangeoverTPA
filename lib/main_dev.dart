@@ -35,7 +35,7 @@ void main() async {
     color: Colors.green,
     location: BannerLocation.topStart,
     variables: {
-      "baseUrl": "http://13.229.62.36",
+      "baseUrl": "http://10.0.2.2:8000",
       "username": "",
       "password": "",
     },

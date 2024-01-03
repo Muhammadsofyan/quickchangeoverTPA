@@ -146,7 +146,8 @@ class _LoginScreen extends HookWidget {
                   if (state.loginStatus.isSuccess) {
                     if (state.user != null) {
                       fCubit.setMqtt(
-                          uuid: state.user!.uuid, role: state.user!.roleName);
+                          uuid: state.user!.uuid,
+                          role: state.user!.roleId.toString());
                     }
                     GoRouter.of(context).goNamed('home');
                   }

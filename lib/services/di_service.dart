@@ -10,7 +10,7 @@ class DIService {
   static void initialize() {
     GetIt.I.registerSingleton<GoRouter>(GoRouter(routes: configureRoutes()));
     GetIt.I.registerSingleton<MqttServerClient>(
-        // MqttServerClient('test.mosquitto.org', ''));
+        // MqttServerClient('127.0.0.1', ''));
         MqttServerClient('10.192.9.11', ''));
     GetIt.I.registerLazySingleton<FlutterLocalNotificationsPlugin>(
         () => FlutterLocalNotificationsPlugin());

@@ -71,8 +71,7 @@ class MqttRepository {
     /// an example of a specific one below.
     final connMess = MqttConnectMessage()
         .withClientIdentifier(clientId)
-        .withWillTopic(
-            'quickChangeOver') // If you set this you must set a will message
+        .withWillTopic('qco') // If you set this you must set a will message
         .withWillMessage('Quick Change Over')
         .startClean() // Non persistent session for testing
         .withWillQos(MqttQos.atLeastOnce);
@@ -116,8 +115,8 @@ class MqttRepository {
 
     /// Ok, lets try a subscription
     print('EXAMPLE::Subscribing to the $topicC topic');
-    const topic = '#'; // Not a wildcard topic
-    // var topic = topicC;
+    // const topic = '#'; // Not a wildcard topic
+    var topic = "qco/$topicC"; // Not a wildcard topic
     client.subscribe(topic, MqttQos.atMostOnce);
 
     /// The client has a change notifier object(see the Observable class) which we then listen to to get
@@ -129,7 +128,7 @@ class MqttRepository {
 
       GetIt.I<FlutterLocalNotificationsPlugin>().show(
         recMess.payload.hashCode,
-        c[0].topic,
+        'Pengingat Tugas',
         pt,
         NotificationDetails(
           android: AndroidNotificationDetails(
