@@ -74,7 +74,7 @@ class MqttRepository {
         .withClientIdentifier(clientId)
         .withWillTopic('qco') // If you set this you must set a will message
         .withWillMessage('Quick Change Over')
-        .startClean() // Non persistent session for testing
+        // .startClean() // Non persistent session for testing
         .withWillQos(MqttQos.atLeastOnce);
     print('EXAMPLE::Mosquitto client connecting....');
 
@@ -118,7 +118,7 @@ class MqttRepository {
     print('EXAMPLE::Subscribing to the $topicC topic');
     // const topic = '#'; // Not a wildcard topic
     var topic = "qco/$topicC"; // Not a wildcard topic
-    client.subscribe(topic, MqttQos.atMostOnce);
+    client.subscribe(topic, MqttQos.atLeastOnce);
 
     /// The client has a change notifier object(see the Observable class) which we then listen to to get
     /// notifications of published updates to each subscribed topic.
@@ -131,6 +131,8 @@ class MqttRepository {
 
       GetIt.I<FlutterLocalNotificationsPlugin>().show(
         recMess.payload.hashCode,
+        // 'title',
+        // pt,
         message['title'],
         message['body'],
         NotificationDetails(

@@ -11,6 +11,8 @@ class MqttCubit extends Cubit<MqttState> {
 
   Future<void> setMqtt({required String uuid, required String role}) async {
     emit(state.copyWith(mqttStatus: MqttStatus.loading));
+    print('checkmqtt');
+    print(role);
 
     final baseResponse = await repo.setupMqtt(clientId: uuid, topicC: role);
 
