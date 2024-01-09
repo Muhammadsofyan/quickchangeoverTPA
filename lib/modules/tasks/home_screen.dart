@@ -159,7 +159,7 @@ class _HomeScreen extends HookWidget {
                                 return const OnEmptyWidget(
                                   title: 'Belum terdapat task di hari ini',
                                   message:
-                                      'Admin belum menambahkan task untuk hari ini',
+                                      'Admin belum menambahkan task untuk hari ini, ketuk untuk memuat ulang',
                                 ).onTap(() {
                                   cubit.initialLoad(dateTime: DateTime.now());
                                 });
@@ -169,7 +169,7 @@ class _HomeScreen extends HookWidget {
                                     const OnEmptyWidget(
                                       title: 'Belum terdapat task di hari ini',
                                       message:
-                                          'Anda dapat memulai menambahkan task untuk hari ini',
+                                          'Anda dapat memulai menambahkan task untuk hari ini, ketuk untuk memuat ulang',
                                     ),
                                     HStack(
                                       [

@@ -1,5 +1,6 @@
 import 'package:get_it/get_it.dart';
 import 'package:hive/hive.dart';
+import 'package:mqtt_client/mqtt_client.dart';
 import 'package:mqtt_client/mqtt_server_client.dart';
 
 import '../helpers/base_repository.dart';
@@ -39,8 +40,10 @@ class AuthRepository extends BaseRepository {
       final box = await Hive.openLazyBox(boxUser);
       final user = (await box.get(kUserData)) as User;
 
-      client.unsubscribe(user.roleName);
-      client.disconnect();
+      if (client.connectionStatus!.state == MqttConnectionState.connected) {
+        client.unsubscribe(user.roleName);
+        client.disconnect();
+      }
 
       await box.delete(kUserData);
       await box.delete(kToken);

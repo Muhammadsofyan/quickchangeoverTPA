@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -126,10 +127,12 @@ class MqttRepository {
       final pt =
           MqttPublishPayload.bytesToStringAsString(recMess.payload.message);
 
+      final message = Map<String, String>.from(json.decode(pt));
+
       GetIt.I<FlutterLocalNotificationsPlugin>().show(
         recMess.payload.hashCode,
-        'Pengingat Tugas',
-        pt,
+        message['title'],
+        message['body'],
         NotificationDetails(
           android: AndroidNotificationDetails(
             androidChannel.id,

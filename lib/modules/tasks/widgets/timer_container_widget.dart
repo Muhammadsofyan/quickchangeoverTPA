@@ -143,15 +143,10 @@ class _TimerContainerWidget extends HookWidget {
         var isOpenBox = await Hive.openBox('${boxNotif}isOpen');
         var additionalAdded = box.get(subtask.id, defaultValue: 0);
         var isOpen = isOpenBox.get(subtask.id, defaultValue: false);
-        print('object');
-        print(additionalAdded);
-        print(!isOpen);
-        print(!isUserAdmin);
 
         if ((additionalAdded is int) && !isOpen && !isUserAdmin) {
           var additionalTime = 15;
 
-          print('object');
           switch (subtask.standardTime) {
             case <= 10:
               additionalTime = 5;
@@ -162,15 +157,10 @@ class _TimerContainerWidget extends HookWidget {
             default:
               additionalTime = 15;
           }
-          print(additionalTime);
-          print(subtask.standardTime + subtask.additionalTime - dif);
-          print(subtask.additionalTime);
           if (subtask.standardTime + subtask.additionalTime - dif <=
                   additionalTime &&
               subtask.additionalTime == additionalTime * additionalAdded) {
             //popup
-
-            print('object1');
 
             // ignore: use_build_context_synchronously
             await showDialog(

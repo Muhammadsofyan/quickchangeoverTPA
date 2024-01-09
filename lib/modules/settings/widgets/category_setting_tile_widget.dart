@@ -91,15 +91,14 @@ class _CategorySettingTile extends HookWidget {
     } else {
       textTimer = '${subtask.standardTime} min';
     }
+    final role = roles.firstWhereOrNull(
+      (element) => element.id == subtask.roleId,
+    );
+    if (role != null) {
+      cubit.addRole(role);
+    }
 
     useEffect(() {
-      final role = roles.firstWhereOrNull(
-        (element) => element.id == subtask.roleId,
-      );
-
-      if (role != null) {
-        cubit.addRole(role);
-      }
       if (subtask.name.isEmptyOrNull) {
         cubit.setEditState(true);
       } else {
@@ -110,7 +109,7 @@ class _CategorySettingTile extends HookWidget {
         cubit.setToPreparation(subtask.isPreparation, day);
       }
       return;
-    }, [cubit]);
+    }, [cubit, eCubit]);
 
     return BlocConsumer<EditSubtaskCubit, EditSubtaskState>(
       listenWhen: (previous, current) {
