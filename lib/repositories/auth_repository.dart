@@ -1,7 +1,6 @@
+import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive/hive.dart';
-import 'package:mqtt_client/mqtt_client.dart';
-import 'package:mqtt_client/mqtt_server_client.dart';
 
 import '../helpers/base_repository.dart';
 import '../models/base_response.dart';
@@ -35,15 +34,15 @@ class AuthRepository extends BaseRepository {
 
   Future<BaseResponse> logout() async {
     try {
-      final client = GetIt.I<MqttServerClient>();
+      final service = GetIt.I<FlutterBackgroundService>();
 
       final box = await Hive.openLazyBox(boxUser);
-      final user = (await box.get(kUserData)) as User;
 
-      if (client.connectionStatus!.state == MqttConnectionState.connected) {
-        client.unsubscribe(user.roleName);
-        client.disconnect();
-      }
+      service.isRunning().then((value) {
+        if (value) {
+          service.invoke('stopService');
+        }
+      });
 
       await box.delete(kUserData);
       await box.delete(kToken);

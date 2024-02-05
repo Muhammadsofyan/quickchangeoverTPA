@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:quick_change_over/modules/auth/cubit/mqtt_cubit.dart';
 import 'package:quick_change_over/modules/auth/cubit/login_cubit.dart';
 import 'package:quick_change_over/modules/root/cubit/init_cubit.dart';
-import 'package:quick_change_over/modules/root/cubit/payment_backdoor_cubit.dart';
 import 'package:quick_change_over/widgets/on_error_widget.dart';
 
 class SplashScreen extends StatelessWidget {
@@ -45,9 +44,6 @@ class _SplashBody extends HookWidget {
                 BlocProvider(
                   create: (context) => LoginCubit(),
                 ),
-                BlocProvider(
-                  create: (context) => PaymentBackdoorCubit(),
-                ),
               ],
               child: const _Splash2Body(),
             );
@@ -66,14 +62,13 @@ class _Splash2Body extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cubit = context.read<PaymentBackdoorCubit>();
     final fCubit = context.read<MqttCubit>();
     final lCubit = context.read<LoginCubit>();
 
     useEffect(() {
-      cubit.setPaymentBackdoor();
+      lCubit.checkLogin();
       return;
-    }, [lCubit, cubit, fCubit]);
+    }, [lCubit, fCubit]);
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -105,13 +100,10 @@ class _Splash2Body extends HookWidget {
             },
           ),
         ],
-        child: BlocBuilder<PaymentBackdoorCubit, PaymentBackdoorState>(
+        child: BlocBuilder<LoginCubit, LoginState>(
           builder: (context, state) {
-            if (state.status.isFailed) {
+            if (state.loginStatus.isFailed) {
               return const OnErrorWidget();
-            }
-            if (state.status.isSuccess) {
-              lCubit.checkLogin();
             }
             return const Center(
               child: CircularProgressIndicator(),

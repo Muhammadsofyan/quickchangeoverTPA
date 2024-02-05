@@ -145,6 +145,7 @@ class _LoginScreen extends HookWidget {
                 listener: (context, state) {
                   if (state.loginStatus.isSuccess) {
                     if (state.user != null) {
+                      print('settmqq');
                       fCubit.setMqtt(
                           uuid: state.user!.uuid,
                           role: state.user!.roleId.toString());

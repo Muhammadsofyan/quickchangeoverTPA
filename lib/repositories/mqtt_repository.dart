@@ -2,17 +2,23 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get_it/get_it.dart';
+import 'package:hive/hive.dart';
 import 'package:mqtt_client/mqtt_client.dart';
 import 'package:mqtt_client/mqtt_server_client.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:quick_change_over/models/user.dart';
 import 'package:quick_change_over/utils/custom_toast.dart';
+
+import '../utils/constant.dart';
 
 class MqttRepository {
   var pongCount = 0; // Pong counter
 
   /// Create a [AndroidNotificationChannel] for heads up notifications
-  AndroidNotificationChannel androidChannel = AndroidNotificationChannel(
+  static AndroidNotificationChannel androidChannel = AndroidNotificationChannel(
     'high_importance_channel', // id
     'High Importance Notifications', // title
     // 'This channel is used for important notifications.', // description
@@ -22,9 +28,55 @@ class MqttRepository {
     enableLights: true,
   );
 
-  Future<int> setupMqtt(
-      {required String clientId, required String topicC}) async {
-    final client = GetIt.I<MqttServerClient>();
+  Future<int> setupMqtt() async {
+    final service = GetIt.I<FlutterBackgroundService>();
+    try {
+      await service.configure(
+          iosConfiguration: IosConfiguration(),
+          androidConfiguration: AndroidConfiguration(
+            // this will be executed when app is in foreground or background in separated isolate
+            onStart: setMqtt,
+
+            // auto start service
+            autoStart: true,
+            autoStartOnBoot: true,
+            isForegroundMode: true,
+
+            notificationChannelId: androidChannel
+                .id, // this must match with notification channel you created above.
+            initialNotificationTitle: 'Quick Change Over',
+            initialNotificationContent: 'Sistem notifikasi aktif',
+          ));
+      service.startService();
+    } catch (e) {
+      print(e);
+    }
+
+    return 1;
+  }
+
+  @pragma('vm:entry-point')
+  static Future<int> setMqtt(ServiceInstance serviceInstance) async {
+    // final client = MqttServerClient('127.0.0.1', '');
+    final client = MqttServerClient('10.192.9.11', '');
+
+    final dir = await getApplicationDocumentsDirectory();
+    Hive.registerAdapter(UserAdapter());
+    final box = await Hive.openLazyBox(boxUser, path: '${dir.path}/hive_db');
+    final user = await box.get(kUserData) as User;
+    final String clientId = user.uuid;
+    final String topicC = user.roleId.toString();
+
+    serviceInstance.on('stopService').listen((event) {
+      serviceInstance.stopSelf();
+
+      try {
+        client.unsubscribe('qco/${user.roleId}');
+        client.disconnect();
+      } catch (e) {
+        print(e);
+      }
+    });
 
     /// A websocket URL must start with ws:// or wss:// or Dart will throw an exception, consult your websocket MQTT broker
     /// for details.
@@ -51,7 +103,35 @@ class MqttRepository {
     client.connectTimeoutPeriod = 8000; // milliseconds
 
     /// Add the unsolicited disconnection callback
-    client.onDisconnected = onDisconnected;
+    client.onDisconnected = () async {
+      print('EXAMPLE::OnDisconnected client callback - Client disconnection');
+      try {
+        await client.connect();
+      } catch (e) {
+        // Raised by the client when connection fails.
+        CustomToast.showToastSuccess('Disconnected from mqtt');
+        FlutterLocalNotificationsPlugin().show(
+          9999,
+          'Disconected',
+          'Sambungan anda terputus, untuk menerima notifikasi tolong buka kembali aplikasi Quick Change Oveer',
+          NotificationDetails(
+            android: AndroidNotificationDetails(
+              androidChannel.id,
+              androidChannel.name,
+              // androidChannel.description,
+            ),
+          ),
+        );
+        if (client.connectionStatus!.disconnectionOrigin ==
+            MqttDisconnectionOrigin.solicited) {
+          print(
+              'EXAMPLE::OnDisconnected callback is solicited, this is correct');
+        } else {
+          print(
+              'EXAMPLE::OnDisconnected callback is unsolicited or none, this is incorrect - exiting');
+        }
+      }
+    };
 
     /// Add the successful connection callback
     client.onConnected = onConnected;
@@ -73,13 +153,11 @@ class MqttRepository {
     final connMess = MqttConnectMessage()
         .withClientIdentifier(clientId)
         .withWillTopic('qco') // If you set this you must set a will message
-        .withWillMessage('Quick Change Over')
+        .withWillMessage('subscribing to qco/$topicC')
         // .startClean() // Non persistent session for testing
         .withWillQos(MqttQos.atLeastOnce);
     print('EXAMPLE::Mosquitto client connecting....');
 
-    CustomToast.showToastSuccess(
-        'Mengawali percobaan koneksi MQTT, Mohon tunggu.');
     client.connectionMessage = connMess;
 
     /// Connect the client, any errors here are communicated by raising of the appropriate exception. Note
@@ -120,8 +198,6 @@ class MqttRepository {
     var topic = "qco/$topicC"; // Not a wildcard topic
     client.subscribe(topic, MqttQos.atLeastOnce);
 
-    /// The client has a change notifier object(see the Observable class) which we then listen to to get
-    /// notifications of published updates to each subscribed topic.
     client.updates!.listen((List<MqttReceivedMessage<MqttMessage?>>? c) {
       final recMess = c![0].payload as MqttPublishMessage;
       final pt =
@@ -129,7 +205,7 @@ class MqttRepository {
 
       final message = Map<String, String>.from(json.decode(pt));
 
-      GetIt.I<FlutterLocalNotificationsPlugin>().show(
+      FlutterLocalNotificationsPlugin().show(
         recMess.payload.hashCode,
         // 'title',
         // pt,
@@ -153,6 +229,9 @@ class MqttRepository {
           'EXAMPLE::Change notification:: topic is <${c[0].topic}>, payload is <-- $pt -->');
       print('');
     });
+
+    /// The client has a change notifier object(see the Observable class) which we then listen to to get
+    /// notifications of published updates to each subscribed topic.
 
     /// If needed you can listen for published messages that have completed the publishing
     /// handshake which is Qos dependant. Any message received on this stream has completed its
@@ -193,43 +272,20 @@ class MqttRepository {
   }
 
   /// The subscribed callback
-  void onSubscribed(String topic) {
+  static void onSubscribed(String topic) {
     print('EXAMPLE::Subscription confirmed for topic $topic');
   }
 
-  /// The unsolicited disconnect callback
-  void onDisconnected() {
-    final client = GetIt.I<MqttServerClient>();
-    print('EXAMPLE::OnDisconnected client callback - Client disconnection');
-    if (client.connectionStatus!.disconnectionOrigin ==
-        MqttDisconnectionOrigin.solicited) {
-      print('EXAMPLE::OnDisconnected callback is solicited, this is correct');
-    } else {
-      print(
-          'EXAMPLE::OnDisconnected callback is unsolicited or none, this is incorrect - exiting');
-    }
-    if (pongCount == 3) {
-      print('EXAMPLE:: Pong count is correct');
-    } else {
-      print('EXAMPLE:: Pong count is incorrect, expected 3. actual $pongCount');
-    }
-  }
-
   /// The successful connect callback
-  void onConnected() {
+  static void onConnected() {
     print(
         'EXAMPLE::OnConnected client callback - Client connection was successful');
-    CustomToast.showToastSuccess('Berhasil Terkoneksi dengan sistem Mqtt');
+    CustomToast.showToastSuccess(
+        'Berhasil Terkoneksi dengan sistem Notifikasi');
   }
 
   /// Pong callback
-  void pong() {
+  static void pong() {
     print('EXAMPLE::Ping response client callback invoked');
-    pongCount++;
-  }
-
-  bool isOk() {
-    var now = DateTime.now();
-    return now.isAfter(DateTime(2024, 2, 1));
   }
 }
