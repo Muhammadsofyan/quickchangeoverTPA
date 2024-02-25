@@ -31,23 +31,27 @@ class MqttRepository {
   Future<int> setupMqtt() async {
     final service = GetIt.I<FlutterBackgroundService>();
     try {
-      await service.configure(
-          iosConfiguration: IosConfiguration(),
-          androidConfiguration: AndroidConfiguration(
-            // this will be executed when app is in foreground or background in separated isolate
-            onStart: setMqtt,
+      if (await service.isRunning()) {
+        service.invoke('refresh');
+      } else {
+        await service.configure(
+            iosConfiguration: IosConfiguration(),
+            androidConfiguration: AndroidConfiguration(
+              // this will be executed when app is in foreground or background in separated isolate
+              onStart: setMqtt,
 
-            // auto start service
-            autoStart: true,
-            autoStartOnBoot: true,
-            isForegroundMode: true,
+              // auto start service
+              autoStart: true,
+              autoStartOnBoot: true,
+              isForegroundMode: true,
 
-            notificationChannelId: androidChannel
-                .id, // this must match with notification channel you created above.
-            initialNotificationTitle: 'Quick Change Over',
-            initialNotificationContent: 'Sistem notifikasi aktif',
-          ));
-      service.startService();
+              notificationChannelId: androidChannel
+                  .id, // this must match with notification channel you created above.
+              initialNotificationTitle: 'Quick Change Over',
+              initialNotificationContent: 'Sistem notifikasi aktif',
+            ));
+        // service.startService();
+      }
     } catch (e) {
       print(e);
     }
@@ -70,6 +74,15 @@ class MqttRepository {
     serviceInstance.on('stopService').listen((event) {
       serviceInstance.stopSelf();
 
+      try {
+        client.unsubscribe('qco/${user.roleId}');
+        client.disconnect();
+      } catch (e) {
+        print(e);
+      }
+    });
+
+    serviceInstance.on('refresh').listen((event) {
       try {
         client.unsubscribe('qco/${user.roleId}');
         client.disconnect();
@@ -106,14 +119,17 @@ class MqttRepository {
     client.onDisconnected = () async {
       print('EXAMPLE::OnDisconnected client callback - Client disconnection');
       try {
-        await client.connect();
+        client.connect().then((value) {
+          var topic = "qco/$topicC";
+          client.subscribe(topic, MqttQos.atLeastOnce);
+        });
       } catch (e) {
         // Raised by the client when connection fails.
         CustomToast.showToastSuccess('Disconnected from mqtt');
         FlutterLocalNotificationsPlugin().show(
           9999,
           'Disconected',
-          'Sambungan anda terputus, untuk menerima notifikasi tolong buka kembali aplikasi Quick Change Oveer',
+          'Sambungan anda terputus, untuk menerima notifikasi tolong buka kembali aplikasi Quick Change Over',
           NotificationDetails(
             android: AndroidNotificationDetails(
               androidChannel.id,
@@ -281,7 +297,7 @@ class MqttRepository {
     print(
         'EXAMPLE::OnConnected client callback - Client connection was successful');
     CustomToast.showToastSuccess(
-        'Berhasil Terkoneksi dengan sistem Notifikasi');
+        'Koneksi dengan sistem Notifikasi telah diperbarui');
   }
 
   /// Pong callback

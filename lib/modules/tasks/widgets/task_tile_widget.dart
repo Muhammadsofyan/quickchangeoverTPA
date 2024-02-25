@@ -129,6 +129,7 @@ class TaskTileWidget extends StatelessWidget {
                   ? _TaskMenuWidget(
                       uuid: task.uuid,
                       taskName: task.moldName,
+                      onCallback: onCallback,
                     )
                   : Container())
               : Container(),
@@ -214,10 +215,15 @@ class TaskTileWidget extends StatelessWidget {
 }
 
 class _TaskMenuWidget extends StatelessWidget {
-  const _TaskMenuWidget({Key? key, required this.uuid, required this.taskName})
+  const _TaskMenuWidget(
+      {Key? key,
+      required this.uuid,
+      required this.taskName,
+      required this.onCallback})
       : super(key: key);
   final String uuid;
   final String taskName;
+  final VoidCallback onCallback;
 
   @override
   Widget build(BuildContext context) {
@@ -246,9 +252,11 @@ class _TaskMenuWidget extends StatelessWidget {
     ];
 
     final List<VoidCallback> onTap = [
-      () {
-        GoRouter.of(context)
-            .pushNamed('edit_task', pathParameters: {'uuid': uuid});
+      () async {
+        await GoRouter.of(context).pushNamed('edit_task',
+            pathParameters: {'uuid': uuid}).then((value) {
+          onCallback.call();
+        });
       },
       () {
         showDialog(

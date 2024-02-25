@@ -16,7 +16,6 @@ import '../../../utils/custom_text_style.dart';
 import '../../../widgets/custom_loading_widget.dart';
 import '../../settings/cubit/setting_cubit.dart';
 import '../cubit/task_detail_cubit.dart';
-import '../history/calendar_dialog_widget.dart';
 import 'task_setting_list_widget.dart';
 
 class EditTaskScreen extends StatelessWidget {
@@ -60,7 +59,6 @@ class _EditTaskScreen extends HookWidget {
     final tCubit = context.read<TaskDetailCubit>();
     final sCubit = context.read<SettingCubit>();
 
-    final now = DateTime.now();
     DateTime? dateTime;
 
     final moldC = useTextEditingController();
@@ -133,15 +131,7 @@ class _EditTaskScreen extends HookWidget {
                 return BlocListener<AddTaskCubit, AddTaskState>(
                   listener: (context, state) {
                     if (state.status.isSuccess) {
-                      final isAfter = cubit.state.dateTime
-                          .isAfter(DateTime(now.year, now.month, now.day + 1));
-                      if (isFromDetail) {
-                        GoRouter.of(context).pop();
-                      } else {
-                        GoRouter.of(context).goNamed('home', queryParameters: {
-                          'initPage': (isAfter ? '1' : '0')
-                        });
-                      }
+                      GoRouter.of(context).pop();
                     }
                   },
                   child: VStack([
@@ -215,125 +205,6 @@ class _EditTaskScreen extends HookWidget {
                         textInputType: TextInputType.name,
                         label: 'Pilih item',
                         hint: 'Pilih item',
-                      ),
-                      24.heightBox,
-                      CustomTextField(
-                        controller: dateC,
-                        onTap: () {
-                          showDialog(
-                              context: context,
-                              builder: (context) {
-                                return CalendarDialog(
-                                  startDate:
-                                      DateTime(now.year, now.month, now.day),
-                                  endDate: DateTime(
-                                      now.year + 2, now.month, now.day),
-                                  chosenDate: cubit.state.dateTime,
-                                );
-                              }).then((value) {
-                            if (value != null) {
-                              //"2023-10-19 22:39:00"
-                              if (value != null) {
-                                if (value is DateTime) {
-                                  dateC.text =
-                                      DateFormat('EEEE, dd MMM yyyy', 'id')
-                                          .format(value);
-                                  cubit.addDate(
-                                      DateFormat('yyyy-MM-dd').format(value),
-                                      value);
-                                }
-                              }
-                            }
-                          });
-                        },
-                        suffixIcon: const Icon(
-                          Boxicons.bx_calendar,
-                          size: 20,
-                          color: CustomColor.neutral600,
-                        ),
-                        readOnly: true,
-                        onChange: (val) {},
-                        textInputType: TextInputType.name,
-                        label: 'Tanggal',
-                        hint: 'Tanggal',
-                      ),
-                      24.heightBox,
-                      CustomTextField(
-                        onTap: () {
-                          showTimePicker(
-                                  context: context,
-                                  initialTime:
-                                      const TimeOfDay(hour: 07, minute: 0))
-                              .then((value) {
-                            if (value != null) {
-                              //"2023-10-19 22:39:00"
-                              final a = value.format(context);
-                              final dateA = DateFormat('HH:mm a').parse(a);
-                              timeC.text = DateFormat('HH:mm').format(dateA);
-
-                              cubit.addTime(timeC.text);
-                            }
-                          });
-                        },
-                        controller: timeC,
-                        suffixIcon: const Icon(
-                          Boxicons.bx_time_five,
-                          size: 20,
-                          color: CustomColor.neutral600,
-                        ),
-                        readOnly: true,
-                        onChange: (val) {},
-                        textInputType: TextInputType.name,
-                        label: 'Waktu mulai',
-                        hint: 'Waktu mulai',
-                      ),
-                      16.heightBox,
-                      'Kategory'
-                          .text
-                          .textStyle(CustomTextStyle.titleMedium)
-                          .make(),
-                      BlocBuilder<SettingCubit, SettingState>(
-                        builder: (context, state) {
-                          switch (state.status) {
-                            case SettingStatus.success:
-                              return ListView.builder(
-                                  shrinkWrap: true,
-                                  physics: const NeverScrollableScrollPhysics(),
-                                  itemCount: state.settingList.length,
-                                  itemBuilder: (context, index) {
-                                    final settingList =
-                                        state.settingList[index];
-
-                                    return BlocBuilder<AddTaskCubit,
-                                        AddTaskState>(
-                                      builder: (context, state) {
-                                        bool isActive = settingList.id ==
-                                            cubit.state.category;
-                                        return settingList.name.text
-                                            .textStyle(
-                                                CustomTextStyle.labelLarge)
-                                            .make()
-                                            .box
-                                            .withRounded(value: 8)
-                                            .border(
-                                                color: isActive
-                                                    ? CustomColor.blue500
-                                                    : CustomColor.neutral100)
-                                            .color(isActive
-                                                ? CustomColor.blue25
-                                                : CustomColor.neutral25)
-                                            .p16
-                                            .make()
-                                            .onTap(() {
-                                          cubit.changeCategory(settingList.id);
-                                        }).pOnly(top: 16);
-                                      },
-                                    );
-                                  });
-                            default:
-                              return Container();
-                          }
-                        },
                       ),
                       24.heightBox,
                       CustomTextField(
