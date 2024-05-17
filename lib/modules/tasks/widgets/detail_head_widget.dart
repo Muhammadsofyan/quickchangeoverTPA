@@ -71,6 +71,8 @@ class _DetailHeadWidget extends StatelessWidget {
       telahSelesai = DateFormat('HH:mm').format(endedAt);
     }
 
+    String pro = '';
+
     // bool isSnoozed = false;
 
     return VStack([
@@ -161,6 +163,17 @@ class _DetailHeadWidget extends StatelessWidget {
       task.item.text
           .textStyle(CustomTextStyle.bodySmall)
           .color(CustomColor.neutral500)
+          .make(),
+      12.heightBox,
+      'Production Order Number'
+          .text
+          .textStyle(CustomTextStyle.labelLarge)
+          .color(CustomColor.neutral500)
+          .make(),
+      4.heightBox,
+      task.pro.text
+          .textStyle(CustomTextStyle.labelLarge)
+          .color(CustomColor.neutral900)
           .make(),
       12.heightBox,
       'Mesin'

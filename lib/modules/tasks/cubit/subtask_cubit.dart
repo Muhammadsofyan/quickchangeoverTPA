@@ -22,10 +22,11 @@ class SubtaskCubit extends Cubit<SubtaskState> {
     required int subtaskId,
     required int timeNotif,
     required int additionalTime,
+    required int userId,
   }) async {
     emit(state.copyWith(status: SubtaskStatus.loading));
     try {
-      final response = await _repo.startSubtaskR(subtaskUuid: subtaskUuid);
+      final response = await _repo.startSubtaskR(subtaskUuid: subtaskUuid, userId: userId);
 
       if (response.statusCode == 200) {
         if (isPreparation) {

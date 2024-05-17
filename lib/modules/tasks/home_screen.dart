@@ -6,12 +6,14 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:quick_change_over/modules/settings/cubit/user_cubit.dart';
 import 'package:quick_change_over/modules/tasks/add_task/cubit/cancel_task_cubit.dart';
+import 'package:quick_change_over/modules/settings/cubit/category_cubit.dart';
 import 'package:quick_change_over/utils/colors.dart';
 import 'package:quick_change_over/utils/custom_text_style.dart';
 import 'package:quick_change_over/widgets/custom_loading_widget.dart';
 import 'package:quick_change_over/widgets/on_empty_widget.dart';
 import 'package:quick_change_over/widgets/on_error_widget.dart';
 import 'package:velocity_x/velocity_x.dart';
+import '../eshopfloor/eshopfloor_screen.dart';
 
 import '../../widgets/logout_widget.dart';
 import 'cubit/task_cubit.dart';
@@ -33,6 +35,9 @@ class HomeScreen extends StatelessWidget {
         BlocProvider(
           create: (context) => CancelTaskCubit(),
         ),
+        BlocProvider(
+          create: (context) => CategoryCubit(),
+        ),
       ],
       child: const _HomeScreen(),
     );
@@ -46,14 +51,16 @@ class _HomeScreen extends HookWidget {
   Widget build(BuildContext context) {
     final cubit = context.read<TaskCubit>();
     final uCubit = context.read<UserCubit>();
+    final sCubit = context.read<CategoryCubit>();
     bool isAdmin = false;
     String? selectedCategory; // Add this line to store the selected category
 
     useEffect(() {
       cubit.initialLoad(dateTime: DateTime.now());
+      sCubit.initialLoad();
       uCubit.checkUser();
       return;
-    }, [cubit, uCubit]);
+    }, [cubit, sCubit, uCubit]);
 
     return Scaffold(
       backgroundColor: CustomColor.blue50,
@@ -110,14 +117,14 @@ class _HomeScreen extends HookWidget {
             ]).expand(),
             const LogoutWidget(),
           ]).p4(),
-                Center(
+          Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             DropdownButton<String>(
               value: selectedCategory,
               hint: Text('Category: ${context.watch<TaskCubit>().selectedCategory ?? "All"}'),
-              items: ['All', 'Change Over BP', 'Change Over Premium', 'TESTING PREMIUM'] // Replace with actual categories
+              items: ['All', 'Change Over BP', 'Change Over Premium'] // Replace with actual categories
                   .map((String value) {
                 return DropdownMenuItem<String>(
                   value: value,

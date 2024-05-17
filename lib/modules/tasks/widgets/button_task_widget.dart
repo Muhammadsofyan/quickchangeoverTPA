@@ -5,11 +5,13 @@ class _ButtonTaskWidget extends StatelessWidget {
       {Key? key,
       required this.subtasks,
       required this.taskUuid,
-      required this.taskName})
+      required this.taskName,
+      required this.userId})
       : super(key: key);
   final List<UserSubTask> subtasks;
   final String taskUuid;
   final String taskName;
+  final int userId;
 
   @override
   Widget build(BuildContext context) {
@@ -372,7 +374,7 @@ class _ButtonTaskWidget extends StatelessWidget {
                             sCubit.startSubtask(
                               subtaskUuid: subtask.uuid,
                               roleId: subtask.roleId,
-
+                              userId: userId,
                               subtaskId: subtask.id,
                               timeNotif: subtask.standardTime +
                                   subtask.additionalTime -
@@ -410,6 +412,7 @@ class _ButtonTaskWidget extends StatelessWidget {
                               sCubit.startSubtask(
                                 subtaskUuid: subtask.uuid,
                                 roleId: subtask.roleId,
+                                userId: userId,
                                 subtaskId: subtask.id,
                                 isPreparation: subtask.isPreparation,
                                 timeNotif: subtask.standardTime +
@@ -424,31 +427,47 @@ class _ButtonTaskWidget extends StatelessWidget {
                         } else {
                           return ButtonRedWidget(
                             onPressed: () {
-                              var additionalTime = 15;
-                              switch (subtask.standardTime) {
-                                case <= 10:
-                                  additionalTime = 5;
-                                  break;
-                                case <= 15:
-                                  additionalTime = 10;
-                                  break;
-                                default:
-                                  additionalTime = 15;
-                              }
+                              showDialog(
+                                context: context,
+                                builder: (context) {
+                                  return Dialog(
+                                    backgroundColor: Colors.transparent,
+                                    child: _PreparationDialog(
+                                        name: subtask.name,
+                                        roleName: subtask.role!.name),
+                                  );
+                                },
+                              ).then((value){
+                                  if(value == true){
+                                    var additionalTime = 15;
+                                    switch (subtask.standardTime) {
+                                      case <= 10:
+                                        additionalTime = 5;
+                                        break;
+                                      case <= 15:
+                                        additionalTime = 10;
+                                        break;
+                                      default:
+                                        additionalTime = 15;
+                                    }
 
-                              sCubit.endSubtask(
-                                taskUuid: taskUuid,
-                                subtaskUuid: subtask.uuid,
-                                thisSubtaskParallel: thisSubtaskParallel,
-                                roleId: nextRoleId,
-                                nextSubtaskId: nextSubtaskId,
-                                isPreparation: subtask.isPreparation,
-                                timeNotif: subtask.standardTime +
-                                    subtask.additionalTime -
-                                    additionalTime,
-                                startTime: subtask.startedAt!,
-                                additionalTime: additionalTime,
-                              );
+                                    sCubit.endSubtask(
+                                      taskUuid: taskUuid,
+                                      subtaskUuid: subtask.uuid,
+                                      thisSubtaskParallel: thisSubtaskParallel,
+                                      roleId: nextRoleId,
+                                      nextSubtaskId: nextSubtaskId,
+                                      isPreparation: subtask.isPreparation,
+                                      timeNotif: subtask.standardTime +
+                                          subtask.additionalTime -
+                                          additionalTime,
+                                      startTime: subtask.startedAt!,
+                                      additionalTime: additionalTime,
+                                    );
+                                  } else{}
+                                });
+                            
+                              
 
                               Hive.openBox('${boxNotif}isOpen')
                                   .then((value) => value.delete(subtask.id));

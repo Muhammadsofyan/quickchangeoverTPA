@@ -5,6 +5,7 @@ import 'package:quick_change_over/modules/settings/cubit/user_cubit.dart';
 import 'package:quick_change_over/modules/settings/setting_screen.dart';
 import 'package:quick_change_over/modules/tasks/history/future_task_screen.dart';
 import 'package:quick_change_over/modules/tasks/history/history_screen.dart';
+import 'package:quick_change_over/modules/eshopfloor/eshopfloor_screen.dart';
 import 'package:velocity_x/velocity_x.dart';
 
 import '../../utils/colors.dart';
@@ -16,8 +17,7 @@ import 'custom_bottom_navigation_bar.dart';
 part 'screen_loading_page.dart';
 
 class BottomNavigatorPage extends StatelessWidget {
-  const BottomNavigatorPage({Key? key, required this.initPage})
-      : super(key: key);
+  const BottomNavigatorPage({Key? key, required this.initPage}) : super(key: key);
   final int initPage;
 
   @override
@@ -43,8 +43,7 @@ class BottomNavigatorPage extends StatelessWidget {
 }
 
 class _BottomNavigatorPage extends HookWidget {
-  const _BottomNavigatorPage({Key? key, required this.initPage})
-      : super(key: key);
+  const _BottomNavigatorPage({Key? key, required this.initPage}) : super(key: key);
   final int initPage;
 
   @override
@@ -52,13 +51,18 @@ class _BottomNavigatorPage extends HookWidget {
     final cubit = context.read<ScreenIndexCubit>();
     final uCubit = context.read<UserCubit>();
 
-    final screens = useMemoized(() => <Widget>[]);
+    // PageStorageBucket to retain the state of eShopFloorScreen
+    final PageStorageBucket bucket = PageStorageBucket();
 
-    screens.addAll([
+    final screens = useMemoized(() => <Widget>[
       const HomeScreen(),
       const FutureTaskScreen(),
       const HistoryScreen(),
       const SettingScreen(),
+      PageStorage(
+        bucket: bucket,
+        child: const eShopFloorScreen(),
+      ),
       const _ScreenLoadingPage(),
     ]);
 
@@ -91,9 +95,10 @@ class _BottomNavigatorPage extends HookWidget {
         ),
         body: BlocBuilder<ScreenIndexCubit, ScreenIndexState>(
           builder: (context, state) {
-            return screens.isEmpty
-                ? const CircularProgressIndicator()
-                : screens[state.index!];
+            return IndexedStack(
+              index: state.index!,
+              children: screens,
+            );
           },
         ),
       ),

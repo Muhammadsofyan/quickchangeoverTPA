@@ -62,7 +62,8 @@ class MqttRepository {
   @pragma('vm:entry-point')
   static Future<int> setMqtt(ServiceInstance serviceInstance) async {
     // final client = MqttServerClient('127.0.0.1', '');
-    final client = MqttServerClient('10.192.9.11', '');
+     final client = MqttServerClient('10.192.9.11', '');
+    // final client = MqttServerClient('techpack-iot.duckdns.org', ''); // DEV
 
     final dir = await getApplicationDocumentsDirectory();
     Hive.registerAdapter(UserAdapter());
@@ -70,12 +71,15 @@ class MqttRepository {
     final user = await box.get(kUserData) as User;
     final String clientId = user.uuid;
     final String topicC = user.roleId.toString();
+    final String topic2C = user.email.toString();
+
 
     serviceInstance.on('stopService').listen((event) {
       serviceInstance.stopSelf();
 
       try {
         client.unsubscribe('qco/${user.roleId}');
+        client.unsubscribe("handheld/alert/$topic2C");
         client.disconnect();
       } catch (e) {
         print(e);
@@ -85,6 +89,7 @@ class MqttRepository {
     serviceInstance.on('refresh').listen((event) {
       try {
         client.unsubscribe('qco/${user.roleId}');
+        client.unsubscribe("handheld/alert/$topic2C");
         client.disconnect();
       } catch (e) {
         print(e);
@@ -121,7 +126,9 @@ class MqttRepository {
       try {
         client.connect().then((value) {
           var topic = "qco/$topicC";
+          var topic2 = "handheld/alert/$topic2C";
           client.subscribe(topic, MqttQos.atLeastOnce);
+          client.subscribe(topic2, MqttQos.atLeastOnce);
         });
       } catch (e) {
         // Raised by the client when connection fails.
@@ -213,38 +220,69 @@ class MqttRepository {
     // const topic = '#'; // Not a wildcard topic
     var topic = "qco/$topicC"; // Not a wildcard topic
     client.subscribe(topic, MqttQos.atLeastOnce);
+    
+    // Subscribe to additional topics
+    var topic2 = "handheld/alert/$topic2C";
+    client.subscribe(topic2, MqttQos.atLeastOnce);
+    print('EXAMPLE::Subscribing to the $topic2 topic');
 
     client.updates!.listen((List<MqttReceivedMessage<MqttMessage?>>? c) {
       final recMess = c![0].payload as MqttPublishMessage;
-      final pt =
-          MqttPublishPayload.bytesToStringAsString(recMess.payload.message);
+      final pt = MqttPublishPayload.bytesToStringAsString(recMess.payload.message);
+      final ptx = pt.toString();
 
-      final message = Map<String, String>.from(json.decode(pt));
 
-      FlutterLocalNotificationsPlugin().show(
-        recMess.payload.hashCode,
-        // 'title',
-        // pt,
-        message['title'],
-        message['body'],
-        NotificationDetails(
-          android: AndroidNotificationDetails(
-            androidChannel.id,
-            androidChannel.name,
-            // androidChannel.description,
+      String topic = c[0].topic;
+
+      // Apply different logic based on the topic
+      if (topic == "qco/$topicC") {
+        final message = Map<String, String>.from(json.decode(pt));
+
+        // Logic for topic1
+        // Show notification or perform other actions
+        FlutterLocalNotificationsPlugin().show(
+          recMess.payload.hashCode,
+          message['title'],
+          message['body'],
+          NotificationDetails(
+            android: AndroidNotificationDetails(
+              androidChannel.id,
+              androidChannel.name,
+            ),
           ),
-        ),
-      );
+        );
+      } else if (topic == "handheld/alert/$topic2C") {
+        FlutterLocalNotificationsPlugin().show(
+          recMess.payload.hashCode,
+          "eShopFloor", // Hardcoded title
+          pt, // Use payload as notification body
+          NotificationDetails(
+            android: AndroidNotificationDetails(
+              androidChannel.id,
+              androidChannel.name,
+              ),
+            ),
+          );
+      } else {
+          final message = Map<String, String>.from(json.decode(pt));
 
-      /// The above may seem a little convoluted for users only interested in the
-      /// payload, some users however may be interested in the received publish message,
-      /// lets not constrain ourselves yet until the package has been in the wild
-      /// for a while.
-      /// The payload is a byte buffer, this will be specific to the topic
-      print(
-          'EXAMPLE::Change notification:: topic is <${c[0].topic}>, payload is <-- $pt -->');
+          FlutterLocalNotificationsPlugin().show(
+          recMess.payload.hashCode,
+          message['title'],
+          message['body'],
+          NotificationDetails(
+            android: AndroidNotificationDetails(
+              androidChannel.id,
+              androidChannel.name,
+            ),
+          ),
+        );
+      }
+
+      print('EXAMPLE::Change notification:: topic is <$topic>, payload is <-- $pt -->');
       print('');
     });
+
 
     /// The client has a change notifier object(see the Observable class) which we then listen to to get
     /// notifications of published updates to each subscribed topic.
@@ -290,7 +328,10 @@ class MqttRepository {
   /// The subscribed callback
   static void onSubscribed(String topic) {
     print('EXAMPLE::Subscription confirmed for topic $topic');
+        CustomToast.showToastSuccess(
+        'Subscribed to topic : $topic');
   }
+  
 
   /// The successful connect callback
   static void onConnected() {

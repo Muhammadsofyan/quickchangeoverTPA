@@ -65,7 +65,8 @@ class TaskRepository extends BaseRepository {
       required int itemId,
       required int machineId,
       required int categoryId,
-      required String date}) async {
+      required String date,
+      String? pro}) async {
     final response = await post(kApiTask,
         queryParameters: {
           'mold_id': moldId,
@@ -73,6 +74,7 @@ class TaskRepository extends BaseRepository {
           'machine_id': machineId,
           'category_id': categoryId,
           'start_at': date,
+          'pro':pro ?? 'Naik Turun Cetakan',
         },
         activateToast: false);
 
@@ -91,7 +93,8 @@ class TaskRepository extends BaseRepository {
       required int itemId,
       required int machineId,
       required int categoryId,
-      required String date}) async {
+      required String date,
+      required String pro}) async {
     final response = await put('$kApiTask/$taskId',
         queryParameters: {
           'mold_id': moldId,
@@ -99,6 +102,7 @@ class TaskRepository extends BaseRepository {
           'machine_id': machineId,
           'category_id': categoryId,
           'start_at': date,
+          'pro':pro,
         },
         activateToast: false);
 
@@ -177,9 +181,11 @@ class TaskRepository extends BaseRepository {
 
   Future<BaseResponse> startSubtaskR({
     required String subtaskUuid,
+    required int userId,
   }) async {
     BaseResponse response = await post(kApiStartSubtask, queryParameters: {
       'uuid': subtaskUuid,
+      'userId': userId,
     });
 
     if (response.statusCode == 200) {

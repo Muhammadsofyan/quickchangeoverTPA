@@ -60,6 +60,8 @@ class _HistoryScreen extends HookWidget {
     final uCubit = context.read<UserCubit>();
     final now = DateTime.now();
     bool isAdmin = false;
+    final selectedCategory = useState<String?>(null); // State for category selection
+
 
     final isLoadMore = useState(false);
     ScrollController scrollC = useScrollControllerLoadMore(
@@ -70,11 +72,12 @@ class _HistoryScreen extends HookWidget {
     useEffect(() {
       final today = DateTime(now.year, now.month, now.day);
       cubit.initialDate(today);
+      tCubit.initialLoad(dateTime: today, category: selectedCategory.value); // Pass selected category
       tCubit.initialLoad(dateTime: today);
       sCubit.getTaskSummary(date: today);
       uCubit.checkUser();
       return;
-    }, [cubit, tCubit, sCubit, uCubit]);
+    }, [cubit, tCubit, sCubit, uCubit, selectedCategory.value]); // Add selectedCategory.value as a dependency
 
     return Scaffold(
       backgroundColor: CustomColor.blue50,
@@ -86,6 +89,25 @@ class _HistoryScreen extends HookWidget {
               .color(CustomColor.text)
               .make()
               .p16(),
+            Center(
+  child: DropdownButton<String>(
+    isExpanded: true, // This ensures the dropdown's inner content is horizontally aligned
+    value: selectedCategory.value,
+    hint: Text('Category: ${selectedCategory.value ?? "All"}', textAlign: TextAlign.center),
+    items: ['All', 'Change Over BP', 'Change Over Premium'] // Replace with actual categories
+        .map((String value) {
+      return DropdownMenuItem<String>(
+        value: value,
+        child: Text(value, textAlign: TextAlign.center), // This centers the text inside each DropdownMenuItem
+      );
+    }).toList(),
+    onChanged: (value) {
+      selectedCategory.value = value;
+      tCubit.initialLoad(dateTime: cubit.state.chosenDate, category: value); // Load tasks based on selected category
+      sCubit.getTaskSummary(date: cubit.state.chosenDate); // Optionally update the summary too, if needed
+    },
+  ),
+).p16(),
           VStack([
             16.heightBox,
             MultiBlocListener(

@@ -19,6 +19,7 @@ class AddTaskCubit extends Cubit<AddTaskState> {
         machineId: state.machine,
         categoryId: state.category,
         date: '${state.date} ${state.time}',
+        pro: state.pro ?? 'Naik Turun Cetakan',
       );
 
       if (response.statusCode == 200) {
@@ -49,6 +50,7 @@ class AddTaskCubit extends Cubit<AddTaskState> {
         machineId: state.machine,
         categoryId: state.category,
         date: '${state.date} ${state.time}',
+        pro: state.pro
       );
 
       if (response.statusCode == 200) {
@@ -76,7 +78,8 @@ class AddTaskCubit extends Cubit<AddTaskState> {
       required int machineId,
       required String date,
       required DateTime dateTime,
-      required String time}) {
+      required String time,
+      String? pro,}) {
     emit(state.copyWith(
         mold: moldId,
         item: itemId,
@@ -84,7 +87,8 @@ class AddTaskCubit extends Cubit<AddTaskState> {
         date: date,
         dateTime: dateTime,
         time: '$time:00',
-        category: categoryId));
+        category: categoryId,
+        pro: pro));
   }
 
   void addMold(int id) {
@@ -109,5 +113,9 @@ class AddTaskCubit extends Cubit<AddTaskState> {
 
   void changeCategory(int categoryId) {
     emit(state.copyWith(category: categoryId));
+  }
+
+  void addPro(String pro) {
+    emit(state.copyWith(pro: pro));
   }
 }

@@ -118,7 +118,8 @@ class _EditTaskScreen extends HookWidget {
                   machineId: state.task.machineId,
                   date: DateFormat('yyyy-MM-dd').format(dateTime!),
                   dateTime: dateTime!,
-                  time: timeC.text);
+                  time: timeC.text,
+                  pro: state.task.pro);
             }
           },
           builder: (context, state) {

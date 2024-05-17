@@ -24,6 +24,7 @@ class Task {
   String startedAt = '';
   String createdAt = '';
   String updatedAt = '';
+  String pro = '';
 
   Task(
       {this.id = -1,
@@ -48,7 +49,8 @@ class Task {
       this.subtasks,
       this.startedAt = '',
       this.createdAt = '',
-      this.updatedAt = ''});
+      this.updatedAt = '',
+      this.pro = ''});
 
   Task.fromJson(Map<String, dynamic> json) {
     id = json['id'] ?? -1;
@@ -81,5 +83,6 @@ class Task {
     startedAt = json['started_at'] ?? '';
     createdAt = json['created_at'] ?? '';
     updatedAt = json['updated_at'] ?? '';
+    pro = json['pro'] ?? '';
   }
 }

@@ -62,6 +62,9 @@ class SettingCubit extends Cubit<SettingState> {
           response =
               await _catRepo.getCategoryListR(search: search ?? '', page: page);
           break;
+        case SettingType.pro:
+          response = await _repo.getProListR(page: page, search: search ?? '');
+          break;
         default:
       }
 

@@ -190,27 +190,33 @@ class _TaskDetailScreen extends HookWidget {
                           .scrollVertical(
                               physics: const AlwaysScrollableScrollPhysics())
                           .expand(),
-                      BlocBuilder<ScreenIndexCubit, ScreenIndexState>(
-                        builder: (context, state) {
-                          switch (cubit.state.index) {
-                            case 0:
-                              return _ButtonTaskWidget(
-                                subtasks: tCubit.state.task.subtasks!,
-                                taskUuid: taskUuid,
-                                taskName: tCubit.state.task.moldName,
-                              );
-                            case 1:
-                              return _ButtonNotesWidget(
-                                subtasks: tCubit.state.task.subtasks!,
-                                taskUuid: taskUuid,
-                                taskName: tCubit.state.task.moldName,
-                                taskNote: tCubit.state.task.note,
-                              );
-                            default:
-                              return Container();
-                          }
-                        },
-                      ),
+                          BlocBuilder<UserCubit, UserState>(
+  builder: (context, userState) {
+    return BlocBuilder<ScreenIndexCubit, ScreenIndexState>(
+      builder: (context, screenState) {
+        switch (screenState.index) {
+          case 0:
+            return _ButtonTaskWidget(
+              subtasks: tCubit.state.task.subtasks!,
+              taskUuid: taskUuid,
+              taskName: tCubit.state.task.moldName,
+              userId: uCubit.state.user!.id,
+            );
+          case 1:
+            return _ButtonNotesWidget(
+              subtasks: tCubit.state.task.subtasks!,
+              taskUuid: taskUuid,
+              taskName: tCubit.state.task.moldName,
+              taskNote: tCubit.state.task.note,
+            );
+          default:
+            return Container();
+        }
+      },
+    );
+  },
+),
+
                     ]);
                   default:
                     return Container();

@@ -60,6 +60,7 @@ class _AddTaskScreen extends HookWidget {
     final machineC = useTextEditingController();
     final dateC = useTextEditingController();
     final timeC = useTextEditingController();
+    final proC = useTextEditingController();
 
     dateC.text = DateFormat('EEEE, dd MMM yyyy', 'id').format(dateTime);
 
@@ -149,6 +150,41 @@ class _AddTaskScreen extends HookWidget {
                 textInputType: TextInputType.name,
                 label: 'Pilih molding',
                 hint: 'Pilih molding',
+              ),
+              24.heightBox,
+              CustomTextField(
+                onTap: () {
+                  showModalBottomSheet(
+                      isScrollControlled: true,
+                      useSafeArea: true,
+                      backgroundColor: Colors.transparent,
+                      context: context,
+                      builder: (context) {
+                        return const TaskSettingListWidget(
+                                settingType: SettingType.pro)
+                            .box
+                            .height(context.screenHeight - 80)
+                            .color(CustomColor.background)
+                            .topRounded(value: 24)
+                            .make();
+                      }).then((value) {
+                    if (value != null) {
+                      proC.text = value['name'];
+                      cubit.addPro(value['name']);
+                    }
+                  });
+                },
+                controller: proC,
+                suffixIcon: const Icon(
+                  Boxicons.bx_chevron_down,
+                  size: 20,
+                  color: CustomColor.neutral600,
+                ),
+                readOnly: true,
+                onChange: (val) {},
+                textInputType: TextInputType.name,
+                label: 'Pilih Production Order',
+                hint: 'Pilih Production Order',
               ),
               24.heightBox,
               CustomTextField(
@@ -259,7 +295,7 @@ class _AddTaskScreen extends HookWidget {
                 hint: 'Waktu mulai',
               ),
               16.heightBox,
-              'Kategory'.text.textStyle(CustomTextStyle.titleMedium).make(),
+              'Kategori'.text.textStyle(CustomTextStyle.titleMedium).make(),
               BlocBuilder<CategoryCubit, CategoryState>(
                 builder: (context, state) {
                   switch (state.status) {

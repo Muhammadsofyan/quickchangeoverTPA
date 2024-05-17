@@ -43,9 +43,9 @@ class _PreparationDialogWidget extends HookWidget {
         case 'mekanik_robot':
           checkNames = ['Jig robot'];
           break;
-        case 'operator_bahan':
-          checkNames = ['Material ready', 'Pemanasan bahan'];
-          break;
+        //case 'operator_bahan':
+        //  checkNames = ['Material ready', 'Pemanasan bahan'];
+        //  break;
         default:
           checkNames = ['Semua checking selesai'];
       }

@@ -19,13 +19,15 @@ final class AddTaskState extends Equatable {
     DateTime? dateTime,
     int? machine,
     int? category,
+    String? pro,
   })  : mold = mold ?? -1,
         item = item ?? -1,
         date = date ?? '',
         dateTime = dateTime ?? DateTime.now(),
         time = time ?? '',
         machine = machine ?? -1,
-        category = category ?? 1;
+        category = category ?? 1,
+        pro = pro ?? '';
 
   final AddTaskStatus status;
   final int mold;
@@ -35,6 +37,7 @@ final class AddTaskState extends Equatable {
   final DateTime dateTime;
   final int machine;
   final int category;
+  final String pro;
 
   AddTaskState copyWith({
     AddTaskStatus? status,
@@ -45,6 +48,7 @@ final class AddTaskState extends Equatable {
     DateTime? dateTime,
     int? machine,
     int? category,
+    String? pro,
   }) {
     return AddTaskState(
       status: status ?? this.status,
@@ -55,10 +59,11 @@ final class AddTaskState extends Equatable {
       time: time ?? this.time,
       machine: machine ?? this.machine,
       category: category ?? this.category,
+      pro: pro ?? this.pro
     );
   }
 
   @override
   List<Object> get props =>
-      [status, mold, item, date, dateTime, time, machine, category];
+      [status, mold, item, date, dateTime, time, machine, category, pro];
 }

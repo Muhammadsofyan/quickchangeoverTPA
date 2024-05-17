@@ -56,6 +56,7 @@ class _FutureTaskScreen extends HookWidget {
     final uCubit = context.read<UserCubit>();
     final now = DateTime.now();
     bool isAdmin = false;
+    String? selectedCategory; 
 
     final isLoadMore = useState(false);
     ScrollController scrollC = useScrollControllerLoadMore(
@@ -66,10 +67,10 @@ class _FutureTaskScreen extends HookWidget {
     useEffect(() {
       final tomorrow = DateTime(now.year, now.month, now.day + 1);
       cubit.initialDate(tomorrow);
-      tCubit.initialLoad(dateTime: tomorrow);
+      tCubit.initialLoad(dateTime: tomorrow, category: selectedCategory);  // Modified to include category
       uCubit.checkUser();
       return;
-    }, [cubit, tCubit, uCubit]);
+    }, [cubit, tCubit, uCubit, selectedCategory]);
 
     return Scaffold(
       backgroundColor: CustomColor.blue50,
@@ -111,6 +112,28 @@ class _FutureTaskScreen extends HookWidget {
               .color(CustomColor.text)
               .make()
               .p16(),
+              Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+              DropdownButton<String>(
+            value: selectedCategory,
+            hint: Text('Category: ${tCubit.selectedCategory ?? "All"}'),
+            items: ['All', 'Change Over BP', 'Change Over Premium']  // Use actual categories
+                .map((String value) {
+              return DropdownMenuItem<String>(
+                value: value,
+                child: Text(value),
+              );
+            }).toList(),
+            onChanged: (value) {
+              selectedCategory = value;
+              tCubit.initialLoad(dateTime: cubit.state.chosenDate, category: value);  // Reload tasks based on the selected category
+            },
+          ),
+          ],
+        ),
+              ),
           VStack([
             16.heightBox,
             MultiBlocListener(

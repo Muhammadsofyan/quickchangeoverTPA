@@ -7,7 +7,8 @@
     <application
         android:label="Quick Change Over"
         android:name="${applicationName}"
-        android:icon="@mipmap/quick_change_over">
+        android:icon="@mipmap/quick_change_over"
+        android:usesCleartextTraffic="true">
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -27,6 +28,8 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
         <service

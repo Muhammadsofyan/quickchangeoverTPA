@@ -75,7 +75,7 @@ class _LoginScreen extends HookWidget {
                 .textStyle(CustomTextStyle.headlineSmall)
                 .make(),
             8.heightBox,
-            'Masukkan email dan kata sandi Anda untuk melanjutkan'
+            'Masukkan NIK dan kata sandi Anda untuk melanjutkan'
                 .text
                 .textStyle(CustomTextStyle.bodyMedium)
                 .color(CustomColor.neutral400)
@@ -85,9 +85,9 @@ class _LoginScreen extends HookWidget {
                 controller: emailC,
                 onTap: () {},
                 onChange: (_) {},
-                textInputType: TextInputType.emailAddress,
-                label: 'Email',
-                hint: 'Masukkan email anda'),
+                textInputType: TextInputType.text,
+                label: 'NIK',
+                hint: 'Masukkan NIK anda'),
             32.heightBox,
             BlocConsumer<PasswordCubit, PasswordState>(
               listener: (context, state) {},

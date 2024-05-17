@@ -60,6 +60,9 @@ class _TaskSettingListWidget extends HookWidget {
       case SettingType.category:
         type = 'category';
         break;
+      case SettingType.pro:
+        type = 'Production Order';
+        break;
     }
 
     useEffect(() {
@@ -122,19 +125,31 @@ class _TaskSettingListWidget extends HookWidget {
                   controller: scrollC,
                   itemBuilder: (context, index) {
                     return TextButton(
-                        isSemanticButton: false,
-                        style: TextButton.styleFrom(
+                          isSemanticButton: false,
+                          style: TextButton.styleFrom(
                             textStyle: CustomTextStyle.bodyLarge,
                             backgroundColor: CustomColor.background,
                             foregroundColor: CustomColor.neutral900,
-                            alignment: Alignment.centerLeft),
-                        onPressed: () {
-                          GoRouter.of(context).pop({
-                            'name': state.settingList[index].name,
-                            'id': state.settingList[index].id
-                          });
-                        },
-                        child: Text(state.settingList[index].name));
+                            alignment: Alignment.centerLeft,
+                          ),
+                          onPressed: () {
+                            String settingName;
+                            if (settingType == SettingType.pro) {
+                              settingName = state.settingList[index].po_name; // Assuming 'po_name' is the field name for Production Order
+                            } else {
+                              settingName = state.settingList[index].name;
+                            }
+                            GoRouter.of(context).pop({
+                              'name': settingName,
+                              'id': state.settingList[index].id,
+                            });
+                          },
+                          child: Text(
+                            settingType == SettingType.pro
+                                ? state.settingList[index].po_name // Assuming 'po_name' is the field name for Production Order
+                                : state.settingList[index].name,
+                          ),
+                        );
                   },
                 );
             }

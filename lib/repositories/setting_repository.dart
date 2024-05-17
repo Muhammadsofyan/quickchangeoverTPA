@@ -65,6 +65,27 @@ class SettingRepository extends BaseRepository {
     return response;
   }
 
+  Future<BaseResponse> getProListR(
+      {required String search, required int page}) async {
+    final response = await fetch(kApiPro, queryParameters: {
+      'search': search,
+      'page': page,
+    });
+
+    if (response.statusCode == 200) {
+      final List<Setting> data =
+          List.from(response.data).map((e) => Setting.fromJson(e)).toList();
+
+      return BaseResponse(
+        statusCode: response.statusCode,
+        data: data,
+      );
+    }
+
+    return response;
+  }
+
+
   Future<BaseResponse> editItemR(
       {required String itemUuid, required String name}) async {
     final response =

@@ -24,6 +24,7 @@ const String kApiCategory = '/api/task_categories';
 const String kApiItem = '/api/items';
 const String kApiMold = '/api/molds';
 const String kApiMachine = '/api/machines';
+const String kApiPro = '/api/pros';
 
 //User
 const String kApiUser = '/api/users';

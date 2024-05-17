@@ -74,9 +74,9 @@ class _AddUserSheetWidget extends HookWidget {
             onChange: (value) {
               uCubit.addEmail(emailController.text);
             },
-            textInputType: TextInputType.emailAddress,
-            label: 'Email',
-            hint: 'Masukkan email'),
+            textInputType: TextInputType.name,
+            label: 'NIK',
+            hint: 'Masukkan NIK'),
         24.heightBox,
         BlocBuilder<PasswordCubit, PasswordState>(
           builder: (context, state) {
