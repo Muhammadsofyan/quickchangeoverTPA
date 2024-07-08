@@ -4,12 +4,16 @@ import 'package:http/http.dart' as http;
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:quick_change_over/modules/settings/cubit/user_cubit.dart';
+import 'package:mqtt_client/mqtt_client.dart';
+import 'package:mqtt_client/mqtt_server_client.dart';
 import 'package:quick_change_over/utils/custom_toast.dart';
 import 'package:quick_change_over/widgets/logout_widget.dart';
+import 'package:nfc_manager/nfc_manager.dart';
 
 // Global variables to persist WebViewController and URL
 WebViewController? _globalWebViewController;
 String? _globalInstanceUrl;
+MqttServerClient? _mqttClient;
 
 class eShopFloorScreen extends StatelessWidget {
   const eShopFloorScreen({Key? key}) : super(key: key);
@@ -60,13 +64,13 @@ class _eShopFloorScreenState extends State<_eShopFloorScreen> with AutomaticKeep
         final email = state.user?.email;
 
         final response = await http.post(
-          // Uri.parse('http://techpack-iot.duckdns.org:1880/api/Login'),
-          Uri.parse('http://10.192.9.11:1880/api/Login'),
+          Uri.parse('http://techpack-iot.duckdns.org:1880/api/Login'),
           body: jsonEncode({'username': email}),
           headers: {'Content-Type': 'application/json'},
         );
 
         if (response.statusCode == 200) {
+          _startNFCReading(email); // Pass email to NFC reading function
           final responseData = jsonDecode(response.body);
           final instanceUrl = responseData['instance'];
 
@@ -79,7 +83,7 @@ class _eShopFloorScreenState extends State<_eShopFloorScreen> with AutomaticKeep
             }
             _isWebViewLoaded = true;
           } else {
-            CustomToast.showToastError('All instance occupied');
+            CustomToast.showToastError('All instances are occupied');
           }
         } else {
           final responseData = jsonDecode(response.body);
@@ -89,6 +93,54 @@ class _eShopFloorScreenState extends State<_eShopFloorScreen> with AutomaticKeep
     } catch (error) {
       print(error);
     }
+  }
+
+  Future<void> _startNFCReading(String? email) async {
+    final client = MqttServerClient('techpack-iot.duckdns.org', ''); // DEV
+    final pubTopic = 'rfid/$email'; // Dynamically set MQTT topic
+    final builder = MqttClientPayloadBuilder();
+
+    // MQTT Client setup
+    client.logging(on: true);
+    client.setProtocolV311();
+    client.port = 1883;
+    client.keepAlivePeriod = 20;
+    client.onDisconnected = _onDisconnected;
+    client.onConnected = _onConnected;
+
+    try {
+      await client.connect();
+      bool isAvailable = await NfcManager.instance.isAvailable();
+
+      if (isAvailable) {
+        NfcManager.instance.startSession(
+          onDiscovered: (NfcTag tag) async {
+            print('${tag.data}');
+
+            List<int> identifier = tag.data['isodep']['identifier'];
+            String identifierString = identifier.map((i) => i.toString()).join();
+            // CustomToast.showToastError('$identifierString');
+            print('$identifierString');
+
+            builder.clear();
+            builder.addString(identifierString);
+            client.publishMessage(pubTopic, MqttQos.exactlyOnce, builder.payload!);
+          },
+        );
+      } else {
+        CustomToast.showToastError('NFC not available.');
+      }
+    } catch (e) {
+      CustomToast.showToastError('Error reading NFC: $e');
+    }
+  }
+
+  void _onDisconnected() {
+    print('MQTT Client Disconnected');
+  }
+
+  void _onConnected() {
+    print('MQTT Client Connected');
   }
 
   @override

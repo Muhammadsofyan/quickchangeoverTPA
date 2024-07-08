@@ -62,8 +62,8 @@ class MqttRepository {
   @pragma('vm:entry-point')
   static Future<int> setMqtt(ServiceInstance serviceInstance) async {
     // final client = MqttServerClient('127.0.0.1', '');
-     final client = MqttServerClient('10.192.9.11', '');
-    // final client = MqttServerClient('techpack-iot.duckdns.org', ''); // DEV
+     //final client = MqttServerClient('10.192.9.11', '');
+    final client = MqttServerClient('techpack-iot.duckdns.org', ''); // DEV
 
     final dir = await getApplicationDocumentsDirectory();
     Hive.registerAdapter(UserAdapter());
