@@ -72,8 +72,8 @@ class _eShopFloorScreenState extends State<_eShopFloorScreen> with AutomaticKeep
         if (response.statusCode == 200) {
           _startNFCReading(email); // Pass email to NFC reading function
           final responseData = jsonDecode(response.body);
-          // final instanceUrl = responseData['instance'];
-          final instanceUrl = 'http://192.168.227.136:3000';
+          final instanceUrl = responseData['instance'];
+          // final instanceUrl = 'http://192.168.227.136:3000';
 
           if (instanceUrl != null) {
             setState(() {
@@ -123,8 +123,8 @@ class _eShopFloorScreenState extends State<_eShopFloorScreen> with AutomaticKeep
 
             List<int> identifier = tag.data['isodep']['identifier'];
             String identifierString = identifier.map((i) => i.toString()).join();
-            CustomToast.showToastError('RFID Detected');
             print('$identifierString');
+            CustomToast.showToastError('RFID Detected');
 
             builder.clear();
             builder.addString(identifierString);
