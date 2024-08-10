@@ -64,7 +64,7 @@ class _eShopFloorScreenState extends State<_eShopFloorScreen> with AutomaticKeep
         final email = state.user?.email;
 
         final response = await http.post(
-          Uri.parse('http://techpack-iot.duckdns.org:1880/api/Login'),
+          Uri.parse('http://192.168.227.136:1880/api/Login'),
           body: jsonEncode({'username': email}),
           headers: {'Content-Type': 'application/json'},
         );
@@ -72,7 +72,8 @@ class _eShopFloorScreenState extends State<_eShopFloorScreen> with AutomaticKeep
         if (response.statusCode == 200) {
           _startNFCReading(email); // Pass email to NFC reading function
           final responseData = jsonDecode(response.body);
-          final instanceUrl = responseData['instance'];
+          // final instanceUrl = responseData['instance'];
+          final instanceUrl = 'http://192.168.227.136:3000';
 
           if (instanceUrl != null) {
             setState(() {
@@ -97,10 +98,13 @@ class _eShopFloorScreenState extends State<_eShopFloorScreen> with AutomaticKeep
 
   Future<void> _startNFCReading(String? email) async {
     final client = MqttServerClient('techpack-iot.duckdns.org', ''); // DEV
+    
+    // final client = MqttServerClient('192.168.227.136', ''); // DEV
     final pubTopic = 'rfid/$email'; // Dynamically set MQTT topic
     final builder = MqttClientPayloadBuilder();
-
+    
     // MQTT Client setup
+    // client.useWebSocket = true;
     client.logging(on: true);
     client.setProtocolV311();
     client.port = 1883;
@@ -119,7 +123,7 @@ class _eShopFloorScreenState extends State<_eShopFloorScreen> with AutomaticKeep
 
             List<int> identifier = tag.data['isodep']['identifier'];
             String identifierString = identifier.map((i) => i.toString()).join();
-            // CustomToast.showToastError('$identifierString');
+            CustomToast.showToastError('RFID Detected');
             print('$identifierString');
 
             builder.clear();
