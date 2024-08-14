@@ -38,8 +38,9 @@ class _eShopFloorScreen extends StatefulWidget {
   _eShopFloorScreenState createState() => _eShopFloorScreenState();
 }
 
-class _eShopFloorScreenState extends State<_eShopFloorScreen> with AutomaticKeepAliveClientMixin {
+class _eShopFloorScreenState extends State<_eShopFloorScreen> with AutomaticKeepAliveClientMixin, WidgetsBindingObserver {
   bool _isWebViewLoaded = false;
+  String? _email;
 
   @override
   bool get wantKeepAlive => true;
@@ -47,10 +48,29 @@ class _eShopFloorScreenState extends State<_eShopFloorScreen> with AutomaticKeep
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     if (_globalWebViewController == null || _globalInstanceUrl == null) {
       _authenticateUser();
     } else {
       _isWebViewLoaded = true;
+      if (_email != null) {
+        _startNFCReading(_email);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      if (_email != null) {
+        _startNFCReading(_email);
+      }
     }
   }
 
@@ -62,9 +82,13 @@ class _eShopFloorScreenState extends State<_eShopFloorScreen> with AutomaticKeep
       final state = cubit.state;
       if (state.userStatus == UserStatus.success) {
         final email = state.user?.email;
+        _email = email;
 
         final response = await http.post(
+          // Uri.parse('https://login.dzuliot.my.id/api/Login'),
           Uri.parse('http://192.168.227.136:1880/api/Login'),
+          
+          // Uri.parse('http://dmksrv02:443/nodered1/api/Login'),
           body: jsonEncode({'username': email}),
           headers: {'Content-Type': 'application/json'},
         );
@@ -73,7 +97,6 @@ class _eShopFloorScreenState extends State<_eShopFloorScreen> with AutomaticKeep
           _startNFCReading(email); // Pass email to NFC reading function
           final responseData = jsonDecode(response.body);
           final instanceUrl = responseData['instance'];
-          // final instanceUrl = 'http://192.168.227.136:3000';
 
           if (instanceUrl != null) {
             setState(() {
@@ -92,43 +115,68 @@ class _eShopFloorScreenState extends State<_eShopFloorScreen> with AutomaticKeep
         }
       }
     } catch (error) {
+      CustomToast.showToastError(error.toString());
       print(error);
     }
   }
 
   Future<void> _startNFCReading(String? email) async {
-    final client = MqttServerClient('techpack-iot.duckdns.org', ''); // DEV
-    
-    // final client = MqttServerClient('192.168.227.136', ''); // DEV
-    final pubTopic = 'rfid/$email'; // Dynamically set MQTT topic
-    final builder = MqttClientPayloadBuilder();
-    
-    // MQTT Client setup
-    // client.useWebSocket = true;
-    client.logging(on: true);
-    client.setProtocolV311();
-    client.port = 1883;
-    client.keepAlivePeriod = 20;
-    client.onDisconnected = _onDisconnected;
-    client.onConnected = _onConnected;
+    final cubit = context.read<UserCubit>();
+      await cubit.checkUser();
+
+      final state = cubit.state;
+      if (state.userStatus == UserStatus.success) {
+        final email = state.user?.email;
+        _email = email;}
+    // final client = MqttServerClient('techpack-iot.duckdns.org', ''); // DEV
+    // // final client = MqttServerClient('dmksrv02', ''); // DEV
+
+    // final pubTopic = 'rfid/$email'; // Dynamically set MQTT topic
+    // final builder = MqttClientPayloadBuilder();
+
+    // // MQTT Client setup
+    // client.logging(on: true);
+    // client.setProtocolV311();
+    // client.port = 1883;
+    // client.keepAlivePeriod = 20;
+    // client.onDisconnected = _onDisconnected;
+    // client.onConnected = _onConnected;
+
 
     try {
-      await client.connect();
+      // await client.connect();
       bool isAvailable = await NfcManager.instance.isAvailable();
 
       if (isAvailable) {
         NfcManager.instance.startSession(
           onDiscovered: (NfcTag tag) async {
             print('${tag.data}');
+            List<int> identifier = tag.data['nfca']['identifier'];
 
-            List<int> identifier = tag.data['isodep']['identifier'];
-            String identifierString = identifier.map((i) => i.toString()).join();
-            print('$identifierString');
+            // Convert identifier bytes to a single decimal number (little-endian)
+            int identifierValue = 0;
+            for (int i = 0; i < identifier.length; i++) {
+              identifierValue |= identifier[i] << (i * 8);
+            }
+
+            String identifierString = identifierValue.toString();
             CustomToast.showToastError('RFID Detected');
-
-            builder.clear();
-            builder.addString(identifierString);
-            client.publishMessage(pubTopic, MqttQos.exactlyOnce, builder.payload!);
+            
+            // builder.clear();
+            // builder.addString(identifierString);
+            // client.publishMessage(pubTopic, MqttQos.exactlyOnce, builder.payload!);
+            final response = await http.post(
+                  Uri.parse('https://login.dzuliot.my.id/api/RFID'),
+                  // Uri.parse('http://dmksrv02:443/nodered1/api/Login'),
+                  body: jsonEncode({'username': email, 'rfid':identifierString}),
+                  headers: {'Content-Type': 'application/json'},
+                );
+            if (response.statusCode == 200) {
+                CustomToast.showToastError('RFID data successfully sent');
+                } else {
+                  CustomToast.showToastError('RFID data failed to sent. Please try again');
+                }
+          
           },
         );
       } else {
@@ -139,13 +187,13 @@ class _eShopFloorScreenState extends State<_eShopFloorScreen> with AutomaticKeep
     }
   }
 
-  void _onDisconnected() {
-    print('MQTT Client Disconnected');
-  }
+  // void _onDisconnected() {
+  //   print('MQTT Client Disconnected');
+  // }
 
-  void _onConnected() {
-    print('MQTT Client Connected');
-  }
+  // void _onConnected() {
+  //   print('MQTT Client Connected');
+  // }
 
   @override
   Widget build(BuildContext context) {
