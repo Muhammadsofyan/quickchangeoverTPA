@@ -61,7 +61,7 @@ class _BottomNavigatorPage extends HookWidget {
       const SettingScreen(),
       PageStorage(
         bucket: bucket,
-        child: const eShopFloorScreen(),
+        child: const EShopFloorScreen(),
       ),
       const _ScreenLoadingPage(),
     ]);

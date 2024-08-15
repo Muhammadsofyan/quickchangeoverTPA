@@ -119,7 +119,7 @@ class _FutureTaskScreen extends HookWidget {
               DropdownButton<String>(
             value: selectedCategory,
             hint: Text('Category: ${tCubit.selectedCategory ?? "All"}'),
-            items: ['All', 'Change Over BP', 'Change Over Premium']  // Use actual categories
+            items: ['All', 'Change Over BP', 'Change Over Premium', 'Change Over Lean']  // Use actual categories
                 .map((String value) {
               return DropdownMenuItem<String>(
                 value: value,

@@ -94,7 +94,7 @@ class _HistoryScreen extends HookWidget {
     isExpanded: true, // This ensures the dropdown's inner content is horizontally aligned
     value: selectedCategory.value,
     hint: Text('Category: ${selectedCategory.value ?? "All"}', textAlign: TextAlign.center),
-    items: ['All', 'Change Over BP', 'Change Over Premium'] // Replace with actual categories
+    items: ['All', 'Change Over BP', 'Change Over Premium', 'Change Over Lean'] // Replace with actual categories
         .map((String value) {
       return DropdownMenuItem<String>(
         value: value,

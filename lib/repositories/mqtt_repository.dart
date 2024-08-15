@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:vibration/vibration.dart';
 import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get_it/get_it.dart';
@@ -11,12 +12,14 @@ import 'package:mqtt_client/mqtt_server_client.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:quick_change_over/models/user.dart';
 import 'package:quick_change_over/utils/custom_toast.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import '../utils/constant.dart';
 
 class MqttRepository {
+  
   var pongCount = 0; // Pong counter
-
+  
   /// Create a [AndroidNotificationChannel] for heads up notifications
   static AndroidNotificationChannel androidChannel = AndroidNotificationChannel(
     'high_importance_channel', // id
@@ -26,10 +29,25 @@ class MqttRepository {
     enableVibration: true,
     playSound: true,
     enableLights: true,
+    
   );
 
   Future<int> setupMqtt() async {
     final service = GetIt.I<FlutterBackgroundService>();
+      FlutterLocalNotificationsPlugin().resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.requestNotificationsPermission();
+    //     if (Platform.isAndroid) {
+    //   var status = await Permission.notification.status;
+    //   if (status.isDenied) {
+    //     // We didn't ask for permission yet or the permission has been denied before but not permanently.
+    //     status = await Permission.notification.request();
+    //   }
+      
+    //   if (status.isPermanentlyDenied) {
+    //     // If permission is permanently denied, open the app settings to let the user enable it manually.
+    //     openAppSettings();
+    //     return 0; // Exit early if permission is denied.
+    //   }
+    // }
     try {
       if (await service.isRunning()) {
         service.invoke('refresh');
@@ -45,8 +63,7 @@ class MqttRepository {
               autoStartOnBoot: true,
               isForegroundMode: true,
 
-              notificationChannelId: androidChannel
-                  .id, // this must match with notification channel you created above.
+              notificationChannelId: androidChannel.id,
               initialNotificationTitle: 'Quick Change Over',
               initialNotificationContent: 'Sistem notifikasi aktif',
             ));
@@ -61,9 +78,9 @@ class MqttRepository {
 
   @pragma('vm:entry-point')
   static Future<int> setMqtt(ServiceInstance serviceInstance) async {
-    // final client = MqttServerClient('127.0.0.1', '');
-     //final client = MqttServerClient('10.192.9.11', '');
     final client = MqttServerClient('techpack-iot.duckdns.org', ''); // DEV
+    // final client = MqttServerClient('dmksrv02', ''); // PRD
+
 
     final dir = await getApplicationDocumentsDirectory();
     Hive.registerAdapter(UserAdapter());
@@ -96,17 +113,6 @@ class MqttRepository {
       }
     });
 
-    /// A websocket URL must start with ws:// or wss:// or Dart will throw an exception, consult your websocket MQTT broker
-    /// for details.
-    /// To use websockets add the following lines -:
-    /// client.useWebSocket = true;
-    /// client.port = 80;  ( or whatever your WS port is)
-    /// There is also an alternate websocket implementation for specialist use, see useAlternateWebSocketImplementation
-    /// Note do not set the secure flag if you are using wss, the secure flags is for TCP sockets only.
-    /// You can also supply your own websocket protocol list or disable this feature using the websocketProtocols
-    /// setter, read the API docs for further details here, the vast majority of brokers will support the client default
-    /// list so in most cases you can ignore this.
-
     /// Set logging on if needed, defaults to off
     client.logging(on: true);
 
@@ -115,7 +121,7 @@ class MqttRepository {
     client.port = 1883;
 
     /// If you intend to use a keep alive you must set it here otherwise keep alive will be disabled.
-    client.keepAlivePeriod = 20;
+    client.keepAlivePeriod = 60;
 
     /// The connection timeout period can be set if needed, the default is 5 seconds.
     client.connectTimeoutPeriod = 8000; // milliseconds
@@ -141,6 +147,7 @@ class MqttRepository {
             android: AndroidNotificationDetails(
               androidChannel.id,
               androidChannel.name,
+              ongoing: true, // Makes the notification sticky
               // androidChannel.description,
             ),
           ),
@@ -159,15 +166,9 @@ class MqttRepository {
     /// Add the successful connection callback
     client.onConnected = onConnected;
 
-    /// Add a subscribed callback, there is also an unsubscribed callback if you need it.
-    /// You can add these before connection or change them dynamically after connection if
-    /// you wish. There is also an onSubscribeFail callback for failed subscriptions, these
-    /// can fail either because you have tried to subscribe to an invalid topic or the broker
     /// rejects the subscribe request.
     client.onSubscribed = onSubscribed;
 
-    /// Set a ping received callback if needed, called whenever a ping response(pong) is received
-    /// from the broker.
     client.pongCallback = pong;
 
     /// Create a connection message to use or use the default one. The default one sets the
@@ -183,9 +184,6 @@ class MqttRepository {
 
     client.connectionMessage = connMess;
 
-    /// Connect the client, any errors here are communicated by raising of the appropriate exception. Note
-    /// in some circumstances the broker will just disconnect us, see the spec about this, we however will
-    /// never send malformed messages.
     try {
       await client.connect();
     } on NoConnectionException catch (e) {
@@ -229,7 +227,6 @@ class MqttRepository {
     client.updates!.listen((List<MqttReceivedMessage<MqttMessage?>>? c) {
       final recMess = c![0].payload as MqttPublishMessage;
       final pt = MqttPublishPayload.bytesToStringAsString(recMess.payload.message);
-      final ptx = pt.toString();
 
 
       String topic = c[0].topic;
@@ -237,6 +234,7 @@ class MqttRepository {
       // Apply different logic based on the topic
       if (topic == "qco/$topicC") {
         final message = Map<String, String>.from(json.decode(pt));
+        final bodymsg = message['body'];
 
         // Logic for topic1
         // Show notification or perform other actions
@@ -248,9 +246,13 @@ class MqttRepository {
             android: AndroidNotificationDetails(
               androidChannel.id,
               androidChannel.name,
+              ongoing: true, // Makes the notification sticky
             ),
           ),
         );
+        CustomToast.showToastSuccess('$bodymsg');
+        Vibration.vibrate(pattern: [500, 1000, 500, 2000], intensities: [1, 255]);
+
       } else if (topic == "handheld/alert/$topic2C") {
         FlutterLocalNotificationsPlugin().show(
           recMess.payload.hashCode,
@@ -260,68 +262,19 @@ class MqttRepository {
             android: AndroidNotificationDetails(
               androidChannel.id,
               androidChannel.name,
+              ongoing: true, // Makes the notification sticky
               ),
             ),
           );
-      } else {
-          final message = Map<String, String>.from(json.decode(pt));
+        CustomToast.showToastSuccess(pt);
+        Vibration.vibrate(pattern: [500, 1000, 500, 2000], intensities: [1, 255]);
 
-          FlutterLocalNotificationsPlugin().show(
-          recMess.payload.hashCode,
-          message['title'],
-          message['body'],
-          NotificationDetails(
-            android: AndroidNotificationDetails(
-              androidChannel.id,
-              androidChannel.name,
-            ),
-          ),
-        );
-      }
 
+      } 
       print('EXAMPLE::Change notification:: topic is <$topic>, payload is <-- $pt -->');
       print('');
     });
 
-
-    /// The client has a change notifier object(see the Observable class) which we then listen to to get
-    /// notifications of published updates to each subscribed topic.
-
-    /// If needed you can listen for published messages that have completed the publishing
-    /// handshake which is Qos dependant. Any message received on this stream has completed its
-    /// publishing handshake with the broker.
-    // client.published!.listen((MqttPublishMessage message) {
-    //   print(
-    //       'EXAMPLE::Published notification:: topic is ${message.variableHeader!.topicName}, with Qos ${message.header!.qos}');
-    // });
-
-    /// Lets publish to our topic
-    /// Use the payload builder rather than a raw buffer
-    /// Our known topic to publish to
-    // const pubTopic = 'Dart/Mqtt_client/testtopic';
-    // final builder = MqttClientPayloadBuilder();
-    // builder.addString('Hello from mqtt_client');
-
-    /// Subscribe to it
-    // print('EXAMPLE::Subscribing to the Dart/Mqtt_client/testtopic topic');
-    // client.subscribe(pubTopic, MqttQos.exactlyOnce);
-
-    /// Publish it
-    // print('EXAMPLE::Publishing our topic');
-    // client.publishMessage(pubTopic, MqttQos.exactlyOnce, builder.payload!);
-
-    /// Ok, we will now sleep a while, in this gap you will see ping request/response
-    /// messages being exchanged by the keep alive mechanism.
-    // print('EXAMPLE::Sleeping....');
-    // await MqttUtilities.asyncSleep(60);
-
-    /// Finally, unsubscribe and exit gracefully
-    // print('EXAMPLE::Unsubscribing');
-    // client.unsubscribe(topic);
-
-    /// Wait for the unsubscribe message from the broker if you wish.
-    // await MqttUtilities.asyncSleep(2);
-    // client.disconnect();
     return 1;
   }
 

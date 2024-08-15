@@ -124,7 +124,7 @@ class _HomeScreen extends HookWidget {
             DropdownButton<String>(
               value: selectedCategory,
               hint: Text('Category: ${context.watch<TaskCubit>().selectedCategory ?? "All"}'),
-              items: ['All', 'Change Over BP', 'Change Over Premium'] // Replace with actual categories
+              items: ['All', 'Change Over BP', 'Change Over Premium', 'Change Over Lean'] // Replace with actual categories
                   .map((String value) {
                 return DropdownMenuItem<String>(
                   value: value,

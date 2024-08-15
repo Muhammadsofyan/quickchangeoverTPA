@@ -2,7 +2,6 @@ import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:quick_change_over/repositories/auth_repository.dart';
 import 'dart:convert';
-import '../../eshopfloor/eshopfloor_screen.dart';
 import 'package:http/http.dart' as http; // Import http library
 
 part 'logout_state.dart';
@@ -17,8 +16,9 @@ class LogoutCubit extends Cubit<LogoutState> {
     try {
       // final instanceUrl = context.watch<InstanceUrlBloc>().state;
       await http.post(
-              Uri.parse('http://10.192.9.11:1880/api/Logout'),
-              // Uri.parse('http://techpack-iot.duckdns.org:1880/api/Logout'),
+              Uri.parse('https://login.dzuliot.my.id/api/Logout'),
+              // Uri.parse('http://dmksrv02:443/nodered1/api/Logout'),
+              
               body: jsonEncode({'email': email}),
               headers: {'Content-Type': 'application/json'},
           );

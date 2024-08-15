@@ -9,6 +9,7 @@ import 'package:flutter_flavor/flutter_flavor.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:keep_screen_on/keep_screen_on.dart';
 
 import 'helpers/bloc_observer.dart';
 import 'my_app.dart';
@@ -54,4 +55,5 @@ void main() async {
     ),
     (error, stackTrace) => log(error.toString(), stackTrace: stackTrace),
   );
+  KeepScreenOn.turnOn();
 }

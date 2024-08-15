@@ -7,7 +7,6 @@ import 'package:quick_change_over/modules/settings/cubit/user_cubit.dart';
 import 'package:mqtt_client/mqtt_client.dart';
 import 'package:mqtt_client/mqtt_server_client.dart';
 import 'package:quick_change_over/utils/custom_toast.dart';
-import 'package:quick_change_over/widgets/logout_widget.dart';
 import 'package:nfc_manager/nfc_manager.dart';
 
 // Global variables to persist WebViewController and URL
@@ -15,8 +14,8 @@ WebViewController? _globalWebViewController;
 String? _globalInstanceUrl;
 MqttServerClient? _mqttClient;
 
-class eShopFloorScreen extends StatelessWidget {
-  const eShopFloorScreen({Key? key}) : super(key: key);
+class EShopFloorScreen extends StatelessWidget {
+  const EShopFloorScreen({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -26,19 +25,31 @@ class eShopFloorScreen extends StatelessWidget {
           create: (context) => UserCubit(),
         ),
       ],
-      child: const _eShopFloorScreen(),
+      child: const _EShopFloorScreen(),
     );
   }
 }
 
-class _eShopFloorScreen extends StatefulWidget {
-  const _eShopFloorScreen({Key? key}) : super(key: key);
+class _EShopFloorScreen extends StatefulWidget {
+  const _EShopFloorScreen({Key? key}) : super(key: key);
 
   @override
-  _eShopFloorScreenState createState() => _eShopFloorScreenState();
+  _EShopFloorScreenState createState() => _EShopFloorScreenState();
 }
 
-class _eShopFloorScreenState extends State<_eShopFloorScreen> with AutomaticKeepAliveClientMixin, WidgetsBindingObserver {
+class _EShopFloorScreenState extends State<_EShopFloorScreen> with AutomaticKeepAliveClientMixin, WidgetsBindingObserver {
+  @override
+void didChangeAppLifecycleState(AppLifecycleState state) {
+  if (state == AppLifecycleState.paused || state == AppLifecycleState.inactive) {
+    // NfcManager.instance.stopSession();
+    // CustomToast.showToastSuccess('Stop NFC');
+  } else if (state == AppLifecycleState.resumed) {
+    // _authenticateUser();
+    _startNFCReading(_email);
+  }
+}
+
+
   bool _isWebViewLoaded = false;
   String? _email;
 
@@ -55,7 +66,7 @@ class _eShopFloorScreenState extends State<_eShopFloorScreen> with AutomaticKeep
       _isWebViewLoaded = true;
       if (_email != null) {
         _startNFCReading(_email);
-      }
+      } 
     }
   }
 
@@ -65,14 +76,6 @@ class _eShopFloorScreenState extends State<_eShopFloorScreen> with AutomaticKeep
     super.dispose();
   }
 
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
-      if (_email != null) {
-        _startNFCReading(_email);
-      }
-    }
-  }
 
   Future<void> _authenticateUser() async {
     try {
@@ -85,9 +88,7 @@ class _eShopFloorScreenState extends State<_eShopFloorScreen> with AutomaticKeep
         _email = email;
 
         final response = await http.post(
-          // Uri.parse('https://login.dzuliot.my.id/api/Login'),
-          Uri.parse('http://192.168.227.136:1880/api/Login'),
-          
+          Uri.parse('https://login.dzuliot.my.id/api/Login'),          
           // Uri.parse('http://dmksrv02:443/nodered1/api/Login'),
           body: jsonEncode({'username': email}),
           headers: {'Content-Type': 'application/json'},
@@ -148,37 +149,37 @@ class _eShopFloorScreenState extends State<_eShopFloorScreen> with AutomaticKeep
       bool isAvailable = await NfcManager.instance.isAvailable();
 
       if (isAvailable) {
+        NfcManager.instance.stopSession();
         NfcManager.instance.startSession(
           onDiscovered: (NfcTag tag) async {
             print('${tag.data}');
             List<int> identifier = tag.data['nfca']['identifier'];
-
-            // Convert identifier bytes to a single decimal number (little-endian)
             int identifierValue = 0;
             for (int i = 0; i < identifier.length; i++) {
               identifierValue |= identifier[i] << (i * 8);
             }
 
             String identifierString = identifierValue.toString();
-            CustomToast.showToastError('RFID Detected');
+            CustomToast.showToastSuccess('RFID Detected');
             
             // builder.clear();
             // builder.addString(identifierString);
             // client.publishMessage(pubTopic, MqttQos.exactlyOnce, builder.payload!);
             final response = await http.post(
                   Uri.parse('https://login.dzuliot.my.id/api/RFID'),
-                  // Uri.parse('http://dmksrv02:443/nodered1/api/Login'),
+                  // Uri.parse('http://dmksrv02:443/nodered1/api/RFID'),
                   body: jsonEncode({'username': email, 'rfid':identifierString}),
                   headers: {'Content-Type': 'application/json'},
                 );
             if (response.statusCode == 200) {
-                CustomToast.showToastError('RFID data successfully sent');
+                // CustomToast.showToastError('RFID data successfully sent');
                 } else {
                   CustomToast.showToastError('RFID data failed to sent. Please try again');
                 }
           
           },
         );
+        // NfcManager.instance.stopSession();
       } else {
         CustomToast.showToastError('NFC not available.');
       }
