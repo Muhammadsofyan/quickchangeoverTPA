@@ -100,10 +100,19 @@ class MainRepository {
     );
 
     if (Platform.isAndroid) {
-      await GetIt.I<FlutterLocalNotificationsPlugin>()
-          .resolvePlatformSpecificImplementation<
-              AndroidFlutterLocalNotificationsPlugin>()!
-          .createNotificationChannel(androidChannel);
+     final androidPlugin = GetIt.I<FlutterLocalNotificationsPlugin>()
+        .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>();
+
+      if (androidPlugin != null) {
+        // Delete the existing channel if it exists
+        await androidPlugin.deleteNotificationChannel(androidChannel.id);
+        print('Notification channel deleted.');
+
+        // Recreate the notification channel
+        await androidPlugin.createNotificationChannel(androidChannel);
+        print('Notification channel recreated.');
+      }
     }
   }
 

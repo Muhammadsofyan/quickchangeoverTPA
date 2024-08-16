@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:vibration/vibration.dart';
@@ -12,7 +13,8 @@ import 'package:mqtt_client/mqtt_server_client.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:quick_change_over/models/user.dart';
 import 'package:quick_change_over/utils/custom_toast.dart';
-import 'package:permission_handler/permission_handler.dart';
+import 'package:audioplayers/audioplayers.dart';
+import 'package:clear_all_notifications/clear_all_notifications.dart';
 
 import '../utils/constant.dart';
 
@@ -21,7 +23,7 @@ class MqttRepository {
   var pongCount = 0; // Pong counter
   
   /// Create a [AndroidNotificationChannel] for heads up notifications
-  static AndroidNotificationChannel androidChannel = AndroidNotificationChannel(
+  static AndroidNotificationChannel androidChannel = const AndroidNotificationChannel(
     'high_importance_channel', // id
     'High Importance Notifications', // title
     // 'This channel is used for important notifications.', // description
@@ -32,22 +34,43 @@ class MqttRepository {
     
   );
 
+  Timer? _refreshTimer;
+  Future<void> setupNotificationChannel() async {
+  final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
+  
+  const AndroidNotificationChannel androidChannel = AndroidNotificationChannel(
+    'high_importance_channel', // id
+    'High Importance Notifications', // title
+    importance: Importance.max,
+    enableVibration: true,
+    playSound: true,
+    enableLights: true,
+  );
+
+  // Recreate the notification channel if it already exists
+  final List<AndroidNotificationChannel>? channels = await flutterLocalNotificationsPlugin
+      .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+      ?.getNotificationChannels();
+
+  if (channels?.any((channel) => channel.id == androidChannel.id) == true) {
+    await flutterLocalNotificationsPlugin
+        .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+        ?.deleteNotificationChannel(androidChannel.id);
+  }
+
+  await flutterLocalNotificationsPlugin
+      .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+      ?.createNotificationChannel(androidChannel);
+
+  await flutterLocalNotificationsPlugin.cancelAll();
+  
+}
+
   Future<int> setupMqtt() async {
     final service = GetIt.I<FlutterBackgroundService>();
       FlutterLocalNotificationsPlugin().resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.requestNotificationsPermission();
-    //     if (Platform.isAndroid) {
-    //   var status = await Permission.notification.status;
-    //   if (status.isDenied) {
-    //     // We didn't ask for permission yet or the permission has been denied before but not permanently.
-    //     status = await Permission.notification.request();
-    //   }
-      
-    //   if (status.isPermanentlyDenied) {
-    //     // If permission is permanently denied, open the app settings to let the user enable it manually.
-    //     openAppSettings();
-    //     return 0; // Exit early if permission is denied.
-    //   }
-    // }
+      await setupNotificationChannel();
+
     try {
       if (await service.isRunning()) {
         service.invoke('refresh');
@@ -69,17 +92,29 @@ class MqttRepository {
             ));
         // service.startService();
       }
+      _startPeriodicRefresh(service);
+
     } catch (e) {
       print(e);
     }
 
     return 1;
   }
+  void _startPeriodicRefresh(FlutterBackgroundService service) {
+    Timer.periodic(Duration(minutes: 1), (timer) async {
+      CustomToast.showToastSuccess('Refreshing service...');
+      await setupNotificationChannel();
+      await FlutterLocalNotificationsPlugin().cancelAll();
+      await ClearAllNotifications.clear();
+      setMqtt;
+    });
+  }
+
 
   @pragma('vm:entry-point')
   static Future<int> setMqtt(ServiceInstance serviceInstance) async {
-    final client = MqttServerClient('techpack-iot.duckdns.org', ''); // DEV
-    // final client = MqttServerClient('dmksrv02', ''); // PRD
+    // final client = MqttServerClient('techpack-iot.duckdns.org', ''); // DEV
+    final client = MqttServerClient('dmksrv02', ''); // PRD
 
 
     final dir = await getApplicationDocumentsDirectory();
@@ -235,6 +270,11 @@ class MqttRepository {
       if (topic == "qco/$topicC") {
         final message = Map<String, String>.from(json.decode(pt));
         final bodymsg = message['body'];
+        CustomToast.showToastSuccess('$bodymsg');
+        Vibration.vibrate(pattern: [500, 1000, 500, 2000], intensities: [1, 255]);
+        final player = AudioPlayer();
+        const alarmAudioPath = "sounds/alarm_pendek.mp3";
+        player.play(AssetSource(alarmAudioPath));
 
         // Logic for topic1
         // Show notification or perform other actions
@@ -250,10 +290,14 @@ class MqttRepository {
             ),
           ),
         );
-        CustomToast.showToastSuccess('$bodymsg');
-        Vibration.vibrate(pattern: [500, 1000, 500, 2000], intensities: [1, 255]);
+        
 
       } else if (topic == "handheld/alert/$topic2C") {
+        CustomToast.showToastSuccess(pt);
+        Vibration.vibrate(pattern: [500, 1000, 500, 2000], intensities: [1, 255]);
+        final player = AudioPlayer();
+        const alarmAudioPath = "sounds/alarm_pendek.mp3";
+        player.play(AssetSource(alarmAudioPath));
         FlutterLocalNotificationsPlugin().show(
           recMess.payload.hashCode,
           "eShopFloor", // Hardcoded title
@@ -266,8 +310,7 @@ class MqttRepository {
               ),
             ),
           );
-        CustomToast.showToastSuccess(pt);
-        Vibration.vibrate(pattern: [500, 1000, 500, 2000], intensities: [1, 255]);
+        
 
 
       } 

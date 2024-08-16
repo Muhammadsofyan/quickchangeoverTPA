@@ -10,6 +10,8 @@ environment:
   sdk: '>=3.1.1 <4.0.0'
 
 dependencies:
+  clear_all_notifications: ^1.0.0
+  audioplayers: ^6.0.0
   permission_handler: ^11.3.1
   vibration: ^1.8.4
   keep_screen_on: ^3.0.0
@@ -62,6 +64,7 @@ flutter:
   assets:
     - assets/icons/
     - assets/images/
+    - assets/sounds/
 
 flutter_launcher_icons:
   android: "quick_change_over"

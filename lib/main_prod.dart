@@ -35,7 +35,7 @@ void main() async {
     color: Colors.blue,
     location: BannerLocation.topStart,
     variables: {
-      "baseUrl": "http://techpack-iot.duckdns.org:8080",
+      "baseUrl": "https://qco.dzuliot.my.id",
       "username": "",
       "password": "",
     },
