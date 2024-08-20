@@ -39,16 +39,16 @@ class _EShopFloorScreen extends StatefulWidget {
 
 class _EShopFloorScreenState extends State<_EShopFloorScreen> with AutomaticKeepAliveClientMixin, WidgetsBindingObserver {
   @override
-void didChangeAppLifecycleState(AppLifecycleState state) {
-  // if (state == AppLifecycleState.paused || state == AppLifecycleState.inactive) {
-  //   // NfcManager.instance.stopSession();
-  //   // CustomToast.showToastSuccess('Stop NFC');
-  // } else 
-  if (state == AppLifecycleState.resumed) {
-    // _authenticateUser();
-    _startNFCReading(_email);
-  }
-}
+// void didChangeAppLifecycleState(AppLifecycleState state) {
+//   // if (state == AppLifecycleState.paused || state == AppLifecycleState.inactive) {
+//   //   // NfcManager.instance.stopSession();
+//   //   // CustomToast.showToastSuccess('Stop NFC');
+//   // } else 
+//   // if (state == AppLifecycleState.resumed) {
+//   //   // _authenticateUser();
+//   //   _startNFCReading(_email);
+//   // }
+// }
 
 
   bool _isWebViewLoaded = false;
@@ -60,7 +60,7 @@ void didChangeAppLifecycleState(AppLifecycleState state) {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
+    // WidgetsBinding.instance.addObserver(this);
     if (_globalWebViewController == null || _globalInstanceUrl == null) {
       _authenticateUser();
     } else {
@@ -71,11 +71,11 @@ void didChangeAppLifecycleState(AppLifecycleState state) {
     }
   }
 
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    super.dispose();
-  }
+  // @override
+  // void dispose() {
+  //   WidgetsBinding.instance.removeObserver(this);
+  //   super.dispose();
+  // }
 
 
   Future<void> _authenticateUser() async {
@@ -89,8 +89,8 @@ void didChangeAppLifecycleState(AppLifecycleState state) {
         _email = email;
 
         final response = await http.post(
-          // Uri.parse('https://login.dzuliot.my.id/api/Login'),          
-          Uri.parse('http://dmksrv02:443/nodered1/api/Login'),
+          Uri.parse('https://login.dzuliot.my.id/api/Login'),          
+          // Uri.parse('http://dmksrv02:443/nodered1/api/Login'),
           body: jsonEncode({'username': email}),
           headers: {'Content-Type': 'application/json'},
         );
@@ -167,8 +167,8 @@ void didChangeAppLifecycleState(AppLifecycleState state) {
             // builder.addString(identifierString);
             // client.publishMessage(pubTopic, MqttQos.exactlyOnce, builder.payload!);
             final response = await http.post(
-                  // Uri.parse('https://login.dzuliot.my.id/api/RFID'),
-                  Uri.parse('http://dmksrv02:443/nodered1/api/RFID'),
+                  Uri.parse('https://login.dzuliot.my.id/api/RFID'),
+                  // Uri.parse('http://dmksrv02:443/nodered1/api/RFID'),
                   body: jsonEncode({'username': email, 'rfid':identifierString}),
                   headers: {'Content-Type': 'application/json'},
                 );

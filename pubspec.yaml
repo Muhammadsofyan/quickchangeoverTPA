@@ -10,6 +10,7 @@ environment:
   sdk: '>=3.1.1 <4.0.0'
 
 dependencies:
+  # connectivity_plus: ^6.0.5
   clear_all_notifications: ^1.0.0
   audioplayers: ^6.0.0
   permission_handler: ^11.3.1

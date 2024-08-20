@@ -14,7 +14,6 @@ import 'package:path_provider/path_provider.dart';
 import 'package:quick_change_over/models/user.dart';
 import 'package:quick_change_over/utils/custom_toast.dart';
 import 'package:audioplayers/audioplayers.dart';
-import 'package:clear_all_notifications/clear_all_notifications.dart';
 
 import '../utils/constant.dart';
 
@@ -103,18 +102,19 @@ class MqttRepository {
   void _startPeriodicRefresh(FlutterBackgroundService service) {
     Timer.periodic(Duration(minutes: 1), (timer) async {
       CustomToast.showToastSuccess('Refreshing service...');
-      await setupNotificationChannel();
-      await FlutterLocalNotificationsPlugin().cancelAll();
-      await ClearAllNotifications.clear();
-      setMqtt;
+      // await setupNotificationChannel();
+      // await FlutterLocalNotificationsPlugin().cancelAll();
+      // await ClearAllNotifications.clear();
+      setupMqtt();
+      // setMqtt;
     });
   }
 
 
   @pragma('vm:entry-point')
   static Future<int> setMqtt(ServiceInstance serviceInstance) async {
-    // final client = MqttServerClient('techpack-iot.duckdns.org', ''); // DEV
-    final client = MqttServerClient('dmksrv02', ''); // PRD
+    final client = MqttServerClient('techpack-iot.duckdns.org', ''); // DEV
+    // final client = MqttServerClient('dmksrv02', ''); // PRD
 
 
     final dir = await getApplicationDocumentsDirectory();
@@ -156,47 +156,73 @@ class MqttRepository {
     client.port = 1883;
 
     /// If you intend to use a keep alive you must set it here otherwise keep alive will be disabled.
-    client.keepAlivePeriod = 60;
+    client.keepAlivePeriod = 20;
 
     /// The connection timeout period can be set if needed, the default is 5 seconds.
     client.connectTimeoutPeriod = 8000; // milliseconds
 
     /// Add the unsolicited disconnection callback
     client.onDisconnected = () async {
+      CustomToast.showToastSuccess('Disconnected, trying to reconnect ...');
       print('EXAMPLE::OnDisconnected client callback - Client disconnection');
-      try {
-        client.connect().then((value) {
-          var topic = "qco/$topicC";
-          var topic2 = "handheld/alert/$topic2C";
-          client.subscribe(topic, MqttQos.atLeastOnce);
-          client.subscribe(topic2, MqttQos.atLeastOnce);
-        });
-      } catch (e) {
-        // Raised by the client when connection fails.
-        CustomToast.showToastSuccess('Disconnected from mqtt');
-        FlutterLocalNotificationsPlugin().show(
-          9999,
-          'Disconected',
-          'Sambungan anda terputus, untuk menerima notifikasi tolong buka kembali aplikasi Quick Change Over',
-          NotificationDetails(
-            android: AndroidNotificationDetails(
-              androidChannel.id,
-              androidChannel.name,
-              ongoing: true, // Makes the notification sticky
-              // androidChannel.description,
+
+      bool connected = false;
+      while (!connected) {
+        try {
+          // Attempt to connect
+          await client.connect();
+
+          // Subscribe to topics if connected
+          if (client.connectionStatus!.state == MqttConnectionState.connected) {
+            var topic = "qco/$topicC";
+            var topic2 = "handheld/alert/$topic2C";
+            client.subscribe(topic, MqttQos.atLeastOnce);
+            client.subscribe(topic2, MqttQos.atLeastOnce);
+            connected = true; // Connection successful
+            CustomToast.showToastSuccess('Reconnected to MQTT broker');
+            print('EXAMPLE::Reconnected to MQTT broker');
+            FlutterLocalNotificationsPlugin().show(
+            9999,
+            'Reconnected',
+            'Reconnected to the MQTT broker',
+            NotificationDetails(
+              android: AndroidNotificationDetails(
+                androidChannel.id,
+                androidChannel.name,
+                ongoing: true, // Makes the notification sticky
+              ),
             ),
-          ),
-        );
-        if (client.connectionStatus!.disconnectionOrigin ==
-            MqttDisconnectionOrigin.solicited) {
-          print(
-              'EXAMPLE::OnDisconnected callback is solicited, this is correct');
-        } else {
-          print(
-              'EXAMPLE::OnDisconnected callback is unsolicited or none, this is incorrect - exiting');
+          );
+          }
+        } catch (e) {
+          // Log the error and show notification
+          print('EXAMPLE::Connection attempt failed - $e');
+          CustomToast.showToastSuccess('Connection attempt failed, retrying ...');
+          FlutterLocalNotificationsPlugin().show(
+            9999,
+            'Disconnected',
+            'Reconnecting to the MQTT broker...',
+            NotificationDetails(
+              android: AndroidNotificationDetails(
+                androidChannel.id,
+                androidChannel.name,
+                ongoing: true, // Makes the notification sticky
+              ),
+            ),
+          );
+
+          // If disconnection is solicited, exit the loop
+          if (client.connectionStatus?.disconnectionOrigin == MqttDisconnectionOrigin.solicited) {
+            print('EXAMPLE::OnDisconnected callback is solicited, exiting');
+            break;
+          }
         }
+
+        // Wait before retrying
+        await Future.delayed(Duration(seconds: 5)); // Adjust delay as needed
       }
     };
+
 
     /// Add the successful connection callback
     client.onConnected = onConnected;
@@ -279,7 +305,8 @@ class MqttRepository {
         // Logic for topic1
         // Show notification or perform other actions
         FlutterLocalNotificationsPlugin().show(
-          recMess.payload.hashCode,
+          // recMess.payload.hashCode,
+          2,
           message['title'],
           message['body'],
           NotificationDetails(
@@ -299,7 +326,7 @@ class MqttRepository {
         const alarmAudioPath = "sounds/alarm_pendek.mp3";
         player.play(AssetSource(alarmAudioPath));
         FlutterLocalNotificationsPlugin().show(
-          recMess.payload.hashCode,
+          3,// recMess.payload.hashCode,
           "eShopFloor", // Hardcoded title
           pt, // Use payload as notification body
           NotificationDetails(
@@ -334,7 +361,7 @@ class MqttRepository {
     print(
         'EXAMPLE::OnConnected client callback - Client connection was successful');
     CustomToast.showToastSuccess(
-        'Koneksi dengan sistem Notifikasi telah diperbarui');
+        'Connected to MQTT');
   }
 
   /// Pong callback
