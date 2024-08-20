@@ -54,9 +54,11 @@ class MqttRepository {
       await setupNotificationChannel();
 
     try {
-      if (await service.isRunning()) {
-        service.invoke('refresh');
-      } else {
+      // if (await service.isRunning()) {
+      //   service.invoke('refresh');
+      //   // setMqtt;
+        
+      // } else {
         await service.configure(
             iosConfiguration: IosConfiguration(),
             androidConfiguration: AndroidConfiguration(
@@ -73,7 +75,7 @@ class MqttRepository {
               initialNotificationContent: 'Sistem notifikasi aktif',
             ));
         // service.startService();
-      }
+      // }
       _startPeriodicRefresh(service);
 
     } catch (e) {
@@ -85,19 +87,15 @@ class MqttRepository {
   void _startPeriodicRefresh(FlutterBackgroundService service) {
     Timer.periodic(Duration(minutes: 1), (timer) async {
       CustomToast.showToastSuccess('Refreshing service...');
-      // await setupNotificationChannel();
-      // await FlutterLocalNotificationsPlugin().cancelAll();
-      // await ClearAllNotifications.clear();
       setupMqtt();
-      // setMqtt;
     });
   }
 
 
   @pragma('vm:entry-point')
   static Future<int> setMqtt(ServiceInstance serviceInstance) async {
-    final client = MqttServerClient('techpack-iot.duckdns.org', ''); // DEV
-    // final client = MqttServerClient('dmksrv02', ''); // PRD
+    // final client = MqttServerClient('techpack-iot.duckdns.org', ''); // DEV
+    final client = MqttServerClient('dmksrv02', ''); // PRD
 
 
     final dir = await getApplicationDocumentsDirectory();
@@ -146,37 +144,68 @@ class MqttRepository {
 
     /// Add the unsolicited disconnection callback
     client.onDisconnected = () async {
+      CustomToast.showToastError('Disconnected, trying to reconnect ...');
       print('EXAMPLE::OnDisconnected client callback - Client disconnection');
-      try {
-        client.connect().then((value) {
-          var topic = "qco/$topicC";
-          var topic2 = "handheld/alert/$topic2C";
-          client.subscribe(topic, MqttQos.atLeastOnce);
-          client.subscribe(topic2, MqttQos.atLeastOnce);
-        });
-      } catch (e) {
-        // Raised by the client when connection fails.
-        CustomToast.showToastSuccess('Disconnected from mqtt');
-        FlutterLocalNotificationsPlugin().show(
-          9999,
-          'Disconected',
-          'Sambungan anda terputus, untuk menerima notifikasi tolong buka kembali aplikasi Quick Change Over',
-          NotificationDetails(
-            android: AndroidNotificationDetails(
-              androidChannel.id,
-              androidChannel.name,
-              // androidChannel.description,
+
+
+
+      bool connected = false;
+      while (!connected) {
+        try {
+          // Attempt to connect
+          await client.connect();
+
+          // Subscribe to topics if connected
+          if (client.connectionStatus!.state == MqttConnectionState.connected) {
+            var topic = "qco/$topicC";
+            var topic2 = "handheld/alert/$topic2C";
+            client.subscribe(topic, MqttQos.atLeastOnce);
+            client.subscribe(topic2, MqttQos.atLeastOnce);
+            connected = true; // Connection successful
+            CustomToast.showToastSuccess('Reconnected to MQTT broker');
+            print('EXAMPLE::Reconnected to MQTT broker');
+            FlutterLocalNotificationsPlugin().show(
+            9999,
+            'Reconnected',
+            'Reconnected to the MQTT broker',
+            NotificationDetails(
+              android: AndroidNotificationDetails(
+                androidChannel.id,
+                androidChannel.name,
+                ongoing: true, // Makes the notification sticky
+              ),
             ),
-          ),
-        );
-        if (client.connectionStatus!.disconnectionOrigin ==
-            MqttDisconnectionOrigin.solicited) {
-          print(
-              'EXAMPLE::OnDisconnected callback is solicited, this is correct');
-        } else {
-          print(
-              'EXAMPLE::OnDisconnected callback is unsolicited or none, this is incorrect - exiting');
+          );
+          client.updates!.listen((List<MqttReceivedMessage<MqttMessage?>>? c) {
+            handleMqttUpdates(c, topicC, topic2C);
+          });
+          }
+        } catch (e) {
+          // Log the error and show notification
+          print('EXAMPLE::Connection attempt failed - $e');
+          CustomToast.showToastSuccess('Connection attempt failed, retrying ...');
+          FlutterLocalNotificationsPlugin().show(
+            9999,
+            'Disconnected',
+            'Reconnecting to the MQTT broker...',
+            NotificationDetails(
+              android: AndroidNotificationDetails(
+                androidChannel.id,
+                androidChannel.name,
+                ongoing: true, // Makes the notification sticky
+              ),
+            ),
+          );
+
+          // If disconnection is solicited, exit the loop
+          if (client.connectionStatus?.disconnectionOrigin == MqttDisconnectionOrigin.solicited) {
+            print('EXAMPLE::OnDisconnected callback is solicited, exiting');
+            break;
+          }
         }
+
+        // Wait before retrying
+        await Future.delayed(Duration(seconds: 5)); // Adjust delay as needed
       }
     };
 
@@ -243,67 +272,58 @@ class MqttRepository {
     print('EXAMPLE::Subscribing to the $topic2 topic');
 
     client.updates!.listen((List<MqttReceivedMessage<MqttMessage?>>? c) {
-      final recMess = c![0].payload as MqttPublishMessage;
-      final pt = MqttPublishPayload.bytesToStringAsString(recMess.payload.message);
-
-
-      String topic = c[0].topic;
-
-      // Apply different logic based on the topic
-      if (topic == "qco/$topicC") {
-        final message = Map<String, String>.from(json.decode(pt));
-        final bodymsg = message['body'];
-        CustomToast.showToastSuccess('$bodymsg');
-        Vibration.vibrate(pattern: [500, 1000, 500, 2000], intensities: [1, 255]);
-        final player = AudioPlayer();
-        const alarmAudioPath = "sounds/alarm_pendek.mp3";
-        player.play(AssetSource(alarmAudioPath));
-
-        // Logic for topic1
-        // Show notification or perform other actions
-        FlutterLocalNotificationsPlugin().show(
-          // recMess.payload.hashCode,
-          2,
-          message['title'],
-          message['body'],
-          NotificationDetails(
-            android: AndroidNotificationDetails(
-              androidChannel.id,
-              androidChannel.name,
-              ongoing: true, // Makes the notification sticky
-            ),
-          ),
-        );
-        
-
-      } else if (topic == "handheld/alert/$topic2C") {
-        CustomToast.showToastSuccess(pt);
-        Vibration.vibrate(pattern: [500, 1000, 500, 2000], intensities: [1, 255]);
-        final player = AudioPlayer();
-        const alarmAudioPath = "sounds/alarm_pendek.mp3";
-        player.play(AssetSource(alarmAudioPath));
-        FlutterLocalNotificationsPlugin().show(
-          3,
-          // recMess.payload.hashCode,
-          "eShopFloor", // Hardcoded title
-          pt, // Use payload as notification body
-          NotificationDetails(
-            android: AndroidNotificationDetails(
-              androidChannel.id,
-              androidChannel.name,
-              ongoing: true, // Makes the notification sticky
-              ),
-            ),
-          );
-        
-
-
-      } 
-      print('EXAMPLE::Change notification:: topic is <$topic>, payload is <-- $pt -->');
-      print('');
+      handleMqttUpdates(c, topicC, topic2C);
     });
 
     return 1;
+  }
+  static void handleMqttUpdates(List<MqttReceivedMessage<MqttMessage?>>? c, String topicC, String topic2C) {
+    final recMess = c![0].payload as MqttPublishMessage;
+    final pt = MqttPublishPayload.bytesToStringAsString(recMess.payload.message);
+    String topic = c[0].topic;
+
+    if (topic == "qco/$topicC") {
+      final message = Map<String, String>.from(json.decode(pt));
+      final bodymsg = message['body'];
+      CustomToast.showToastSuccess('$bodymsg');
+      Vibration.vibrate(pattern: [500, 1000, 500, 2000], intensities: [1, 255]);
+      final player = AudioPlayer();
+      const alarmAudioPath = "sounds/alarm_pendek.mp3";
+      player.play(AssetSource(alarmAudioPath));
+
+      FlutterLocalNotificationsPlugin().show(
+        2,
+        message['title'],
+        message['body'],
+        NotificationDetails(
+          android: AndroidNotificationDetails(
+            androidChannel.id,
+            androidChannel.name,
+            ongoing: true,
+          ),
+        ),
+      );
+    } else if (topic == "handheld/alert/$topic2C") {
+      CustomToast.showToastSuccess(pt);
+      Vibration.vibrate(pattern: [500, 1000, 500, 2000], intensities: [1, 255]);
+      final player = AudioPlayer();
+      const alarmAudioPath = "sounds/alarm_pendek.mp3";
+      player.play(AssetSource(alarmAudioPath));
+
+      FlutterLocalNotificationsPlugin().show(
+        3,
+        "eShopFloor",
+        pt,
+        NotificationDetails(
+          android: AndroidNotificationDetails(
+            androidChannel.id,
+            androidChannel.name,
+            ongoing: true,
+          ),
+        ),
+      );
+    }
+    print('EXAMPLE::Change notification:: topic is <$topic>, payload is <-- $pt -->');
   }
 
   /// The subscribed callback

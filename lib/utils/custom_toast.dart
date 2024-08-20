@@ -18,7 +18,7 @@ class CustomToast {
   static void showToastSuccess(String message) {
     Fluttertoast.showToast(
       msg: message.capitalized,
-      toastLength: Toast.LENGTH_LONG,
+      toastLength: Toast.LENGTH_SHORT,
       gravity: ToastGravity.BOTTOM,
       timeInSecForIosWeb: 1,
       backgroundColor: const Color(0xFF266ED1),
