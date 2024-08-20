@@ -45,23 +45,6 @@ class MqttRepository {
     playSound: true,
     enableLights: true,
   );
-
-  // Recreate the notification channel if it already exists
-  final List<AndroidNotificationChannel>? channels = await flutterLocalNotificationsPlugin
-      .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
-      ?.getNotificationChannels();
-
-  if (channels?.any((channel) => channel.id == androidChannel.id) == true) {
-    await flutterLocalNotificationsPlugin
-        .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
-        ?.deleteNotificationChannel(androidChannel.id);
-  }
-
-  await flutterLocalNotificationsPlugin
-      .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
-      ?.createNotificationChannel(androidChannel);
-
-  await flutterLocalNotificationsPlugin.cancelAll();
   
 }
 
@@ -326,7 +309,8 @@ class MqttRepository {
         const alarmAudioPath = "sounds/alarm_pendek.mp3";
         player.play(AssetSource(alarmAudioPath));
         FlutterLocalNotificationsPlugin().show(
-          3,// recMess.payload.hashCode,
+          3,
+          // recMess.payload.hashCode,
           "eShopFloor", // Hardcoded title
           pt, // Use payload as notification body
           NotificationDetails(
