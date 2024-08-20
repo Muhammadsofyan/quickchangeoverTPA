@@ -146,63 +146,37 @@ class MqttRepository {
 
     /// Add the unsolicited disconnection callback
     client.onDisconnected = () async {
-      CustomToast.showToastSuccess('Disconnected, trying to reconnect ...');
       print('EXAMPLE::OnDisconnected client callback - Client disconnection');
-
-      bool connected = false;
-      while (!connected) {
-        try {
-          // Attempt to connect
-          await client.connect();
-
-          // Subscribe to topics if connected
-          if (client.connectionStatus!.state == MqttConnectionState.connected) {
-            var topic = "qco/$topicC";
-            var topic2 = "handheld/alert/$topic2C";
-            client.subscribe(topic, MqttQos.atLeastOnce);
-            client.subscribe(topic2, MqttQos.atLeastOnce);
-            connected = true; // Connection successful
-            CustomToast.showToastSuccess('Reconnected to MQTT broker');
-            print('EXAMPLE::Reconnected to MQTT broker');
-            FlutterLocalNotificationsPlugin().show(
-            9999,
-            'Reconnected',
-            'Reconnected to the MQTT broker',
-            NotificationDetails(
-              android: AndroidNotificationDetails(
-                androidChannel.id,
-                androidChannel.name,
-                ongoing: true, // Makes the notification sticky
-              ),
+      try {
+        client.connect().then((value) {
+          var topic = "qco/$topicC";
+          var topic2 = "handheld/alert/$topic2C";
+          client.subscribe(topic, MqttQos.atLeastOnce);
+          client.subscribe(topic2, MqttQos.atLeastOnce);
+        });
+      } catch (e) {
+        // Raised by the client when connection fails.
+        CustomToast.showToastSuccess('Disconnected from mqtt');
+        FlutterLocalNotificationsPlugin().show(
+          9999,
+          'Disconected',
+          'Sambungan anda terputus, untuk menerima notifikasi tolong buka kembali aplikasi Quick Change Over',
+          NotificationDetails(
+            android: AndroidNotificationDetails(
+              androidChannel.id,
+              androidChannel.name,
+              // androidChannel.description,
             ),
-          );
-          }
-        } catch (e) {
-          // Log the error and show notification
-          print('EXAMPLE::Connection attempt failed - $e');
-          CustomToast.showToastSuccess('Connection attempt failed, retrying ...');
-          FlutterLocalNotificationsPlugin().show(
-            9999,
-            'Disconnected',
-            'Reconnecting to the MQTT broker...',
-            NotificationDetails(
-              android: AndroidNotificationDetails(
-                androidChannel.id,
-                androidChannel.name,
-                ongoing: true, // Makes the notification sticky
-              ),
-            ),
-          );
-
-          // If disconnection is solicited, exit the loop
-          if (client.connectionStatus?.disconnectionOrigin == MqttDisconnectionOrigin.solicited) {
-            print('EXAMPLE::OnDisconnected callback is solicited, exiting');
-            break;
-          }
+          ),
+        );
+        if (client.connectionStatus!.disconnectionOrigin ==
+            MqttDisconnectionOrigin.solicited) {
+          print(
+              'EXAMPLE::OnDisconnected callback is solicited, this is correct');
+        } else {
+          print(
+              'EXAMPLE::OnDisconnected callback is unsolicited or none, this is incorrect - exiting');
         }
-
-        // Wait before retrying
-        await Future.delayed(Duration(seconds: 5)); // Adjust delay as needed
       }
     };
 
