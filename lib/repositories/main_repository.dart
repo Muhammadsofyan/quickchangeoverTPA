@@ -99,21 +99,20 @@ class MainRepository {
       // onSelectNotification: _selectNotification,
     );
 
-    // if (Platform.isAndroid) {
-    //  final androidPlugin = GetIt.I<FlutterLocalNotificationsPlugin>()
-    //     .resolvePlatformSpecificImplementation<
-    //         AndroidFlutterLocalNotificationsPlugin>();
+    if (Platform.isAndroid) {
+     final androidPlugin = GetIt.I<FlutterLocalNotificationsPlugin>()
+        .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>();
 
-    //   if (androidPlugin != null) {
-    //     // Delete the existing channel if it exists
-    //     await androidPlugin.deleteNotificationChannel(androidChannel.id);
-    //     print('Notification channel deleted.');
+      if (androidPlugin != null) {
+        // Delete the existing channel if it exists
 
-    //     // Recreate the notification channel
-    //     await androidPlugin.createNotificationChannel(androidChannel);
-    //     print('Notification channel recreated.');
-    //   }
-    // }
+
+        // Recreate the notification channel
+        await androidPlugin.createNotificationChannel(androidChannel);
+        print('Notification channel recreated.');
+      }
+    }
   }
 
   Future _selectNotification(String? payload) async {
