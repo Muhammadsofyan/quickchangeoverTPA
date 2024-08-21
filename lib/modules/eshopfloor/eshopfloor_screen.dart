@@ -39,16 +39,16 @@ class _EShopFloorScreen extends StatefulWidget {
 
 class _EShopFloorScreenState extends State<_EShopFloorScreen> with AutomaticKeepAliveClientMixin, WidgetsBindingObserver {
   @override
-// void didChangeAppLifecycleState(AppLifecycleState state) {
-//   // if (state == AppLifecycleState.paused || state == AppLifecycleState.inactive) {
-//   //   // NfcManager.instance.stopSession();
-//   //   // CustomToast.showToastSuccess('Stop NFC');
-//   // } else 
-//   // if (state == AppLifecycleState.resumed) {
-//   //   // _authenticateUser();
-//   //   _startNFCReading(_email);
-//   // }
-// }
+void didChangeAppLifecycleState(AppLifecycleState state) {
+  // if (state == AppLifecycleState.paused || state == AppLifecycleState.inactive) {
+  //   // NfcManager.instance.stopSession();
+  //   // CustomToast.showToastSuccess('Stop NFC');
+  // } else 
+  if (state == AppLifecycleState.resumed) {
+    // _authenticateUser();
+    _startNFCReading(_email);
+  }
+}
 
 
   bool _isWebViewLoaded = false;
@@ -89,8 +89,8 @@ class _EShopFloorScreenState extends State<_EShopFloorScreen> with AutomaticKeep
         _email = email;
 
         final response = await http.post(
-          // Uri.parse('https://login.dzuliot.my.id/api/Login'),          
-          Uri.parse('http://dmksrv02:443/nodered1/api/Login'),
+          Uri.parse('https://login.dzuliot.my.id/api/Login'),          
+          // Uri.parse('http://dmksrv02:443/nodered1/api/Login'),
           body: jsonEncode({'username': email}),
           headers: {'Content-Type': 'application/json'},
         );

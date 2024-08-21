@@ -45,6 +45,10 @@ class MqttRepository {
     playSound: true,
     enableLights: true,
   );
+
+  await flutterLocalNotificationsPlugin
+        .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+        ?.createNotificationChannel(androidChannel);
   
 }
 
@@ -94,8 +98,8 @@ class MqttRepository {
 
   @pragma('vm:entry-point')
   static Future<int> setMqtt(ServiceInstance serviceInstance) async {
-    // final client = MqttServerClient('techpack-iot.duckdns.org', ''); // DEV
-    final client = MqttServerClient('dmksrv02', ''); // PRD
+    final client = MqttServerClient('techpack-iot.duckdns.org', ''); // DEV
+    // final client = MqttServerClient('dmksrv02', ''); // PRD
 
 
     final dir = await getApplicationDocumentsDirectory();
