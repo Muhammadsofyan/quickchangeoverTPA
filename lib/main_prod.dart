@@ -35,7 +35,12 @@ void main() async {
     color: Colors.blue,
     location: BannerLocation.topStart,
     variables: {
+      // "baseUrl": "http://dmksrv02:443/qco",
       "baseUrl": "https://qco.dzuliot.my.id",
+      "loginUrl": "http://dmksrv02:443/nodered1/api/Login",
+      "logoutUrl": "http://dmksrv02:443/nodered1/api/Logout",
+      "rfidUrl": "http://dmksrv02:443/nodered1/api/RFID",
+      "mqttBroker": "dmksrv02",
       "username": "",
       "password": "",
     },

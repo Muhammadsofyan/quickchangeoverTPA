@@ -36,7 +36,11 @@ void main() async {
     color: Colors.green,
     location: BannerLocation.topStart,
     variables: {
-      "baseUrl": "http://dmksrv02:443/qco",
+      "baseUrl": "https://qco.dzuliot.my.id",
+      "loginUrl": "https://login.dzuliot.my.id/api/Login",
+      "logoutUrl": "https://login.dzuliot.my.id/api/Logout",
+      "rfidUrl":"https://login.dzuliot.my.id/api/RFID",
+      "mqttBroker": 'techpack-iot.duckdns.org',
       "username": "",
       "password": "",
     },

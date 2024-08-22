@@ -8,6 +8,8 @@ import 'package:mqtt_client/mqtt_client.dart';
 import 'package:mqtt_client/mqtt_server_client.dart';
 import 'package:quick_change_over/utils/custom_toast.dart';
 import 'package:nfc_manager/nfc_manager.dart';
+import 'package:flutter_flavor/flutter_flavor.dart';
+
 
 // Global variables to persist WebViewController and URL
 WebViewController? _globalWebViewController;
@@ -89,13 +91,15 @@ void didChangeAppLifecycleState(AppLifecycleState state) {
         _email = email;
 
         final response = await http.post(
-          Uri.parse('https://login.dzuliot.my.id/api/Login'),          
+          // Uri.parse('https://login.dzuliot.my.id/api/Login'),          
           // Uri.parse('http://dmksrv02:443/nodered1/api/Login'),
+          Uri.parse(FlavorConfig.instance.variables["loginUrl"]),
           body: jsonEncode({'username': email}),
           headers: {'Content-Type': 'application/json'},
         );
 
         if (response.statusCode == 200) {
+          
           _startNFCReading(email); // Pass email to NFC reading function
           final responseData = jsonDecode(response.body);
           final instanceUrl = responseData['instance'];
@@ -105,6 +109,11 @@ void didChangeAppLifecycleState(AppLifecycleState state) {
               _globalInstanceUrl = instanceUrl;
             });
             if (_globalWebViewController != null) {
+              //   await _globalWebViewController!.clearCache();
+              // CookieManager manager = CookieManager();
+              //     manager.clearCookies();
+              //   await manager.clearCookies();
+              //   await Future.delayed(Duration(seconds: 1));
               _globalWebViewController!.loadUrl(instanceUrl);
             }
             _isWebViewLoaded = true;
@@ -150,7 +159,7 @@ void didChangeAppLifecycleState(AppLifecycleState state) {
       bool isAvailable = await NfcManager.instance.isAvailable();
 
       if (isAvailable) {
-        NfcManager.instance.stopSession();
+        // NfcManager.instance.stopSession();
         NfcManager.instance.startSession(
           onDiscovered: (NfcTag tag) async {
             print('${tag.data}');
@@ -167,8 +176,10 @@ void didChangeAppLifecycleState(AppLifecycleState state) {
             // builder.addString(identifierString);
             // client.publishMessage(pubTopic, MqttQos.exactlyOnce, builder.payload!);
             final response = await http.post(
-                  Uri.parse('https://login.dzuliot.my.id/api/RFID'),
+                  // Uri.parse('https://login.dzuliot.my.id/api/RFID'),
                   // Uri.parse('http://dmksrv02:443/nodered1/api/RFID'),
+                  Uri.parse(FlavorConfig.instance.variables["rfidUrl"]),
+
                   body: jsonEncode({'username': email, 'rfid':identifierString}),
                   headers: {'Content-Type': 'application/json'},
                 );
@@ -229,6 +240,8 @@ void didChangeAppLifecycleState(AppLifecycleState state) {
             right: 16.0,
             child: FloatingActionButton(
               onPressed: () {
+                // _globalWebViewController?.clearCache();
+                CustomToast.showToastError('Refreshing ...');
                 _authenticateUser();
               },
               child: const Icon(Icons.refresh),

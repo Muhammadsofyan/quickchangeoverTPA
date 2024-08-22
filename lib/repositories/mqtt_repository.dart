@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:vibration/vibration.dart';
 import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:disable_battery_optimization/disable_battery_optimization.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive/hive.dart';
 import 'package:mqtt_client/mqtt_client.dart';
@@ -14,12 +15,15 @@ import 'package:path_provider/path_provider.dart';
 import 'package:quick_change_over/models/user.dart';
 import 'package:quick_change_over/utils/custom_toast.dart';
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter_flavor/flutter_flavor.dart';
+
 
 import '../utils/constant.dart';
 
 class MqttRepository {
   
   var pongCount = 0; // Pong counter
+  
   
   /// Create a [AndroidNotificationChannel] for heads up notifications
   static AndroidNotificationChannel androidChannel = const AndroidNotificationChannel(
@@ -34,35 +38,39 @@ class MqttRepository {
   );
 
   Timer? _refreshTimer;
-  Future<void> setupNotificationChannel() async {
-  final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
+//   Future<void> setupNotificationChannel() async {
+//   final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
   
-  const AndroidNotificationChannel androidChannel = AndroidNotificationChannel(
-    'high_importance_channel', // id
-    'High Importance Notifications', // title
-    importance: Importance.max,
-    enableVibration: true,
-    playSound: true,
-    enableLights: true,
-  );
+//   const AndroidNotificationChannel androidChannel = AndroidNotificationChannel(
+//     'high_importance_channel', // id
+//     'High Importance Notifications', // title
+//     importance: Importance.max,
+//     enableVibration: true,
+//     playSound: true,
+//     enableLights: true,
+//   );
 
-  await flutterLocalNotificationsPlugin
-        .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
-        ?.createNotificationChannel(androidChannel);
+//   await flutterLocalNotificationsPlugin
+//         .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+//         ?.createNotificationChannel(androidChannel);
   
-}
+// }
 
   Future<int> setupMqtt() async {
     final service = GetIt.I<FlutterBackgroundService>();
       FlutterLocalNotificationsPlugin().resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.requestNotificationsPermission();
-      await setupNotificationChannel();
+      // await setupNotificationChannel();
+      bool? isDisabled = await DisableBatteryOptimization.isBatteryOptimizationDisabled;
+      if (isDisabled = true) {
+        DisableBatteryOptimization.showDisableBatteryOptimizationSettings();
+      }
 
     try {
-      // if (await service.isRunning()) {
-      //   service.invoke('refresh');
-      //   // setMqtt;
+      if (await service.isRunning()) {
+        service.invoke('refresh');
+        // setMqtt;
         
-      // } else {
+      } else {
         await service.configure(
             iosConfiguration: IosConfiguration(),
             androidConfiguration: AndroidConfiguration(
@@ -79,7 +87,7 @@ class MqttRepository {
               initialNotificationContent: 'Sistem notifikasi aktif',
             ));
         // service.startService();
-      // }
+      }
       _startPeriodicRefresh(service);
 
     } catch (e) {
@@ -91,15 +99,21 @@ class MqttRepository {
   void _startPeriodicRefresh(FlutterBackgroundService service) {
     Timer.periodic(Duration(minutes: 1), (timer) async {
       CustomToast.showToastSuccess('Refreshing service...');
-      setupMqtt();
+      setMqtt;
     });
   }
 
 
   @pragma('vm:entry-point')
   static Future<int> setMqtt(ServiceInstance serviceInstance) async {
-    final client = MqttServerClient('techpack-iot.duckdns.org', ''); // DEV
+    // final client = MqttServerClient('techpack-iot.duckdns.org', ''); // DEV
     // final client = MqttServerClient('dmksrv02', ''); // PRD
+    
+
+    var broker = FlavorConfig.instance.variables["mqttBroker"] ?? 'dmksrv02';
+    // var broker = FlavorConfig.instance.variables["mqttBroker"] ?? 'techpack-iot.duckdns.org';
+    final client = MqttServerClient( broker, '');
+
 
 
     final dir = await getApplicationDocumentsDirectory();
