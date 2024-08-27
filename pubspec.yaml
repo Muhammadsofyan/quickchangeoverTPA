@@ -11,6 +11,7 @@ environment:
 
 dependencies:
   # connectivity_plus: ^6.0.5
+  win32: ^5.5.4
   disable_battery_optimization: ^1.1.1
   clear_all_notifications: ^1.0.0
   audioplayers: ^6.0.0

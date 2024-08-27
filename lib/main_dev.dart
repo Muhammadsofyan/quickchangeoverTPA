@@ -39,7 +39,7 @@ void main() async {
       "baseUrl": "https://qco.dzuliot.my.id",
       "loginUrl": "https://login.dzuliot.my.id/api/Login",
       "logoutUrl": "https://login.dzuliot.my.id/api/Logout",
-      "rfidUrl":"https://login.dzuliot.my.id/api/RFID",
+      "rfidUrl": "https://login.dzuliot.my.id/api/RFID",
       "mqttBroker": 'techpack-iot.duckdns.org',
       "username": "",
       "password": "",
@@ -59,5 +59,5 @@ void main() async {
     ),
     (error, stackTrace) => log(error.toString(), stackTrace: stackTrace),
   );
-  KeepScreenOn.turnOn();
+  // KeepScreenOn.turnOn();
 }

@@ -17,16 +17,14 @@ import 'package:quick_change_over/utils/custom_toast.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter_flavor/flutter_flavor.dart';
 
-
 import '../utils/constant.dart';
 
 class MqttRepository {
-  
   var pongCount = 0; // Pong counter
-  
-  
+
   /// Create a [AndroidNotificationChannel] for heads up notifications
-  static AndroidNotificationChannel androidChannel = const AndroidNotificationChannel(
+  static AndroidNotificationChannel androidChannel =
+      const AndroidNotificationChannel(
     'high_importance_channel', // id
     'High Importance Notifications', // title
     // 'This channel is used for important notifications.', // description
@@ -34,13 +32,12 @@ class MqttRepository {
     enableVibration: true,
     playSound: true,
     enableLights: true,
-    
   );
 
   Timer? _refreshTimer;
 //   Future<void> setupNotificationChannel() async {
 //   final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
-  
+
 //   const AndroidNotificationChannel androidChannel = AndroidNotificationChannel(
 //     'high_importance_channel', // id
 //     'High Importance Notifications', // title
@@ -53,23 +50,26 @@ class MqttRepository {
 //   await flutterLocalNotificationsPlugin
 //         .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
 //         ?.createNotificationChannel(androidChannel);
-  
+
 // }
 
   Future<int> setupMqtt() async {
     final service = GetIt.I<FlutterBackgroundService>();
-      FlutterLocalNotificationsPlugin().resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.requestNotificationsPermission();
-      // await setupNotificationChannel();
-      bool? isDisabled = await DisableBatteryOptimization.isBatteryOptimizationDisabled;
-      if (isDisabled = true) {
-        DisableBatteryOptimization.showDisableBatteryOptimizationSettings();
-      }
+    FlutterLocalNotificationsPlugin()
+        .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>()
+        ?.requestNotificationsPermission();
+    // await setupNotificationChannel();
+    bool? isDisabled =
+        await DisableBatteryOptimization.isBatteryOptimizationDisabled;
+    if (isDisabled = true) {
+      DisableBatteryOptimization.showDisableBatteryOptimizationSettings();
+    }
 
     try {
       if (await service.isRunning()) {
         service.invoke('refresh');
         // setMqtt;
-        
       } else {
         await service.configure(
             iosConfiguration: IosConfiguration(),
@@ -88,14 +88,14 @@ class MqttRepository {
             ));
         // service.startService();
       }
-      _startPeriodicRefresh(service);
-
+      // _startPeriodicRefresh(service);
     } catch (e) {
       print(e);
     }
 
     return 1;
   }
+
   void _startPeriodicRefresh(FlutterBackgroundService service) {
     Timer.periodic(Duration(minutes: 1), (timer) async {
       CustomToast.showToastSuccess('Refreshing service...');
@@ -103,18 +103,16 @@ class MqttRepository {
     });
   }
 
-
   @pragma('vm:entry-point')
   static Future<int> setMqtt(ServiceInstance serviceInstance) async {
     // final client = MqttServerClient('techpack-iot.duckdns.org', ''); // DEV
     // final client = MqttServerClient('dmksrv02', ''); // PRD
-    
 
-    var broker = FlavorConfig.instance.variables["mqttBroker"] ?? 'dmksrv02';
+    var broker = '10.160.50.14';
+    // var broker = 'techpack-iot.duckdns.org';
+
     // var broker = FlavorConfig.instance.variables["mqttBroker"] ?? 'techpack-iot.duckdns.org';
-    final client = MqttServerClient( broker, '');
-
-
+    final client = MqttServerClient(broker, '');
 
     final dir = await getApplicationDocumentsDirectory();
     Hive.registerAdapter(UserAdapter());
@@ -123,7 +121,6 @@ class MqttRepository {
     final String clientId = user.uuid;
     final String topicC = user.roleId.toString();
     final String topic2C = user.email.toString();
-
 
     serviceInstance.on('stopService').listen((event) {
       serviceInstance.stopSelf();
@@ -165,8 +162,6 @@ class MqttRepository {
       CustomToast.showToastError('Disconnected, trying to reconnect ...');
       print('EXAMPLE::OnDisconnected client callback - Client disconnection');
 
-
-
       bool connected = false;
       while (!connected) {
         try {
@@ -183,25 +178,27 @@ class MqttRepository {
             CustomToast.showToastSuccess('Reconnected to MQTT broker');
             print('EXAMPLE::Reconnected to MQTT broker');
             FlutterLocalNotificationsPlugin().show(
-            9999,
-            'Reconnected',
-            'Reconnected to the MQTT broker',
-            NotificationDetails(
-              android: AndroidNotificationDetails(
-                androidChannel.id,
-                androidChannel.name,
-                ongoing: true, // Makes the notification sticky
+              9999,
+              'Reconnected',
+              'Reconnected to the MQTT broker',
+              NotificationDetails(
+                android: AndroidNotificationDetails(
+                  androidChannel.id,
+                  androidChannel.name,
+                  ongoing: true, // Makes the notification sticky
+                ),
               ),
-            ),
-          );
-          client.updates!.listen((List<MqttReceivedMessage<MqttMessage?>>? c) {
-            handleMqttUpdates(c, topicC, topic2C);
-          });
+            );
+            client.updates!
+                .listen((List<MqttReceivedMessage<MqttMessage?>>? c) {
+              handleMqttUpdates(c, topicC, topic2C);
+            });
           }
         } catch (e) {
           // Log the error and show notification
           print('EXAMPLE::Connection attempt failed - $e');
-          CustomToast.showToastSuccess('Connection attempt failed, retrying ...');
+          CustomToast.showToastSuccess(
+              'Connection attempt failed, retrying ...');
           FlutterLocalNotificationsPlugin().show(
             9999,
             'Disconnected',
@@ -216,7 +213,8 @@ class MqttRepository {
           );
 
           // If disconnection is solicited, exit the loop
-          if (client.connectionStatus?.disconnectionOrigin == MqttDisconnectionOrigin.solicited) {
+          if (client.connectionStatus?.disconnectionOrigin ==
+              MqttDisconnectionOrigin.solicited) {
             print('EXAMPLE::OnDisconnected callback is solicited, exiting');
             break;
           }
@@ -226,7 +224,6 @@ class MqttRepository {
         await Future.delayed(Duration(seconds: 5)); // Adjust delay as needed
       }
     };
-
 
     /// Add the successful connection callback
     client.onConnected = onConnected;
@@ -283,7 +280,7 @@ class MqttRepository {
     // const topic = '#'; // Not a wildcard topic
     var topic = "qco/$topicC"; // Not a wildcard topic
     client.subscribe(topic, MqttQos.atLeastOnce);
-    
+
     // Subscribe to additional topics
     var topic2 = "handheld/alert/$topic2C";
     client.subscribe(topic2, MqttQos.atLeastOnce);
@@ -295,9 +292,12 @@ class MqttRepository {
 
     return 1;
   }
-  static void handleMqttUpdates(List<MqttReceivedMessage<MqttMessage?>>? c, String topicC, String topic2C) {
+
+  static void handleMqttUpdates(List<MqttReceivedMessage<MqttMessage?>>? c,
+      String topicC, String topic2C) {
     final recMess = c![0].payload as MqttPublishMessage;
-    final pt = MqttPublishPayload.bytesToStringAsString(recMess.payload.message);
+    final pt =
+        MqttPublishPayload.bytesToStringAsString(recMess.payload.message);
     String topic = c[0].topic;
 
     if (topic == "qco/$topicC") {
@@ -341,23 +341,21 @@ class MqttRepository {
         ),
       );
     }
-    print('EXAMPLE::Change notification:: topic is <$topic>, payload is <-- $pt -->');
+    print(
+        'EXAMPLE::Change notification:: topic is <$topic>, payload is <-- $pt -->');
   }
 
   /// The subscribed callback
   static void onSubscribed(String topic) {
     print('EXAMPLE::Subscription confirmed for topic $topic');
-        CustomToast.showToastSuccess(
-        'Subscribed to topic : $topic');
+    CustomToast.showToastSuccess('Subscribed to topic : $topic');
   }
-  
 
   /// The successful connect callback
   static void onConnected() {
     print(
         'EXAMPLE::OnConnected client callback - Client connection was successful');
-    CustomToast.showToastSuccess(
-        'Connected to MQTT');
+    CustomToast.showToastSuccess('Connected to MQTT');
   }
 
   /// Pong callback

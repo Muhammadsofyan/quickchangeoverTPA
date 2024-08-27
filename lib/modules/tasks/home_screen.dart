@@ -73,7 +73,8 @@ class _HomeScreen extends HookWidget {
                   return FloatingActionButton(
                     backgroundColor: CustomColor.primary,
                     onPressed: () async {
-                      final date = DateFormat('yyyy-MM-dd').format(DateTime.now());
+                      final date =
+                          DateFormat('yyyy-MM-dd').format(DateTime.now());
                       GoRouter.of(context).pushNamed('add_task',
                           pathParameters: {'date': date}).then((value) {
                         cubit.initialLoad(dateTime: DateTime.now());
@@ -97,7 +98,7 @@ class _HomeScreen extends HookWidget {
         child: VStack([
           HStack([
             VStack([
-              'Selamat pagi'
+              'Selamat datang'
                   .text
                   .textStyle(CustomTextStyle.bodySmall)
                   .color(CustomColor.neutral600)
@@ -118,27 +119,34 @@ class _HomeScreen extends HookWidget {
             const LogoutWidget(),
           ]).p4(),
           Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            DropdownButton<String>(
-              value: selectedCategory,
-              hint: Text('Category: ${context.watch<TaskCubit>().selectedCategory ?? "All"}'),
-              items: ['All', 'Change Over BP', 'Change Over Premium', 'Change Over Lean'] // Replace with actual categories
-                  .map((String value) {
-                return DropdownMenuItem<String>(
-                  value: value,
-                  child: Text(value),
-                );
-              }).toList(),
-              onChanged: (value) {
-                  selectedCategory = value;
-                cubit.initialLoad(dateTime: DateTime.now(), category: value);
-              },
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                DropdownButton<String>(
+                  value: selectedCategory,
+                  hint: Text(
+                      'Category: ${context.watch<TaskCubit>().selectedCategory ?? "All"}'),
+                  items: [
+                    'All',
+                    'Change Over BP',
+                    'Change Over Premium',
+                    'Change Over Lean'
+                  ] // Replace with actual categories
+                      .map((String value) {
+                    return DropdownMenuItem<String>(
+                      value: value,
+                      child: Text(value),
+                    );
+                  }).toList(),
+                  onChanged: (value) {
+                    selectedCategory = value;
+                    cubit.initialLoad(
+                        dateTime: DateTime.now(), category: value);
+                  },
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
+          ),
           ZStack([
             Positioned.fill(
               child: MultiBlocListener(
@@ -196,7 +204,8 @@ class _HomeScreen extends HookWidget {
                                   return VStack(
                                     [
                                       const OnEmptyWidget(
-                                        title: 'Belum terdapat task di hari ini',
+                                        title:
+                                            'Belum terdapat task di hari ini',
                                         message:
                                             'Anda dapat memulai menambahkan task untuk hari ini, ketuk untuk memuat ulang',
                                       ),
@@ -215,7 +224,8 @@ class _HomeScreen extends HookWidget {
                                                   CustomTextStyle.labelLarge)
                                               .make(),
                                         ],
-                                        crossAlignment: CrossAxisAlignment.center,
+                                        crossAlignment:
+                                            CrossAxisAlignment.center,
                                       )
                                           .pSymmetric(v: 12, h: 24)
                                           .box
@@ -225,7 +235,8 @@ class _HomeScreen extends HookWidget {
                                           .onTap(() {
                                         final date = DateFormat('yyyy-MM-dd')
                                             .format(DateTime.now());
-                                        GoRouter.of(context).pushNamed('add_task',
+                                        GoRouter.of(context).pushNamed(
+                                            'add_task',
                                             pathParameters: {
                                               'date': date
                                             }).then((value) {
@@ -243,7 +254,8 @@ class _HomeScreen extends HookWidget {
                               }
                               return ListView.builder(
                                   itemCount: state.taskList.length,
-                                  physics: const AlwaysScrollableScrollPhysics(),
+                                  physics:
+                                      const AlwaysScrollableScrollPhysics(),
                                   itemBuilder: (context, index) {
                                     return TaskTileWidget(
                                       isAdmin: isAdmin,
@@ -287,4 +299,3 @@ class _HomeScreen extends HookWidget {
     );
   }
 }
-

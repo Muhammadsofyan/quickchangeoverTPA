@@ -35,11 +35,11 @@ void main() async {
     color: Colors.blue,
     location: BannerLocation.topStart,
     variables: {
-      // "baseUrl": "http://dmksrv02:443/qco",
+      // "baseUrl": "http://10.160.50.14:443/qco",
       "baseUrl": "https://qco.dzuliot.my.id",
-      "loginUrl": "http://dmksrv02:443/nodered1/api/Login",
-      "logoutUrl": "http://dmksrv02:443/nodered1/api/Logout",
-      "rfidUrl": "http://dmksrv02:443/nodered1/api/RFID",
+      "loginUrl": "http://10.160.50.14:443/nodered1/api/Login",
+      "logoutUrl": "http://10.160.50.14:443/nodered1/api/Logout",
+      "rfidUrl": "http://10.160.50.14:443/nodered1/api/RFID",
       "mqttBroker": "dmksrv02",
       "username": "",
       "password": "",
@@ -59,5 +59,5 @@ void main() async {
     ),
     (error, stackTrace) => log(error.toString(), stackTrace: stackTrace),
   );
-  KeepScreenOn.turnOn();
+  // KeepScreenOn.turnOn();
 }
