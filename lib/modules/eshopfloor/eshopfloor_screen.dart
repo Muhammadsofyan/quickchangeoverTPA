@@ -40,6 +40,8 @@ class _EShopFloorScreen extends StatefulWidget {
 
 class _EShopFloorScreenState extends State<_EShopFloorScreen>
     with AutomaticKeepAliveClientMixin, WidgetsBindingObserver {
+  bool _isLoading = false;
+  bool _isButtonDisabled = false; // Flag to disable the button
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) async {
     // if (state == AppLifecycleState.paused || state == AppLifecycleState.inactive) {
@@ -47,6 +49,8 @@ class _EShopFloorScreenState extends State<_EShopFloorScreen>
     //   // CustomToast.showToastSuccess('Stop NFC');
     // } else
     if (state == AppLifecycleState.resumed) {
+      CustomToast.showToastSuccess('Resumed');
+
       NfcManager.instance.stopSession();
       await Future.delayed(Duration(seconds: 1));
       // _authenticateUser();
@@ -63,7 +67,7 @@ class _EShopFloorScreenState extends State<_EShopFloorScreen>
   @override
   void initState() {
     super.initState();
-    // WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addObserver(this);
     if (_globalWebViewController == null || _globalInstanceUrl == null) {
       _authenticateUser();
     } else {
@@ -74,13 +78,18 @@ class _EShopFloorScreenState extends State<_EShopFloorScreen>
     }
   }
 
-  // @override
-  // void dispose() {
-  //   WidgetsBinding.instance.removeObserver(this);
-  //   super.dispose();
-  // }
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
 
   Future<void> _authenticateUser() async {
+    if (_isButtonDisabled) return; // Prevent multiple presses
+    setState(() {
+      _isButtonDisabled = true; // Disable the button
+      _isLoading = true; // Start loading
+    });
     try {
       final cubit = context.read<UserCubit>();
       await cubit.checkUser();
@@ -127,6 +136,12 @@ class _EShopFloorScreenState extends State<_EShopFloorScreen>
     } catch (error) {
       CustomToast.showToastError(error.toString());
       print(error);
+    } finally {
+      await Future.delayed(const Duration(seconds: 5));
+      setState(() {
+        _isButtonDisabled = false;
+        _isLoading = false; // End loading
+      });
     }
   }
 
@@ -238,12 +253,12 @@ class _EShopFloorScreenState extends State<_EShopFloorScreen>
             top: 20.0,
             right: 16.0,
             child: FloatingActionButton(
-              onPressed: () {
-                // _globalWebViewController?.clearCache();
-                CustomToast.showToastError('Refreshing ...');
-                _authenticateUser();
-              },
-              child: const Icon(Icons.refresh),
+              onPressed: _isButtonDisabled
+                  ? null
+                  : _authenticateUser, // Disable button if already pressed
+              child: _isLoading
+                  ? const CircularProgressIndicator() // Show loading indicator while loading
+                  : const Icon(Icons.refresh),
             ),
           ),
         ],

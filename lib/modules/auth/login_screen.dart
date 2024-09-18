@@ -9,6 +9,7 @@ import 'package:quick_change_over/modules/auth/cubit/password_cubit.dart';
 import 'package:quick_change_over/utils/custom_text_style.dart';
 import 'package:quick_change_over/widgets/text_field_widget.dart';
 import 'package:velocity_x/velocity_x.dart';
+import 'package:quick_change_over/utils/custom_toast.dart';
 
 import '../../utils/colors.dart';
 import '../../widgets/button_widget.dart';
@@ -150,7 +151,16 @@ class _LoginScreen extends HookWidget {
                           uuid: state.user!.uuid,
                           role: state.user!.roleId.toString());
                     }
+                    print('success login:');
+                    print(state.response.toString());
+                    // CustomToast.showToastError(
+                    //     state.response.toString()); //added this
                     GoRouter.of(context).goNamed('home');
+                  } else if (state.loginStatus.isFailed) {
+                    print('failed login:');
+                    print(state.response.toString());
+                    // CustomToast.showToastError(
+                    //     state.response.toString()); //added this
                   }
                 },
                 builder: (context, state) {

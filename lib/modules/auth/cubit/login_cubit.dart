@@ -1,6 +1,7 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:hive/hive.dart';
+import 'package:quick_change_over/models/base_response.dart';
 import 'package:quick_change_over/models/user.dart';
 import 'package:quick_change_over/repositories/auth_repository.dart';
 
@@ -20,12 +21,16 @@ class LoginCubit extends Cubit<LoginState> {
       if (response.statusCode == 200) {
         final user = response.data as User;
 
-        emit(state.copyWith(loginStatus: LoginStatus.success, user: user));
+        emit(state.copyWith(
+            loginStatus: LoginStatus.success, user: user, response: response));
       } else {
-        emit(state.copyWith(loginStatus: LoginStatus.failed));
+        emit(state.copyWith(
+            loginStatus: LoginStatus.failed, response: response));
       }
     } catch (e) {
-      emit(state.copyWith(loginStatus: LoginStatus.failed));
+      emit(state.copyWith(
+          loginStatus: LoginStatus.failed,
+          response: BaseResponse(message: e.toString())));
     }
   }
 

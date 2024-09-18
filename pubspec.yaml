@@ -10,6 +10,7 @@ environment:
   sdk: '>=3.1.1 <4.0.0'
 
 dependencies:
+  package_info_plus: ^8.0.2
   # connectivity_plus: ^6.0.5
   win32: ^5.5.4
   disable_battery_optimization: ^1.1.1
@@ -41,7 +42,7 @@ dependencies:
   hive: ^2.2.3
   hydrated_bloc: ^9.1.2
   intl: 0.19.0
-  mqtt_client: ^10.0.1
+  mqtt_client: ^10.5.1
   path_provider: ^2.0.15
   retry: ^3.1.2
   sentry_flutter: ^7.10.1

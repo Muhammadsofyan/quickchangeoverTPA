@@ -8,4 +8,8 @@ class BaseResponse<T> {
     this.data,
     this.statusCode,
   });
+  @override
+  String toString() {
+    return 'BaseResponse(statusCode: $statusCode, message: $message, data: $data)';
+  }
 }

@@ -12,19 +12,23 @@ extension LoginStatusX on LoginStatus {
 final class LoginState extends Equatable {
   const LoginState({
     this.loginStatus = LoginStatus.initial,
+    this.response,
     this.user,
   });
 
   final LoginStatus loginStatus;
   final User? user;
+  final BaseResponse? response;
 
   LoginState copyWith({
     LoginStatus? loginStatus,
     User? user,
+    BaseResponse? response,
   }) {
     return LoginState(
       loginStatus: loginStatus ?? this.loginStatus,
       user: user ?? this.user,
+      response: response ?? this.response,
     );
   }
 
