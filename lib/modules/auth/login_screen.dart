@@ -10,6 +10,7 @@ import 'package:quick_change_over/utils/custom_text_style.dart';
 import 'package:quick_change_over/widgets/text_field_widget.dart';
 import 'package:velocity_x/velocity_x.dart';
 import 'package:quick_change_over/utils/custom_toast.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../utils/colors.dart';
 import '../../widgets/button_widget.dart';
@@ -47,6 +48,10 @@ class _LoginScreen extends HookWidget {
 
     final TextEditingController emailC = useTextEditingController();
     final TextEditingController passwordC = useTextEditingController();
+    final futureVersion = useMemoized(() async {
+      PackageInfo packageInfo = await PackageInfo.fromPlatform();
+      return packageInfo.version;
+    });
 
     return Scaffold(
       backgroundColor: CustomColor.background,
@@ -59,7 +64,7 @@ class _LoginScreen extends HookWidget {
             color: CustomColor.primary,
           ),
           8.widthBox,
-          'QUICK CHANGE OVER'
+          'QUICK CHANGE OVER & EANDON'
               .text
               .textStyle(CustomTextStyle.labelLarge.copyWith(
                   color: CustomColor.primary, fontWeight: FontWeight.w900))
@@ -179,6 +184,23 @@ class _LoginScreen extends HookWidget {
                 },
               ),
             ),
+            FutureBuilder<String>(
+              future: futureVersion,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return CircularProgressIndicator()
+                      .centered(); // Show a loader while fetching
+                } else if (snapshot.hasError) {
+                  return 'Error loading version'.text.make();
+                } else {
+                  return 'Version ${snapshot.data}'
+                      .text
+                      .color(CustomColor.neutral400)
+                      .make()
+                      .centered();
+                }
+              },
+            ).pOnly(top: 20),
           ],
           alignment: MainAxisAlignment.center,
         ).expand(),
