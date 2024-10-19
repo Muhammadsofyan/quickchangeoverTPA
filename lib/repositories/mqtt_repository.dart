@@ -108,8 +108,8 @@ class MqttRepository {
     // final client = MqttServerClient('techpack-iot.duckdns.org', ''); // DEV
     // final client = MqttServerClient('dmksrv02', ''); // PRD
 
-    // var broker = '10.160.50.14';
-    var broker = 'techpack-iot.duckdns.org';
+    var broker = '10.160.50.14';
+    // var broker = 'techpack-iot.duckdns.org';
 
     // var broker = FlavorConfig.instance.variables["mqttBroker"] ?? 'techpack-iot.duckdns.org';
     final client = MqttServerClient(broker, '');
