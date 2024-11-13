@@ -35,7 +35,7 @@ void main() async {
     color: Colors.blue,
     location: BannerLocation.topStart,
     variables: {
-      "baseUrl": "http://10.160.50.14:1433/",
+      "baseUrl": "http://10.160.50.14:443/qco",
       // "baseUrl": "https://qco.dzuliot.my.id",
       "loginUrl": "http://10.160.50.14:443/nodered1/api/Login",
       "logoutUrl": "http://10.160.50.14:443/nodered1/api/Logout",

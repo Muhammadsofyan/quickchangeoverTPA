@@ -23,6 +23,11 @@ class LoginCubit extends Cubit<LoginState> {
 
         emit(state.copyWith(
             loginStatus: LoginStatus.success, user: user, response: response));
+      } else if ( response.statusCode == null) {
+        final user = response.data as User;
+
+        emit(state.copyWith(
+            loginStatus: LoginStatus.success, user: user, response: response));
       } else {
         emit(state.copyWith(
             loginStatus: LoginStatus.failed, response: response));

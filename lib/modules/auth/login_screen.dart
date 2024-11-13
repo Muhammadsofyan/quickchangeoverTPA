@@ -151,22 +151,25 @@ class _LoginScreen extends HookWidget {
                 listener: (context, state) {
                   if (state.loginStatus.isSuccess) {
                     if (state.user != null) {
+                      CustomToast.showToastSuccess("Success Login");
                       print('settmqq');
                       fCubit.setMqtt(
                           uuid: state.user!.uuid,
                           role: state.user!.roleId.toString());
                     }
-                    print('success login:');
-                    print(state.response.toString());
-                    // CustomToast.showToastError(
-                    //     state.response.toString()); //added this
                     GoRouter.of(context).goNamed('home');
                   } else if (state.loginStatus.isFailed) {
+                    CustomToast.showToastError("Login failed, ${state.response.toString()}");
+                    CustomToast.showToastError("Login failed, ${state.response?.statusCode.toString()}");
+                    CustomToast.showToastError("Login failed, ${state.response?.message.toString()}");
+
+                    
+
                     print('failed login:');
                     print(state.response.toString());
                     // CustomToast.showToastError(
                     //     state.response.toString()); //added this
-                  }
+                  } 
                 },
                 builder: (context, state) {
                   if (state.loginStatus.isLoading) {

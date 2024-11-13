@@ -175,33 +175,33 @@ class _CustomBottomNavigationBar extends StatelessWidget {
               return Container();
             },
           ),
-          BlocBuilder<UserCubit, UserState>(
-            builder: (context, state) {
-              return GestureDetector(
-                onTap: () {
-                  if (state.userStatus.isSuccess && state.user != null) {
-                    onTap!(4); // Assuming 'eShopFloor' is at index 4
-                    //_fetchUrlForEShopFloor(context, state.user!.email);
-                  }
-                },
-                child: VStack(
-                  [
-                    Icon(
-                      Boxicons.bx_broadcast,
-                      size: 24,
-                      color: selectedIndex == 4 ? CustomColor.primary : CustomColor.neutral400,
-                    ).centered().box.width(40).height(40).withRounded(value: 40).make(),
-                    'eShopFloor'.text.textStyle(CustomTextStyle.bodySmall).color(
-                      selectedIndex == 4 ? CustomColor.primary : CustomColor.neutral400,
-                    ).make(),
-                    8.heightBox,
-                  ],
-                  crossAlignment: CrossAxisAlignment.center,
-                ).color(CustomColor.background),
-              ).expand();
-            },
-          ),
-          12.widthBox,
+          // BlocBuilder<UserCubit, UserState>(
+          //   builder: (context, state) {
+          //     return GestureDetector(
+          //       onTap: () {
+          //         if (state.userStatus.isSuccess && state.user != null) {
+          //           onTap!(4); // Assuming 'eShopFloor' is at index 4
+          //           //_fetchUrlForEShopFloor(context, state.user!.email);
+          //         }
+          //       },
+          //       child: VStack(
+          //         [
+          //           Icon(
+          //             Boxicons.bx_broadcast,
+          //             size: 24,
+          //             color: selectedIndex == 4 ? CustomColor.primary : CustomColor.neutral400,
+          //           ).centered().box.width(40).height(40).withRounded(value: 40).make(),
+          //           'eShopFloor'.text.textStyle(CustomTextStyle.bodySmall).color(
+          //             selectedIndex == 4 ? CustomColor.primary : CustomColor.neutral400,
+          //           ).make(),
+          //           8.heightBox,
+          //         ],
+          //         crossAlignment: CrossAxisAlignment.center,
+          //       ).color(CustomColor.background),
+          //     ).expand();
+          //   },
+          // ),
+          // 12.widthBox,
         ],
       ),
     );

@@ -43,9 +43,9 @@ class MainRepository {
   Future<Dio> _setupDio() async {
     BaseOptions options = BaseOptions(
         baseUrl: FlavorConfig.instance.variables["baseUrl"],
-        connectTimeout: const Duration(seconds: 8),
-        receiveTimeout: const Duration(seconds: 8),
-        sendTimeout: const Duration(seconds: 8),
+        connectTimeout: const Duration(seconds: 16),
+        receiveTimeout: const Duration(seconds: 16),
+        sendTimeout: const Duration(seconds: 16),
         headers: {
           'accept': 'application/json',
         });
