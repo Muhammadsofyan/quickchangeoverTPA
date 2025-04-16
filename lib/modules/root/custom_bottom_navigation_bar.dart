@@ -2,9 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_boxicons/flutter_boxicons.dart';
 import 'package:quick_change_over/modules/settings/cubit/user_cubit.dart';
-import 'package:quick_change_over/modules/eshopfloor/eshopfloor_screen.dart';
+import 'package:quick_change_over/utils/custom_toast.dart';
+
 import 'package:velocity_x/velocity_x.dart';
-import 'package:http/http.dart' as http;
+
+import 'package:device_apps/device_apps.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:android_intent/android_intent.dart';
 
 import '../../utils/colors.dart';
 import '../../utils/custom_text_style.dart';
@@ -175,33 +179,51 @@ class _CustomBottomNavigationBar extends StatelessWidget {
               return Container();
             },
           ),
-          // BlocBuilder<UserCubit, UserState>(
-          //   builder: (context, state) {
-          //     return GestureDetector(
-          //       onTap: () {
-          //         if (state.userStatus.isSuccess && state.user != null) {
-          //           onTap!(4); // Assuming 'eShopFloor' is at index 4
-          //           //_fetchUrlForEShopFloor(context, state.user!.email);
-          //         }
-          //       },
-          //       child: VStack(
-          //         [
-          //           Icon(
-          //             Boxicons.bx_broadcast,
-          //             size: 24,
-          //             color: selectedIndex == 4 ? CustomColor.primary : CustomColor.neutral400,
-          //           ).centered().box.width(40).height(40).withRounded(value: 40).make(),
-          //           'eShopFloor'.text.textStyle(CustomTextStyle.bodySmall).color(
-          //             selectedIndex == 4 ? CustomColor.primary : CustomColor.neutral400,
-          //           ).make(),
-          //           8.heightBox,
-          //         ],
-          //         crossAlignment: CrossAxisAlignment.center,
-          //       ).color(CustomColor.background),
-          //     ).expand();
-          //   },
-          // ),
-          // 12.widthBox,
+          BlocBuilder<UserCubit, UserState>(
+            builder: (context, state) {
+              return GestureDetector(
+                onTap: () async {
+                  bool isInstalled =
+                      await DeviceApps.isAppInstalled('com.android.chrome');
+                  if (isInstalled) {
+                    await DeviceApps.openApp('com.mika.enterprise.albeaandon');
+                  } else {
+                    CustomToast.showToastError(
+                        'Aplikasi Albea ANDON tidak terinstal');
+                  }
+                },
+                child: VStack(
+                  [
+                    Icon(
+                      Boxicons.bx_broadcast,
+                      size: 24,
+                      color: selectedIndex == 4
+                          ? CustomColor.primary
+                          : CustomColor.neutral400,
+                    )
+                        .centered()
+                        .box
+                        .width(40)
+                        .height(40)
+                        .withRounded(value: 40)
+                        .make(),
+                    'eShopFloor'
+                        .text
+                        .textStyle(CustomTextStyle.bodySmall)
+                        .color(
+                          selectedIndex == 4
+                              ? CustomColor.primary
+                              : CustomColor.neutral400,
+                        )
+                        .make(),
+                    8.heightBox,
+                  ],
+                  crossAlignment: CrossAxisAlignment.center,
+                ).color(CustomColor.background),
+              ).expand();
+            },
+          ),
+          12.widthBox,
         ],
       ),
     );

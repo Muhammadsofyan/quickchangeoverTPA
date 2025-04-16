@@ -40,6 +40,11 @@ void main() async {
       "loginUrl": "https://login.dzuliot.my.id/api/Login",
       "logoutUrl": "https://login.dzuliot.my.id/api/Logout",
       "rfidUrl": "https://login.dzuliot.my.id/api/RFID",
+      // "baseUrl": "http://127.0.0.1:8000",
+
+      // "loginUrl": "http://192.168.2.101:8000/api/Login",
+      // "logoutUrl": "http://192.168.2.101:8000/api/Logout",
+      // "rfidUrl": "http://192.168.2.101:8000/api/RFID",
       "mqttBroker": 'techpack-iot.duckdns.org',
       "username": "",
       "password": "",
