@@ -49,9 +49,7 @@ dependencies:
   table_calendar: ^3.0.9
   velocity_x: ^4.1.0
   nfc_manager: ^3.5.0
-  device_apps:
-  android_intent:
-  url_launcher:
+  external_app_launcher:
   
 
 

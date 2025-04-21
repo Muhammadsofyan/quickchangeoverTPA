@@ -161,7 +161,7 @@ class MqttRepository {
     client.onDisconnected = () async {
       // await Future.delayed(Duration(seconds: 5));
       CustomToast.showToastError('Disconnected, trying to reconnect ...');
-      print('EXAMPLE::OnDisconnected client callback - Client disconnection');
+      // print('EXAMPLE::OnDisconnected client callback - Client disconnection');
       if (client.connectionStatus!.state == MqttConnectionState.disconnected) {
         bool connected = false;
         while (!connected) {
@@ -178,7 +178,7 @@ class MqttRepository {
               client.subscribe(topic2, MqttQos.atLeastOnce);
               connected = true; // Connection successful
               CustomToast.showToastSuccess('Reconnected to MQTT broker');
-              print('EXAMPLE::Reconnected to MQTT broker');
+              // print('EXAMPLE::Reconnected to MQTT broker');
               FlutterLocalNotificationsPlugin().show(
                 9999,
                 'Reconnected',

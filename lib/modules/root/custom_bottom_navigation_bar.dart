@@ -3,12 +3,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_boxicons/flutter_boxicons.dart';
 import 'package:quick_change_over/modules/settings/cubit/user_cubit.dart';
 import 'package:quick_change_over/utils/custom_toast.dart';
+import 'package:external_app_launcher/external_app_launcher.dart';
 
 import 'package:velocity_x/velocity_x.dart';
 
-import 'package:device_apps/device_apps.dart';
-import 'package:url_launcher/url_launcher.dart';
-import 'package:android_intent/android_intent.dart';
 
 import '../../utils/colors.dart';
 import '../../utils/custom_text_style.dart';
@@ -141,7 +139,7 @@ class _CustomBottomNavigationBar extends StatelessWidget {
             builder: (context, state) {
               if (state.userStatus.isSuccess) {
                 if (state.user != null) {
-                  if (state.user!.roleId == 1) {
+                  if (state.user!.roleId == -1) {
                     return GestureDetector(
                       onTap: () {
                         onTap!(3);
@@ -183,10 +181,26 @@ class _CustomBottomNavigationBar extends StatelessWidget {
             builder: (context, state) {
               return GestureDetector(
                 onTap: () async {
+                  // bool isInstalled =
+                  //     await DeviceApps.isAppInstalled('com.android.chrome');
                   bool isInstalled =
-                      await DeviceApps.isAppInstalled('com.android.chrome');
+                      await LaunchApp.isAppInstalled(
+                      androidPackageName: 'com.mika.enterprise.albeaandon',
+                      iosUrlScheme: 'albeaandon://');
                   if (isInstalled) {
-                    await DeviceApps.openApp('com.mika.enterprise.albeaandon');
+                    // await DeviceApps.openApp('com.mika.enterprise.albeaandon');
+                    // const AndroidIntent intent = AndroidIntent(
+                    //   action: 'action_view',
+                    //   package: 'com.mika.enterprise.albeaandon',
+                    //   data: 'com.mika.enterprise.albeaandon',
+                    // );
+                    // await intent.launch();
+                    await LaunchApp.openApp(
+                      androidPackageName: 'com.mika.enterprise.albeaandon',
+                      iosUrlScheme: 'albeaandon://',
+                      appStoreLink:
+                          'https://apps.apple.com/id/app/albea-andon/id6443581234',
+                    );
                   } else {
                     CustomToast.showToastError(
                         'Aplikasi Albea ANDON tidak terinstal');
@@ -207,7 +221,7 @@ class _CustomBottomNavigationBar extends StatelessWidget {
                         .height(40)
                         .withRounded(value: 40)
                         .make(),
-                    'eShopFloor'
+                    'eAndon'
                         .text
                         .textStyle(CustomTextStyle.bodySmall)
                         .color(

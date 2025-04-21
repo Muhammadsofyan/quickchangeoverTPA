@@ -119,47 +119,28 @@ class _TaskDetailScreen extends HookWidget {
                   case TaskDetailStatus.initial:
                     return Container();
                   case TaskDetailStatus.failed:
-                    return Container();
+                    return OnErrorWidget(
+                      message: state.errorMessage,
+                      title: 'Maaf terjadi kesalahan',
+                    );
                   case TaskDetailStatus.loading:
                     return const CustomLoadingWidget().centered();
                   case TaskDetailStatus.success:
                     final task = state.task;
                     return VStack([
                       VStack([
-                        // 16.heightBox,
-                        // VStack([
-                        //   HStack([
-                        //     'Snoozed Alert'
-                        //         .text
-                        //         .textStyle(CustomTextStyle.labelLarge)
-                        //         .make()
-                        //         .expand(),
-                        //     Switch(
-                        //       materialTapTargetSize:
-                        //           MaterialTapTargetSize.shrinkWrap,
-                        //       value: tCubit.state.isSnoozed,
-                        //       activeColor: CustomColor.blue400,
-                        //       activeTrackColor: CustomColor.blue50,
-                        //       onChanged: (value) {
-                        //         tCubit.changeSnoozed(
-                        //             taskUuid: taskUuid, isSnoozed: value);
-                        //       },
-                        //     ),
-                        //   ]),
-                        //   'Dengan menghidupkan snoozed alert, anda dapat menunda munculnya notifikasi'
-                        //       .text
-                        //       .textStyle(CustomTextStyle.bodyMedium)
-                        //       .color(CustomColor.neutral500)
-                        //       .make()
-                        // ])
-                        //     .pOnly(top: 0, left: 12, right: 12, bottom: 12)
-                        //     .box
-                        //     .withRounded(value: 16)
-                        //     .border(color: CustomColor.neutral100)
-                        //     .color(CustomColor.background)
-                        //     .make()
-                        //     .px16(),
-                        16.heightBox,
+                        // Debug information
+                        // "Task Detail Debug Info".text.bold.make(),
+                        // "Task UUID: ${task.uuid}".text.make(),
+                        // "Subtasks null? ${task.subtasks == null}".text.make(),
+                        // "Subtasks length: ${task.subtasks?.length ?? 'N/A'}"
+                        //     .text
+                        //     .make(),
+                        // "ScreenIndex: ${cubit.state.index}".text.make(),
+                        // "User null? ${uCubit.state.user == null}".text.make(),
+                        // "User state: ${uCubit.state.userStatus}".text.make(),
+
+                        30.heightBox,
                         _DetailHeadWidget(task: task).px16(),
                         BlocBuilder<ScreenIndexCubit, ScreenIndexState>(
                           builder: (context, state) {
@@ -168,8 +149,20 @@ class _TaskDetailScreen extends HookWidget {
                         ),
                         BlocBuilder<ScreenIndexCubit, ScreenIndexState>(
                           builder: (context, state) {
-                            switch (cubit.state.index) {
+                            print(
+                                "Building with ScreenIndex: ${cubit.state.index}");
+                            // Force a default value if null
+                            final index = cubit.state.index ?? 0;
+
+                            switch (index) {
                               case 0:
+                                if (tCubit.state.task.subtasks == null) {
+                                  return const OnEmptyWidget(
+                                    title: 'No subtasks available',
+                                    message:
+                                        'This task has no subtasks assigned',
+                                  );
+                                }
                                 return _SubtasksWidget(
                                   taskUuid: tCubit.state.task.uuid,
                                   subtasks: tCubit.state.task.subtasks!,
@@ -182,7 +175,13 @@ class _TaskDetailScreen extends HookWidget {
                                   taskNotes: tCubit.state.task.note,
                                 );
                               default:
-                                return Container();
+                                return VStack([
+                                  const Icon(Icons.info_outline,
+                                      size: 48, color: CustomColor.neutral300),
+                                  8.heightBox,
+                                  "Content not available".text.make(),
+                                  "Please try refreshing the page".text.make(),
+                                ]).centered();
                             }
                           },
                         ),
@@ -191,31 +190,39 @@ class _TaskDetailScreen extends HookWidget {
                               physics: const AlwaysScrollableScrollPhysics())
                           .expand(),
                           BlocBuilder<UserCubit, UserState>(
-  builder: (context, userState) {
-    return BlocBuilder<ScreenIndexCubit, ScreenIndexState>(
-      builder: (context, screenState) {
-        switch (screenState.index) {
-          case 0:
-            return _ButtonTaskWidget(
-              subtasks: tCubit.state.task.subtasks!,
-              taskUuid: taskUuid,
-              taskName: tCubit.state.task.moldName,
-              userId: uCubit.state.user!.id,
-            );
-          case 1:
-            return _ButtonNotesWidget(
-              subtasks: tCubit.state.task.subtasks!,
-              taskUuid: taskUuid,
-              taskName: tCubit.state.task.moldName,
-              taskNote: tCubit.state.task.note,
-            );
-          default:
-            return Container();
-        }
-      },
-    );
-  },
-),
+                        builder: (context, userState) {
+                          return BlocBuilder<ScreenIndexCubit,
+                              ScreenIndexState>(
+                            builder: (context, screenState) {
+                              print("Current index: ${cubit.state.index}");
+                              print(
+                                  "Task has subtasks: ${tCubit.state.task.subtasks != null}");
+                              if (tCubit.state.task.subtasks != null) {
+                                print(
+                                    "Number of subtasks: ${tCubit.state.task.subtasks!.length}");
+                              }
+                              switch (screenState.index) {
+                                case 0:
+                                  return _ButtonTaskWidget(
+                                    subtasks: tCubit.state.task.subtasks!,
+                                    taskUuid: taskUuid,
+                                    taskName: tCubit.state.task.moldName,
+                                    userId: uCubit.state.user!.id,
+                                  );
+                                case 1:
+                                  return _ButtonNotesWidget(
+                                    subtasks: tCubit.state.task.subtasks!,
+                                    taskUuid: taskUuid,
+                                    taskName: tCubit.state.task.moldName,
+                                    taskNote: tCubit.state.task.note,
+                                  );
+                                default:
+                                  return Container();
+                              }
+                            },
+                          );
+                        },
+                      ),
 
                     ]);
                   default:

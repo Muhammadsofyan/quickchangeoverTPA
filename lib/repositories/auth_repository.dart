@@ -12,6 +12,7 @@ class AuthRepository extends BaseRepository {
   Future<BaseResponse> login(String email, String password) async {
     final response = await post(kApiLogin, data: {
       'email': email,
+      'username': email,
       'password': password,
       'fcm_token': '',
     });

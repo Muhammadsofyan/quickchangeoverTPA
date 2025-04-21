@@ -17,21 +17,22 @@ class LogoutCubit extends Cubit<LogoutState> {
     emit(state.copyWith(logoutStatus: LogoutStatus.loading));
     try {
       // final instanceUrl = context.watch<InstanceUrlBloc>().state;
-      await http.post(
-              // Uri.parse('https://login.dzuliot.my.id/api/Logout'),
-              // Uri.parse('http://dmksrv02:443/nodered1/api/Logout'),
-              Uri.parse(FlavorConfig.instance.variables["logoutUrl"]),
+      // await http.post(
+      //         // Uri.parse('https://login.dzuliot.my.id/api/Logout'),
+      //         // Uri.parse('http://dmksrv02:443/nodered1/api/Logout'),
+      //         Uri.parse(FlavorConfig.instance.variables["logoutUrl"]),
 
               
-              body: jsonEncode({'email': email}),
-              headers: {'Content-Type': 'application/json'},
-          );
-      final response = await repo.logout();
-      if (response.statusCode == 200) {
-        emit(state.copyWith(logoutStatus: LogoutStatus.success));
-      } else {
-        emit(state.copyWith(logoutStatus: LogoutStatus.failed));
-      }
+      //         body: jsonEncode({'email': email}),
+      //         headers: {'Content-Type': 'application/json'},
+      //     );
+      // final response = await repo.logout();
+      // if (response.statusCode == 200) {
+      //   emit(state.copyWith(logoutStatus: LogoutStatus.success));
+      // } else {
+      //   emit(state.copyWith(logoutStatus: LogoutStatus.failed));
+      // }
+      emit(state.copyWith(logoutStatus: LogoutStatus.success));
     } catch (e) {
       emit(state.copyWith(logoutStatus: LogoutStatus.failed));
     }

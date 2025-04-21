@@ -13,8 +13,24 @@ class _SubtasksWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    print("Building SubtasksWidget with ${subtasks.length} subtasks");
+    if (subtasks.isEmpty) {
+      return const OnEmptyWidget(
+        title: 'No subtasks available',
+        message: 'This task has no subtasks assigned',
+      );
+    }
+    
     return BlocBuilder<UserCubit, UserState>(
       builder: (context, state) {
+        print("UserCubit state: ${state.userStatus}");
+        if (state.user == null) {
+          print("User is null");
+          return const OnEmptyWidget(
+            title: 'User not available',
+            message: 'Please check your login status',
+          );
+        }
         switch (state.userStatus) {
           case UserStatus.success:
             if (state.userStatus.isSuccess) {

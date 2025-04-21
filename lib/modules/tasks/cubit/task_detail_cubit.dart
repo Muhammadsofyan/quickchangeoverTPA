@@ -31,7 +31,8 @@ class TaskDetailCubit extends Cubit<TaskDetailState> {
         emit(state.copyWith(status: TaskDetailStatus.failed));
       }
     } catch (e) {
-      emit(state.copyWith(status: TaskDetailStatus.failed));
+      emit(state.copyWith(
+          status: TaskDetailStatus.failed, errorMessage: e.toString()));
     }
   }
 

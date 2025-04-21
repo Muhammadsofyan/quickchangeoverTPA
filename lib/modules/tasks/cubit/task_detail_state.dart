@@ -22,8 +22,9 @@ final class TaskDetailState extends Equatable {
   TaskDetailState({
     this.status = TaskDetailStatus.initial,
     this.editStatus = TaskEditStatus.initial,
+    this.errorMessage = '',
     bool? isSnoozed,
-    Task? task,
+    Task? task, 
   })  : task = task ?? Task(),
         isSnoozed = isSnoozed ?? false;
 
@@ -31,18 +32,21 @@ final class TaskDetailState extends Equatable {
   final TaskEditStatus editStatus;
   final bool isSnoozed;
   final Task task;
+  final String errorMessage;
 
   TaskDetailState copyWith({
     TaskDetailStatus? status,
     TaskEditStatus? editStatus,
     bool? isSnoozed,
-    Task? task,
+    Task? task, 
+    String? errorMessage,
   }) {
     return TaskDetailState(
       status: status ?? this.status,
       editStatus: editStatus ?? this.editStatus,
       isSnoozed: isSnoozed ?? this.isSnoozed,
       task: task ?? this.task,
+      errorMessage: errorMessage ?? this.errorMessage,
     );
   }
 
