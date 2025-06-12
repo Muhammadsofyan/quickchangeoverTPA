@@ -13,7 +13,7 @@ import 'package:quick_change_over/widgets/custom_loading_widget.dart';
 import 'package:quick_change_over/widgets/on_empty_widget.dart';
 import 'package:quick_change_over/widgets/on_error_widget.dart';
 import 'package:velocity_x/velocity_x.dart';
-import '../eshopfloor/eshopfloor_screen.dart';
+
 
 import '../../widgets/logout_widget.dart';
 import 'cubit/task_cubit.dart';
@@ -53,14 +53,33 @@ class _HomeScreen extends HookWidget {
     final uCubit = context.read<UserCubit>();
     final sCubit = context.read<CategoryCubit>();
     bool isAdmin = false;
-    String? selectedCategory; // Add this line to store the selected category
+    String? selectedCategory;
 
     useEffect(() {
-      cubit.initialLoad(dateTime: DateTime.now());
+      cubit.initialLoad(dateTime: DateTime.now(), category: selectedCategory);
       sCubit.initialLoad();
       uCubit.checkUser();
       return;
     }, [cubit, sCubit, uCubit]);
+
+    // Add effect to set category based on user role
+    useEffect(() {
+      if (uCubit.state.user != null) {
+        final roleName = uCubit.state.user!.roleName.toLowerCase();
+
+        if (roleName.contains('premium')) {
+          selectedCategory = 'Change Over Premium';
+        } else if (roleName.contains('lean')) {
+          selectedCategory = 'Change Over Lean';
+        } else if (roleName.contains('bp')) {
+          selectedCategory = 'Change Over BP';
+        } else {
+          selectedCategory = 'Change Over BP';
+        }
+        cubit.initialLoad(dateTime: DateTime.now(), category: selectedCategory);
+      }
+      return;
+    }, [uCubit.state.user]);
 
     return Scaffold(
       backgroundColor: CustomColor.blue50,
@@ -77,7 +96,9 @@ class _HomeScreen extends HookWidget {
                           DateFormat('yyyy-MM-dd').format(DateTime.now());
                       GoRouter.of(context).pushNamed('add_task',
                           pathParameters: {'date': date}).then((value) {
-                        cubit.initialLoad(dateTime: DateTime.now());
+                        cubit.initialLoad(
+                            dateTime: DateTime.now(),
+                            category: selectedCategory);
                       });
                     },
                     child: const Icon(
@@ -131,7 +152,7 @@ class _HomeScreen extends HookWidget {
                     'Change Over BP',
                     'Change Over Premium',
                     'Change Over Lean'
-                  ] // Replace with actual categories
+                  ] 
                       .map((String value) {
                     return DropdownMenuItem<String>(
                       value: value,
@@ -154,7 +175,9 @@ class _HomeScreen extends HookWidget {
                   BlocListener<CancelTaskCubit, CancelTaskState>(
                     listener: (context, state) {
                       if (state.status.isSuccess) {
-                        cubit.initialLoad(dateTime: DateTime.now());
+                        cubit.initialLoad(
+                            dateTime: DateTime.now(),
+                            category: selectedCategory);
                       }
                     },
                   ),
@@ -174,7 +197,8 @@ class _HomeScreen extends HookWidget {
                 ],
                 child: RefreshIndicator(
                   onRefresh: () async {
-                    cubit.initialLoad(dateTime: DateTime.now());
+                    cubit.initialLoad(
+                        dateTime: DateTime.now(), category: selectedCategory);
                   },
                   child: BlocBuilder<UserCubit, UserState>(
                     builder: (context, state) {
@@ -185,7 +209,9 @@ class _HomeScreen extends HookWidget {
                               return Container();
                             case TaskStatus.failed:
                               return const OnErrorWidget().onTap(() {
-                                cubit.initialLoad(dateTime: DateTime.now());
+                                cubit.initialLoad(
+                                    dateTime: DateTime.now(),
+                                    category: selectedCategory);
                                 uCubit.checkUser();
                               });
                             case TaskStatus.loading:
@@ -198,7 +224,9 @@ class _HomeScreen extends HookWidget {
                                     message:
                                         'Admin belum menambahkan task untuk hari ini, ketuk untuk memuat ulang',
                                   ).onTap(() {
-                                    cubit.initialLoad(dateTime: DateTime.now());
+                                    cubit.initialLoad(
+                                        dateTime: DateTime.now(),
+                                        category: selectedCategory);
                                   });
                                 } else {
                                   return VStack(
@@ -241,14 +269,17 @@ class _HomeScreen extends HookWidget {
                                               'date': date
                                             }).then((value) {
                                           cubit.initialLoad(
-                                              dateTime: DateTime.now());
+                                              dateTime: DateTime.now(),
+                                              category: selectedCategory);
                                         });
                                       })
                                     ],
                                     crossAlignment: CrossAxisAlignment.center,
                                     alignment: MainAxisAlignment.center,
                                   ).onTap(() {
-                                    cubit.initialLoad(dateTime: DateTime.now());
+                                    cubit.initialLoad(
+                                        dateTime: DateTime.now(),
+                                        category: selectedCategory);
                                   }).centered();
                                 }
                               }
@@ -262,7 +293,8 @@ class _HomeScreen extends HookWidget {
                                       task: state.taskList[index],
                                       onCallback: () {
                                         cubit.initialLoad(
-                                            dateTime: DateTime.now());
+                                            dateTime: DateTime.now(),
+                                            category: selectedCategory);
                                       },
                                     ).pOnly(top: index == 0 ? 16 : 0);
                                   }).px16();

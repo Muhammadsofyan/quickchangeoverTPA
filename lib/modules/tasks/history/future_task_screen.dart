@@ -56,21 +56,42 @@ class _FutureTaskScreen extends HookWidget {
     final uCubit = context.read<UserCubit>();
     final now = DateTime.now();
     bool isAdmin = false;
-    String? selectedCategory; 
+    final selectedCategory = useState<String?>(null);
 
     final isLoadMore = useState(false);
     ScrollController scrollC = useScrollControllerLoadMore(
         isLoadMore: isLoadMore,
         callback: () async =>
-            await tCubit.loadMore(dateTime: cubit.state.chosenDate));
+            await tCubit.loadMore(
+            dateTime: cubit.state.chosenDate,
+            category: selectedCategory.value));
 
     useEffect(() {
       final tomorrow = DateTime(now.year, now.month, now.day + 1);
       cubit.initialDate(tomorrow);
-      tCubit.initialLoad(dateTime: tomorrow, category: selectedCategory);  // Modified to include category
+      tCubit.initialLoad(dateTime: tomorrow, category: selectedCategory.value);
       uCubit.checkUser();
       return;
-    }, [cubit, tCubit, uCubit, selectedCategory]);
+    }, [cubit, tCubit, uCubit, selectedCategory.value]);
+
+    // Add effect to set category based on user role
+    useEffect(() {
+      if (uCubit.state.user != null) {
+        final roleName = uCubit.state.user!.roleName.toLowerCase();
+        if (roleName.contains('premium')) {
+          selectedCategory.value = 'Change Over Premium';
+        } else if (roleName.contains('lean')) {
+          selectedCategory.value = 'Change Over Lean';
+        } else if (roleName.contains('bp')) {
+          selectedCategory.value = 'Change Over BP';
+        } else {
+          selectedCategory.value = 'All';
+        }
+        tCubit.initialLoad(
+            dateTime: cubit.state.chosenDate, category: selectedCategory.value);
+      }
+      return;
+    }, [uCubit.state.user]);
 
     return Scaffold(
       backgroundColor: CustomColor.blue50,
@@ -87,7 +108,9 @@ class _FutureTaskScreen extends HookWidget {
                           .format(cubit.state.chosenDate);
                       GoRouter.of(context).pushNamed('add_task',
                           pathParameters: {'date': date}).then((value) {
-                        tCubit.initialLoad(dateTime: cubit.state.chosenDate);
+                        tCubit.initialLoad(
+                            dateTime: cubit.state.chosenDate,
+                            category: selectedCategory.value);
                       });
                     },
                     child: const Icon(
@@ -117,7 +140,7 @@ class _FutureTaskScreen extends HookWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
               DropdownButton<String>(
-            value: selectedCategory,
+                  value: selectedCategory.value,
             hint: Text('Category: ${tCubit.selectedCategory ?? "All"}'),
             items: ['All', 'Change Over BP', 'Change Over Premium', 'Change Over Lean']  // Use actual categories
                 .map((String value) {
@@ -127,7 +150,7 @@ class _FutureTaskScreen extends HookWidget {
               );
             }).toList(),
             onChanged: (value) {
-              selectedCategory = value;
+                    selectedCategory.value = value;
               tCubit.initialLoad(dateTime: cubit.state.chosenDate, category: value);  // Reload tasks based on the selected category
             },
           ),
@@ -141,14 +164,18 @@ class _FutureTaskScreen extends HookWidget {
                 BlocListener<CalendarCubit, CalendarState>(
                   listener: (context, state) {
                     if (state.status.isChanged) {
-                      tCubit.initialLoad(dateTime: state.chosenDate);
+                      tCubit.initialLoad(
+                          dateTime: state.chosenDate,
+                          category: selectedCategory.value);
                     }
                   },
                 ),
                 BlocListener<CancelTaskCubit, CancelTaskState>(
                   listener: (context, state) {
                     if (state.status.isSuccess) {
-                      tCubit.initialLoad(dateTime: cubit.state.chosenDate);
+                      tCubit.initialLoad(
+                          dateTime: cubit.state.chosenDate,
+                          category: selectedCategory.value);
                     }
                   },
                 ),
@@ -276,7 +303,9 @@ class _FutureTaskScreen extends HookWidget {
                       child: RefreshIndicator(
                     onRefresh: () async {
                       cubit.initialDate(cubit.state.chosenDate);
-                      tCubit.initialLoad(dateTime: cubit.state.chosenDate);
+                      tCubit.initialLoad(
+                          dateTime: cubit.state.chosenDate,
+                          category: selectedCategory.value);
                     },
                     child: BlocConsumer<UserCubit, UserState>(
                       listener: (context, state) {
@@ -311,7 +340,8 @@ class _FutureTaskScreen extends HookWidget {
                                     ).onTap(() {
                                       cubit.initialDate(cubit.state.chosenDate);
                                       tCubit.initialLoad(
-                                          dateTime: cubit.state.chosenDate);
+                                          dateTime: cubit.state.chosenDate,
+                                          category: selectedCategory.value);
                                     });
                                   } else {
                                     return VStack(
@@ -355,7 +385,9 @@ class _FutureTaskScreen extends HookWidget {
                                               }).then((value) {
                                             tCubit.initialLoad(
                                                 dateTime:
-                                                    cubit.state.chosenDate);
+                                                    cubit.state.chosenDate,
+                                                category:
+                                                    selectedCategory.value);
                                           });
                                         })
                                       ],
@@ -364,7 +396,8 @@ class _FutureTaskScreen extends HookWidget {
                                     ).onTap(() {
                                       cubit.initialDate(cubit.state.chosenDate);
                                       tCubit.initialLoad(
-                                          dateTime: cubit.state.chosenDate);
+                                          dateTime: cubit.state.chosenDate,
+                                          category: selectedCategory.value);
                                     });
                                   }
                                 }
@@ -381,7 +414,8 @@ class _FutureTaskScreen extends HookWidget {
                                           cubit.initialDate(
                                               cubit.state.chosenDate);
                                           tCubit.initialLoad(
-                                              dateTime: cubit.state.chosenDate);
+                                              dateTime: cubit.state.chosenDate,
+                                              category: selectedCategory.value);
                                         },
                                       ).pOnly(top: index == 0 ? 16 : 0);
                                     }).px16();

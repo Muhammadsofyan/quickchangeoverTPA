@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:developer';
-import 'package:keep_screen_on/keep_screen_on.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -35,11 +34,13 @@ void main() async {
     color: Colors.blue,
     location: BannerLocation.topStart,
     variables: {
-      "baseUrl": "http://10.160.50.14:443/qco",
+      // "baseUrl": "http://10.160.50.14:443/qco",
+      // "baseUrl": "http://10.160.50.14:443/be/api/qco",
+      "baseUrl": "http://100.97.106.53:443/be/api/qco",
       // "baseUrl": "https://qco.dzuliot.my.id",
-      "loginUrl": "http://10.160.50.14:443/nodered1/api/Login",
-      "logoutUrl": "http://10.160.50.14:443/nodered1/api/Logout",
-      "rfidUrl": "http://10.160.50.14:443/nodered1/api/RFID",
+      // "loginUrl": "http://10.160.50.14:443/nodered1/api/Login",
+      // "logoutUrl": "http://10.160.50.14:443/nodered1/api/Logout",
+      // "rfidUrl": "http://10.160.50.14:443/nodered1/api/RFID",
       "mqttBroker": "dmksrv02",
       "username": "",
       "password": "",

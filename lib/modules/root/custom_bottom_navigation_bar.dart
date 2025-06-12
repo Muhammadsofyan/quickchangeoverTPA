@@ -139,7 +139,7 @@ class _CustomBottomNavigationBar extends StatelessWidget {
             builder: (context, state) {
               if (state.userStatus.isSuccess) {
                 if (state.user != null) {
-                  if (state.user!.roleId == -1) {
+                  if (state.user!.roleId == 99) {
                     return GestureDetector(
                       onTap: () {
                         onTap!(3);
@@ -188,13 +188,7 @@ class _CustomBottomNavigationBar extends StatelessWidget {
                       androidPackageName: 'com.mika.enterprise.albeaandon',
                       iosUrlScheme: 'albeaandon://');
                   if (isInstalled) {
-                    // await DeviceApps.openApp('com.mika.enterprise.albeaandon');
-                    // const AndroidIntent intent = AndroidIntent(
-                    //   action: 'action_view',
-                    //   package: 'com.mika.enterprise.albeaandon',
-                    //   data: 'com.mika.enterprise.albeaandon',
-                    // );
-                    // await intent.launch();
+
                     await LaunchApp.openApp(
                       androidPackageName: 'com.mika.enterprise.albeaandon',
                       iosUrlScheme: 'albeaandon://',

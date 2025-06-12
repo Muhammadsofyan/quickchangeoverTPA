@@ -60,24 +60,43 @@ class _HistoryScreen extends HookWidget {
     final uCubit = context.read<UserCubit>();
     final now = DateTime.now();
     bool isAdmin = false;
-    final selectedCategory = useState<String?>(null); // State for category selection
-
+    final selectedCategory = useState<String?>(null);
 
     final isLoadMore = useState(false);
     ScrollController scrollC = useScrollControllerLoadMore(
         isLoadMore: isLoadMore,
         callback: () async =>
-            await tCubit.loadMore(dateTime: cubit.state.chosenDate));
+            await tCubit.loadMore(
+            dateTime: cubit.state.chosenDate,
+            category: selectedCategory.value));
 
     useEffect(() {
       final today = DateTime(now.year, now.month, now.day);
       cubit.initialDate(today);
-      tCubit.initialLoad(dateTime: today, category: selectedCategory.value); // Pass selected category
-      tCubit.initialLoad(dateTime: today);
+      tCubit.initialLoad(dateTime: today, category: selectedCategory.value);
       sCubit.getTaskSummary(date: today);
       uCubit.checkUser();
       return;
-    }, [cubit, tCubit, sCubit, uCubit, selectedCategory.value]); // Add selectedCategory.value as a dependency
+    }, [cubit, tCubit, sCubit, uCubit, selectedCategory.value]);
+
+    // Add effect to set category based on user role
+    useEffect(() {
+      if (uCubit.state.user != null) {
+        final roleName = uCubit.state.user!.roleName.toLowerCase();
+        if (roleName.contains('premium')) {
+          selectedCategory.value = 'Change Over Premium';
+        } else if (roleName.contains('lean')) {
+          selectedCategory.value = 'Change Over Lean';
+        } else if (roleName.contains('bp')) {
+          selectedCategory.value = 'Change Over BP';
+        } else {
+          selectedCategory.value = 'All';
+        }
+        tCubit.initialLoad(
+            dateTime: cubit.state.chosenDate, category: selectedCategory.value);
+      }
+      return;
+    }, [uCubit.state.user]);
 
     return Scaffold(
       backgroundColor: CustomColor.blue50,
@@ -115,7 +134,9 @@ class _HistoryScreen extends HookWidget {
                 BlocListener<CalendarCubit, CalendarState>(
                   listener: (context, state) {
                     if (state.status.isChanged) {
-                      tCubit.initialLoad(dateTime: state.chosenDate);
+                      tCubit.initialLoad(
+                          dateTime: state.chosenDate,
+                          category: selectedCategory.value);
                       sCubit.getTaskSummary(date: state.chosenDate);
                     }
                   },
@@ -319,7 +340,9 @@ class _HistoryScreen extends HookWidget {
                         child: RefreshIndicator(
                       onRefresh: () async {
                         cubit.initialDate(cubit.state.chosenDate);
-                        tCubit.initialLoad(dateTime: cubit.state.chosenDate);
+                        tCubit.initialLoad(
+                            dateTime: cubit.state.chosenDate,
+                            category: selectedCategory.value);
                         sCubit.getTaskSummary(date: cubit.state.chosenDate);
                       },
                       child: BlocConsumer<UserCubit, UserState>(
@@ -353,7 +376,8 @@ class _HistoryScreen extends HookWidget {
                                     ).onTap(() {
                                       cubit.initialDate(cubit.state.chosenDate);
                                       tCubit.initialLoad(
-                                          dateTime: cubit.state.chosenDate);
+                                          dateTime: cubit.state.chosenDate,
+                                          category: selectedCategory.value);
                                       sCubit.getTaskSummary(
                                           date: cubit.state.chosenDate);
                                     });
@@ -373,7 +397,9 @@ class _HistoryScreen extends HookWidget {
                                                 cubit.state.chosenDate);
                                             tCubit.initialLoad(
                                                 dateTime:
-                                                    cubit.state.chosenDate);
+                                                    cubit.state.chosenDate,
+                                                category:
+                                                    selectedCategory.value);
                                             sCubit.getTaskSummary(
                                                 date: cubit.state.chosenDate);
                                           },

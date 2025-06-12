@@ -165,13 +165,13 @@ class _DetailHeadWidget extends StatelessWidget {
           .color(CustomColor.neutral500)
           .make(),
       12.heightBox,
-      'Production Order Number'
+      'Material Number'
           .text
           .textStyle(CustomTextStyle.labelLarge)
           .color(CustomColor.neutral500)
           .make(),
       4.heightBox,
-      task.pro.text
+      task.itemId.text
           .textStyle(CustomTextStyle.labelLarge)
           .color(CustomColor.neutral900)
           .make(),

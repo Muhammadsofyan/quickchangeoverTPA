@@ -12,9 +12,15 @@ class TaskCubit extends Cubit<TaskState> {
 
   final _repo = TaskRepository();
 
-  Future<void> loadMore({required DateTime dateTime}) async {
+  Future<void> loadMore({required DateTime dateTime, String? category}) async {
+    // Don't load more if we're already loading
+    if (state.paginationStatus == TaskPaginationStatus.loading) return;
+    // Don't load more if the last page had no items or less than expected
+    if (state.taskList.isEmpty || state.taskList.length < 10) return;
+    
     emit(state.copyWith(paginationStatus: TaskPaginationStatus.loading));
-    await getTaskList(page: state.page + 1, dateTime: dateTime);
+    await getTaskList(
+        page: state.page + 1, dateTime: dateTime, category_name: category);
   }
 
 Future<void> initialLoad({required DateTime dateTime, String? category}) async {
@@ -57,7 +63,14 @@ void filterTaskByCategory(String? category) {
       if (response.statusCode == 200) {
         final list = response.data as List<Task>;
         
-        // Filter tasks by category if category_name is provided
+        // If no more items returned, don't update the state
+        if (list.isEmpty && page > 1) {
+          emit(state.copyWith(
+            paginationStatus: TaskPaginationStatus.initial,
+          ));
+          return;
+        }
+
         List<Task> filteredList = category_name != null
             ? list.where((task) => task.category == category_name).toList()
             : list;

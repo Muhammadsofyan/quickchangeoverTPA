@@ -40,7 +40,9 @@ void main() async {
       // "loginUrl": "https://login.dzuliot.my.id/api/Login",
       // "logoutUrl": "https://login.dzuliot.my.id/api/Logout",
       // "rfidUrl": "https://login.dzuliot.my.id/api/RFID",
-      "baseUrl": "http://192.168.1.63:3000/api/qco",
+      "baseUrl": "http://192.168.1.57:3000/api/qco",
+      // "baseUrl": "http://10.160.50.14:443/be/api/qco",
+
 
       // "loginUrl": "http://192.168.2.101:8000/api/Login",
       // "logoutUrl": "http://192.168.2.101:8000/api/Logout",

@@ -131,6 +131,21 @@ class SubtaskCubit extends Cubit<SubtaskState> {
     }
   }
 
+  Future<void> invalidSubtask({
+    required String subtaskUuid,
+  }) async {
+    emit(state.copyWith(status: SubtaskStatus.loading));
+    final response = await _repo.invalidSubtaskR(subtaskUuid: subtaskUuid);
+
+    if (response.statusCode == 200) {
+      emit(state.copyWith(status: SubtaskStatus.success));
+      emit(state.copyWith(status: SubtaskStatus.initial));
+    } else {
+      emit(state.copyWith(status: SubtaskStatus.failed));
+      emit(state.copyWith(status: SubtaskStatus.initial));
+    }
+  }
+
   Future<void> updateAdditionalTime({
     required String subtaskUuid,
     required int time,

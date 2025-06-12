@@ -350,7 +350,10 @@ class _ButtonTaskWidget extends StatelessWidget {
                                     startTime: subtask.startedAt!,
                                     additionalTime: additionalTime,
                                   );
-                                } else {}
+                                } else if (value == 'invalid') {
+                                  sCubit.invalidSubtask(
+                                      subtaskUuid: subtask.uuid);
+                                }
                               });
                             },
                             text: 'Akhiri ${subtask.name}',
@@ -464,7 +467,10 @@ class _ButtonTaskWidget extends StatelessWidget {
                                       startTime: subtask.startedAt!,
                                       additionalTime: additionalTime,
                                     );
-                                  } else{}
+                                } else if (value == 'invalid') {
+                                  sCubit.invalidSubtask(
+                                      subtaskUuid: subtask.uuid);
+                                }
                                 });
                             
                               

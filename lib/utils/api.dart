@@ -14,6 +14,7 @@ const String kApiSubtasks = '/api/sub_tasks';
 const String kApiSubtasksBulk = '/api/sub_tasks/bulk';
 const String kApiStartSubtask = '/api/user_sub_tasks/start';
 const String kApiEndSubtask = '/api/user_sub_tasks/end';
+const String kApiInvalidSubtask = '/api/user_sub_tasks/invalid';
 const String kApiUserSubtaskNote = '/api/user_sub_tasks/note';
 const String kApiSnoozedSubtask = '/api/user_sub_tasks/snoozed';
 const String kApiStoreNotif = '/api/tasks/notify';

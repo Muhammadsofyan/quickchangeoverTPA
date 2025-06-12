@@ -213,6 +213,20 @@ class TaskRepository extends BaseRepository {
     return response;
   }
 
+  Future<BaseResponse> invalidSubtaskR({
+    required String subtaskUuid,
+  }) async {
+    BaseResponse response = await post('$kApiInvalidSubtask/$subtaskUuid');
+
+    if (response.statusCode == 200) {
+      return BaseResponse(
+        statusCode: response.statusCode,
+      );
+    }
+
+    return response;
+  }
+
   Future<BaseResponse> updateAdditionalTime({
     required String subtaskUuid,
     required int time,

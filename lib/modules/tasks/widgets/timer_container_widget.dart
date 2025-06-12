@@ -99,7 +99,7 @@ class _TimerContainerWidget extends HookWidget {
       if (isEnded) {
         endedAt = DateTime.parse(subtask.endedAt!);
       } else {
-        endedAt = DateTime.now();
+        endedAt = DateTime.now().toUtc().add(const Duration(hours: 7));
       }
 
       dif = endedAt.difference(startedAt).inMinutes;

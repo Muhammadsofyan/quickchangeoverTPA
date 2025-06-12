@@ -33,14 +33,14 @@ class _PreparationDialogWidget extends HookWidget {
     useEffect(() {
       List<String> checkNames = [];
       switch (roleName) {
-        case 'mold_checker':
+        case 'mold_checker' || 'mold_checker_premium' || 'mold_checker_lean':
           checkNames = [
             'Cleaning mold',
             'Cek aksesoris',
             'Cek Kebocoran cooling'
           ];
           break;
-        case 'mekanik_robot':
+        case 'mekanik_robot' || 'mekanik_robot_premium' || 'mekanik_robot_lean':
           checkNames = ['Jig robot'];
           break;
         //case 'operator_bahan':
@@ -95,6 +95,21 @@ class _PreparationDialogWidget extends HookWidget {
               }),
           18.heightBox,
           HStack([
+            roleName == 'quality_control' ||
+                    roleName == 'quality_control_premium' ||
+                    roleName == 'quality_control_lean' ||
+                    roleName == 'user'
+                ? 'Invalid'
+                    .text
+                    .textStyle(CustomTextStyle.labelLarge)
+                    .color(CustomColor.primary)
+                    .make()
+                    .pSymmetric(v: 10, h: 12)
+                    .color(CustomColor.background)
+                    .onTap(() {
+                    GoRouter.of(context).pop('invalid');
+                  })
+                : const SizedBox().expand(),
             const SizedBox().expand(),
             'Batal'
                 .text
