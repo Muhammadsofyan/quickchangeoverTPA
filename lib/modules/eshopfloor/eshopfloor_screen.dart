@@ -4,8 +4,6 @@ import 'package:http/http.dart' as http;
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:quick_change_over/modules/settings/cubit/user_cubit.dart';
-import 'package:mqtt_client/mqtt_client.dart';
-import 'package:mqtt_client/mqtt_server_client.dart';
 import 'package:quick_change_over/utils/custom_toast.dart';
 import 'package:nfc_manager/nfc_manager.dart';
 import 'package:flutter_flavor/flutter_flavor.dart';
@@ -13,7 +11,6 @@ import 'package:flutter_flavor/flutter_flavor.dart';
 // Global variables to persist WebViewController and URL
 WebViewController? _globalWebViewController;
 String? _globalInstanceUrl;
-MqttServerClient? _mqttClient;
 
 class EShopFloorScreen extends StatelessWidget {
   const EShopFloorScreen({Key? key}) : super(key: key);
@@ -42,6 +39,9 @@ class _EShopFloorScreenState extends State<_EShopFloorScreen>
     with AutomaticKeepAliveClientMixin, WidgetsBindingObserver {
   bool _isLoading = false;
   bool _isButtonDisabled = false; // Flag to disable the button
+  late WebViewController _webViewController;
+  String? _email;
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) async {
     // if (state == AppLifecycleState.paused || state == AppLifecycleState.inactive) {
@@ -58,9 +58,6 @@ class _EShopFloorScreenState extends State<_EShopFloorScreen>
     }
   }
 
-  bool _isWebViewLoaded = false;
-  String? _email;
-
   @override
   bool get wantKeepAlive => true;
 
@@ -68,10 +65,18 @@ class _EShopFloorScreenState extends State<_EShopFloorScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    
+    // Initialize WebViewController
+    _webViewController = WebViewController()
+      ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..setBackgroundColor(const Color(0x00000000));
+    
     if (_globalWebViewController == null || _globalInstanceUrl == null) {
+      _globalWebViewController = _webViewController;
+      _webViewController.loadRequest(Uri.parse('about:blank'));
       _authenticateUser();
     } else {
-      _isWebViewLoaded = true;
+      _webViewController = _globalWebViewController!;
       if (_email != null) {
         _startNFCReading(_email);
       }
@@ -122,9 +127,11 @@ class _EShopFloorScreenState extends State<_EShopFloorScreen>
               //     manager.clearCookies();
               //   await manager.clearCookies();
               //   await Future.delayed(Duration(seconds: 1));
-              _globalWebViewController!.loadUrl(instanceUrl);
+              _globalWebViewController!.loadRequest(Uri.parse(instanceUrl));
+            } else {
+              _webViewController.loadRequest(Uri.parse(instanceUrl));
+              _globalWebViewController = _webViewController;
             }
-            _isWebViewLoaded = true;
           } else {
             CustomToast.showToastError('All instances are occupied');
           }
@@ -230,23 +237,8 @@ class _EShopFloorScreenState extends State<_EShopFloorScreen>
         children: [
           Container(
             margin: const EdgeInsets.only(top: 20.0),
-            child: WebView(
-              initialUrl: _globalInstanceUrl ?? 'about:blank',
-              javascriptMode: JavascriptMode.unrestricted,
-              onWebViewCreated: (WebViewController webViewController) {
-                if (_globalWebViewController == null) {
-                  _globalWebViewController = webViewController;
-                  if (_globalInstanceUrl != null) {
-                    webViewController.loadUrl(_globalInstanceUrl!);
-                  }
-                } else {
-                  // Reuse the existing WebViewController
-                  _globalWebViewController = webViewController;
-                  if (_globalInstanceUrl != null && !_isWebViewLoaded) {
-                    webViewController.loadUrl(_globalInstanceUrl!);
-                  }
-                }
-              },
+            child: WebViewWidget(
+              controller: _globalWebViewController ?? _webViewController,
             ),
           ),
           Positioned(
